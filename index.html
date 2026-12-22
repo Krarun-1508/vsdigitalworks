@@ -4,11 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VS Digital Works &amp; Stationarry — Self-Service Print Portal</title>
+  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- PDF.js for accurate client-side PDF page counting & rendering -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- QRCode.js for instant client-side QR generation -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     tailwind.config = {
@@ -16,7 +20,13 @@
         extend: {
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
-            brand: { 50: '#fff7ed', 100: '#ffedd5', 500: '#f97316', 600: '#ea580c', 700: '#c2410c' }
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c'
+            }
           }
         }
       }
@@ -34,245 +44,972 @@
       -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
-    .btn-glow { transition: transform 0.15s ease, box-shadow 0.2s ease; }
-    .btn-glow:active { transform: scale(0.97); }
+    .btn-glow {
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-glow:active {
+      transform: scale(0.97);
+    }
+    .card-elevated {
+      box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
     @media print {
-      #orderView, #trackingView, #topCartBar, #docConfigModal, #paymentModal, #toastMsg, header { display: none !important; }
-      #qrModal { position: static !important; background: #ffffff !important; display: flex !important; }
+      #orderView, #trackingView, #topCartBar, #docConfigModal, #paymentModal, #toastMsg, header {
+        display: none !important;
+      }
+      #qrModal {
+        position: static !important;
+        background: #ffffff !important;
+        display: flex !important;
+      }
     }
   </style>
 </head>
 <body class="text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Main Mobile-First App Container -->
   <div class="w-full max-w-md mx-auto bg-white/95 backdrop-blur-sm min-h-screen shadow-2xl flex flex-col relative pb-10 border-x border-slate-200/60">
+
+    <!-- Header -->
     <header class="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-4 pt-5 pb-5 rounded-b-[2rem] shadow-lg relative overflow-hidden">
+      <div class="absolute -top-12 -right-12 w-36 h-36 bg-amber-400/15 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-brand-500/20 rounded-full blur-2xl pointer-events-none"></div>
+
       <div class="relative z-10 text-center mb-3 pb-2.5 border-b border-white/15">
         <h1 class="text-xl sm:text-2xl font-extrabold tracking-wider bg-gradient-to-r from-amber-200 via-amber-300 to-orange-300 bg-clip-text text-transparent leading-tight uppercase">
           VS DIGITAL WORKS &amp; STATIONARRY
         </h1>
       </div>
+
       <div class="relative z-10 flex items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold tracking-tight leading-tight">Self-Service Print Portal</h2>
-          <p class="text-[11px] text-slate-300 mt-0.5 font-medium">Scan &bull; Upload &bull; Cart &bull; Dynamic UPI</p>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-brand-600 flex items-center justify-center shadow-lg shadow-orange-500/30 shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-extrabold tracking-tight leading-tight">Self-Service Print Portal</h2>
+            <p class="text-[11px] text-slate-300 mt-0.5 font-medium">Scan &bull; Upload &bull; Cart &bull; Dynamic UPI</p>
+          </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="openQrModal()" class="btn-glow px-3 py-1.5 rounded-full bg-amber-400/20 text-amber-200 text-[11px] font-bold border border-amber-300/40">QR</button>
-          <span class="px-2.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold border border-emerald-400/30">Open</span>
+          <button type="button" onclick="openQrModal()"
+            class="btn-glow px-3 py-1.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 text-[11px] font-bold border border-amber-300/40 transition-colors">
+            QR
+          </button>
+          <span class="px-2.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold border border-emerald-400/30 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Open
+          </span>
         </div>
       </div>
+
+      <!-- Rate Chips -->
       <div class="relative z-10 mt-4 flex flex-wrap gap-2">
-        <span class="glass-chip px-3 py-1 rounded-xl text-xs font-semibold">B&amp;W: <span class="text-amber-300 font-extrabold">&#8377;5/pg</span></span>
-        <span class="glass-chip px-3 py-1 rounded-xl text-xs font-semibold">Color Light: <span class="text-amber-300 font-extrabold">&#8377;10/pg</span></span>
-        <span class="glass-chip px-3 py-1 rounded-xl text-xs font-semibold">Color Heavy: <span class="text-amber-300 font-extrabold">&#8377;20/pg</span></span>
+        <span class="glass-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold">
+          B&amp;W: <span class="text-amber-300 font-extrabold">&#8377;5/pg</span>
+        </span>
+        <span class="glass-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold">
+          Color Light: <span class="text-amber-300 font-extrabold">&#8377;10/pg</span>
+        </span>
+        <span class="glass-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold">
+          Color Heavy: <span class="text-amber-300 font-extrabold">&#8377;20/pg</span>
+        </span>
+      </div>
+
+      <!-- Note about Photo Segment -->
+      <div class="relative z-10 mt-3.5 flex items-center gap-2 bg-emerald-50/95 border border-emerald-300 rounded-xl px-3 py-2 text-[11px] text-rose-700 font-bold shadow-sm">
+        <svg class="w-4 h-4 shrink-0 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>Photo / Glossy print ka alag counter option hai.</span>
       </div>
     </header>
 
-    <div id="topCartBar" class="mx-4 mt-3.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between gap-3">
-      <div>
-        <span id="barTotal" class="text-lg font-extrabold text-amber-300">Rs.0</span>
-        <span id="barMeta" class="text-[11px] font-semibold text-slate-300 ml-2">0 pg(s) - 0 photo(s)</span>
+    <!-- Top Cart Bar -->
+    <div id="topCartBar" class="mx-4 mt-3.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between gap-3 border border-slate-700/60">
+      <div class="min-w-0">
+        <div class="flex items-baseline gap-2">
+          <span id="barTotal" class="text-lg font-extrabold text-amber-300">&#8377;0</span>
+          <span id="barMeta" class="text-[11px] font-semibold text-slate-300 truncate">0 pg(s) &bull; 0 photo(s)</span>
+        </div>
       </div>
-      <button type="button" onclick="openCartView()" class="btn-glow px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5">
+      <button id="openCartBtn" type="button" onclick="openCartView()"
+        class="btn-glow px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-slate-950 text-xs font-extrabold shadow-md shadow-emerald-500/20 shrink-0 transition-all flex items-center gap-1.5">
         <span>View Cart</span>
-        <span id="cartBadgeCount" class="px-1.5 py-0.5 rounded-full bg-slate-950 text-white text-[10px]">0</span>
+        <span id="cartBadgeCount" class="px-1.5 py-0.5 rounded-full bg-slate-950 text-white text-[10px] font-extrabold">0</span>
       </button>
     </div>
 
+    <!-- Live Debug Banner -->
     <div id="liveErrorBanner" class="hidden mx-4 mt-2 rounded-2xl border-2 border-red-500 bg-red-50 p-3 text-[11px] text-red-900 font-bold break-words"></div>
 
+    <!-- Main Content Area -->
     <main id="orderView" class="flex-1 px-4 pt-4">
+      <!-- Three Clear Tabs: B/W | Color | Photo -->
       <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl mb-4">
-        <button id="tabBwBtn" onclick="switchTab('bw')" class="py-3 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm">B/W</button>
-        <button id="tabColorBtn" onclick="switchTab('color')" class="py-3 rounded-xl text-xs font-bold text-slate-600">Color</button>
-        <button id="tabPhotoBtn" onclick="switchTab('photo')" class="py-3 rounded-xl text-xs font-bold text-slate-600">Photo</button>
+        <button id="tabBwBtn" onclick="switchTab('bw')"
+          class="py-3 px-1.5 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex flex-col items-center justify-center gap-0.5">
+          <span>B/W</span>
+          <span class="text-[10px] font-semibold text-slate-500">&#8377;5/pg</span>
+        </button>
+        <button id="tabColorBtn" onclick="switchTab('color')"
+          class="py-3 px-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
+          <span>Color</span>
+          <span class="text-[10px] font-semibold text-slate-500">Auto &#8377;10/&#8377;20</span>
+        </button>
+        <button id="tabPhotoBtn" onclick="switchTab('photo')"
+          class="py-3 px-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
+          <span>Photo</span>
+          <span class="text-[10px] font-semibold text-slate-500">Passport/Stamp</span>
+        </button>
       </div>
 
-      <section id="docSection" class="space-y-3">
-        <div class="border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl p-4 text-center">
-          <input id="docFileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" class="hidden" onchange="handleDocUpload(event)" />
+      <!-- TAB 1 & 2: DOCUMENT PRINT (B/W or COLOR) -->
+      <section id="docSection">
+        <div id="docRateCard" class="mb-3 bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+          <div id="bwRateCard" class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wide">B/W Rate Card</span>
+              <span class="text-[10px] font-bold text-slate-800 bg-slate-200 px-2 py-0.5 rounded-full">B&amp;W Printer Only</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="bg-white border border-slate-200 rounded-xl p-2">
+                <p class="text-[10px] font-bold text-slate-500">Single Page</p>
+                <p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;5</p>
+                <p class="text-[9px] font-semibold text-slate-500">Per page</p>
+              </div>
+              <div class="bg-slate-900 border border-slate-900 rounded-xl p-2 text-white">
+                <p class="text-[10px] font-bold text-amber-300">Output Mode</p>
+                <p class="text-sm font-extrabold mt-0.5">Strict B/W</p>
+                <p class="text-[9px] font-semibold text-slate-300">Auto grayscale preview</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="colorRateCard" class="hidden space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wide">Color Rate Card</span>
+              <span class="text-[10px] font-bold text-sky-800 bg-sky-100 border border-sky-200 px-2 py-0.5 rounded-full">Color Printer Only</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="bg-white border border-sky-200 rounded-xl p-2">
+                <p class="text-[10px] font-bold text-sky-700">Auto Light</p>
+                <p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;10</p>
+                <p class="text-[9px] font-semibold text-slate-500">&lt; 25% ink coverage</p>
+              </div>
+              <div class="bg-amber-50 border border-amber-300 rounded-xl p-2">
+                <p class="text-[10px] font-bold text-amber-900">Auto Heavy</p>
+                <p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;20</p>
+                <p class="text-[9px] font-semibold text-amber-800">&ge; 25% ink coverage</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50 rounded-2xl p-4 text-center transition-colors">
+          <input id="docFileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="hidden" onchange="handleDocUpload(event)" />
           <label for="docFileInput" class="cursor-pointer block">
+            <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 mx-auto flex items-center justify-center mb-2">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+            </div>
             <p id="docUploadTitle" class="text-sm font-bold text-slate-900">Upload B&amp;W Files (PDF, JPG, PNG)</p>
-            <span class="mt-2 inline-block px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Choose Files</span>
+            <p id="docUploadSubtitle" class="text-xs text-slate-500 mt-0.5">Multiple files add karein &mdash; pehle Cart me jayenge</p>
+            <span class="mt-3 inline-block px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-sm">
+              + Choose Files from Phone
+            </span>
           </label>
         </div>
-        <button type="button" onclick="addDocTabToCart()" class="w-full py-3 rounded-xl bg-brand-600 text-white text-xs font-extrabold">+ Add Sample to Cart</button>
-        <div id="docList" class="space-y-2.5"></div>
-      </section>
 
-      <section id="photoSection" class="hidden space-y-3">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" onclick="selectPhotoPackage('passport')" class="py-2 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold">Passport</button>
-            <button type="button" onclick="selectPhotoPackage('stamp')" class="py-2 rounded-xl border text-[11px] font-extrabold">Stamp</button>
-            <button type="button" onclick="selectPhotoPackage('combo')" class="py-2 rounded-xl border text-[11px] font-extrabold">Combo</button>
-          </div>
-          <button type="button" onclick="addSelectedPhotoItem()" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-extrabold">+ Add Photo to Cart</button>
+        <div id="docLoading" class="hidden mt-3 text-center text-xs font-semibold text-brand-600 bg-brand-50 rounded-xl py-2.5 px-3 border border-brand-200">
+          PDF pages render &amp; auto ink-coverage analyze ho raha hai...
         </div>
-        <div id="photoList" class="space-y-2"></div>
+
+        <div id="docList" class="mt-4 space-y-3"></div>
+
+        <div class="mt-3">
+          <button id="docAddToCartBtn" type="button" onclick="addDocTabToCart()"
+            class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm transition-colors">
+            + Add to Cart (B/W)
+          </button>
+        </div>
       </section>
 
+      <!-- TAB 3: PHOTO PRINT -->
+      <section id="photoSection" class="hidden space-y-3">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">Photo Print Options</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Counter Hold</span>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wide">Photo Rate Card</span>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Per Set</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-white border border-slate-200 rounded-xl p-2">
+                <p class="text-[10px] font-bold text-slate-500">Passport</p>
+                <p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;50</p>
+                <p class="text-[9px] font-semibold text-slate-500">8 pcs</p>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-2">
+                <p class="text-[10px] font-bold text-slate-500">Stamp</p>
+                <p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;50</p>
+                <p class="text-[9px] font-semibold text-slate-500">15 pcs</p>
+              </div>
+              <div class="bg-amber-50 border border-amber-300 rounded-xl p-2">
+                <p class="text-[10px] font-bold text-amber-900">Combo</p>
+                <p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;60</p>
+                <p class="text-[9px] font-semibold text-amber-800">6 PP + 4 Stamp</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50 rounded-2xl p-3.5 text-center transition-colors">
+            <input id="photoSourceInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoSourceUpload(event)" />
+            <label for="photoSourceInput" class="cursor-pointer block">
+              <p class="text-xs font-extrabold text-slate-900">Apni Photo Upload Karein (JPG / PNG)</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Upload ke baad Passport, Stamp ya Combo chunein</p>
+              <span class="mt-2 inline-block px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
+                + Select Photo
+              </span>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <div class="grid grid-cols-3 gap-1.5 flex-1 mr-2">
+              <button type="button" id="photoPkgPassport" onclick="selectPhotoPackage('passport')"
+                class="py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white text-[11px] font-extrabold transition-all">
+                Passport
+              </button>
+              <button type="button" id="photoPkgStamp" onclick="selectPhotoPackage('stamp')"
+                class="py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] font-extrabold transition-all">
+                Stamp
+              </button>
+              <button type="button" id="photoPkgCombo" onclick="selectPhotoPackage('combo')"
+                class="py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] font-extrabold transition-all">
+                Combo
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl px-2 py-1.5 shrink-0">
+              <button type="button" onclick="stepNewPhotoQty(-1)" class="w-6 h-6 rounded-lg bg-white font-bold text-sm shadow-sm">&minus;</button>
+              <span id="newPhotoQtyDisplay" class="w-5 text-center text-xs font-extrabold">1</span>
+              <button type="button" onclick="stepNewPhotoQty(1)" class="w-6 h-6 rounded-lg bg-white font-bold text-sm shadow-sm">+</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="photoPreviewLabel" class="font-extrabold text-slate-800">Passport Size Photo Preview</span>
+              <span id="photoPreviewCounts" class="font-bold text-slate-500">8 photos</span>
+            </div>
+            <div id="photoSheetPreview" class="bg-white border-2 border-slate-900 rounded-lg p-2 mx-auto max-w-[280px] aspect-[6/4] shadow-sm"></div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <label for="photoZoomRange" class="text-[11px] font-bold text-slate-600 shrink-0">Zoom</label>
+              <input id="photoZoomRange" type="range" min="100" max="160" value="100" oninput="setPhotoFraming('zoom', this.value)" class="flex-1 accent-slate-900" />
+              <span id="photoZoomVal" class="text-[11px] font-bold text-slate-700 w-10 text-right">100%</span>
+              <button type="button" onclick="resetPhotoFraming()" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-800 text-[10px] font-bold">Reset</button>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 font-semibold">
+              <span>Photo par ungli/mouse drag karke face set karein</span>
+              <span id="photoPosVal">X:0% Y:0%</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="addSelectedPhotoItem()"
+            class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm">
+            + Add to Cart
+          </button>
+        </div>
+
+        <div id="photoList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- DEDICATED CART SECTION -->
       <section id="cartSection" class="hidden space-y-3">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h3 class="text-sm font-extrabold">Your Print Cart</h3>
-          <div id="cartItemsList" class="space-y-2"></div>
-          <div class="flex justify-between pt-2 border-t text-sm font-extrabold">
-            <span>Total</span>
-            <span id="cartGrandTotal" class="text-emerald-700">Rs.0</span>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Your Print Cart</h3>
+              <p class="text-[11px] text-slate-500">Sabhi documents aur photos check karein, fir Cart se Dynamic UPI pay karein</p>
+            </div>
+            <button type="button" onclick="switchTab('bw')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">
+              + Add More
+            </button>
           </div>
-          <div class="space-y-2">
-            <input id="custNameInput" type="text" placeholder="Full Name *" class="w-full px-3 py-2 rounded-xl border text-xs font-semibold" />
-            <input id="custPhoneInput" type="tel" maxlength="10" placeholder="Mobile Number (10 digit) *" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" class="w-full px-3 py-2 rounded-xl border text-xs font-semibold" />
+
+          <div id="cartRoutingAlert" class="hidden rounded-2xl border-2 border-amber-400 bg-amber-50 p-3 text-[11px] text-slate-900 font-bold space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-amber-900 uppercase tracking-wide text-[10px]">Strict Routing Active</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[10px]">Locked</span>
+            </div>
+            <p id="cartPhotoHoldNotice" class="hidden text-red-700 font-extrabold">
+              Photo Hold Alert: Shop owner ko boliye glossy paper dalne ko &mdash; payment ke baad Photo order hold par rahega.
+            </p>
           </div>
-          <button id="cartPayBtn" type="button" onclick="openPaymentModal()" disabled class="w-full py-3.5 rounded-2xl bg-emerald-600 disabled:bg-slate-300 text-white text-sm font-extrabold">Proceed to Dynamic UPI</button>
-          <div class="flex justify-between items-center text-[11px]">
-            <span id="savedRecordsCount" class="text-slate-500 font-semibold">Saved Records: 0</span>
-            <button type="button" onclick="exportOrdersCsv()" class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold">Export CSV</button>
+
+          <div id="cartItemsList" class="space-y-2.5"></div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-1.5 text-xs">
+            <div class="flex justify-between text-slate-600">
+              <span>Documents (Pages &times; Copies)</span>
+              <span id="cartDocsSummary" class="font-bold text-slate-900">0 pg</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Photo Sets</span>
+              <span id="cartPhotosSummary" class="font-bold text-slate-900">0 set</span>
+            </div>
+            <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+              <span class="font-extrabold text-slate-900">Cart Total</span>
+              <span id="cartGrandTotal" class="text-lg font-extrabold text-emerald-700">&#8377;0</span>
+            </div>
+          </div>
+
+          <!-- Mandatory Customer Details before Payment -->
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-900">Customer Details (Mandatory)</span>
+              <span class="text-[10px] font-bold text-rose-600">* Required</span>
+            </div>
+            <div>
+              <label for="custNameInput" class="block text-[11px] font-bold text-slate-700 mb-1">Full Name *</label>
+              <input id="custNameInput" type="text" placeholder="e.g., Rahul Kumar"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
+            </div>
+            <div>
+              <label for="custPhoneInput" class="block text-[11px] font-bold text-slate-700 mb-1">Mobile Number (10 digit) *</label>
+              <input id="custPhoneInput" type="tel" maxlength="10" inputmode="numeric" placeholder="e.g., 9876543210"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
+            </div>
+            <p id="custErrorText" class="hidden text-[10px] font-bold text-red-600">
+              Payment se pehle sahi Naam aur 10-digit Mobile Number daalein.
+            </p>
+          </div>
+
+          <button id="cartPayBtn" type="button" onclick="openPaymentModal()" disabled
+            class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-extrabold shadow-md transition-colors">
+            Proceed to Dynamic UPI &rarr;
+          </button>
+
+          <!-- Shop Owner Record Download -->
+          <div class="pt-1 flex items-center justify-between text-[11px]">
+            <span id="savedRecordsCount" class="font-semibold text-slate-500">Saved Records: 0</span>
+            <button type="button" onclick="exportOrdersCsv()"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">
+              Export CSV
+            </button>
           </div>
         </div>
       </section>
     </main>
 
-    <section id="trackingView" class="hidden flex-1 px-4 pt-5 space-y-3">
-      <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-4 text-center">
-        <p class="text-xs font-bold text-emerald-800">Dynamic UPI Logged</p>
-        <p class="text-base font-extrabold mt-1">Token <span id="tokenDisplay">#104</span> - <span id="paidAmountDisplay">Rs.0</span></p>
-        <p id="utrDisplay" class="text-[11px] text-slate-600 mt-1"></p>
+    <!-- DOCUMENT CONFIG POPUP WIZARD MODAL -->
+    <div id="docConfigModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md max-h-[90vh] rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+        <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span id="cfgStepBadge" class="inline-block px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">Document 1 of 1</span>
+            <h3 id="cfgDocTitle" class="text-sm font-extrabold text-slate-900 truncate mt-1">Document</h3>
+          </div>
+          <button type="button" onclick="cancelDocConfigModal()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold shrink-0">&#10005;</button>
+        </div>
+
+        <div class="p-4 overflow-y-auto space-y-3 flex-1">
+          <div id="cfgModeBanner" class="px-3 py-2 rounded-xl text-xs font-bold border bg-slate-100 text-slate-900 border-slate-300"></div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex gap-1.5">
+              <button type="button" onclick="cfgSelectAll()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Select All</button>
+              <button type="button" onclick="cfgClearAll()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Clear</button>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl px-2 py-1">
+              <span class="text-[11px] font-bold text-slate-600">Copies:</span>
+              <button type="button" onclick="cfgChangeCopies(-1)" class="w-6 h-6 rounded-lg bg-white font-bold text-sm shadow-sm">&minus;</button>
+              <span id="cfgCopiesVal" class="w-5 text-center text-xs font-extrabold">1</span>
+              <button type="button" onclick="cfgChangeCopies(1)" class="w-6 h-6 rounded-lg bg-white font-bold text-sm shadow-sm">+</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="cfgRangeInput" class="block text-[11px] font-bold text-slate-600 mb-1">Custom Page Range (e.g., 1-3, 5)</label>
+            <input id="cfgRangeInput" type="text" oninput="cfgRangeChanged(this.value)" placeholder="1-3, 5"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
+          </div>
+
+          <div id="cfgThumbGrid" class="grid grid-cols-3 gap-2"></div>
+
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5">
+            <span id="cfgRangeInfo" class="text-[11px] font-semibold text-emerald-700">0 page selected</span>
+            <span id="cfgSubtotal" class="text-base font-extrabold text-slate-900">&#8377;0</span>
+          </div>
+        </div>
+
+        <div class="px-4 py-3 border-t border-slate-200 bg-white flex gap-2">
+          <button type="button" onclick="cancelDocConfigModal()" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Skip / Cancel</button>
+          <button type="button" id="cfgConfirmBtn" onclick="confirmDocConfigModal()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md">Save &amp; Done &#10003;</button>
+        </div>
       </div>
-      <div id="trackingSummaryList" class="bg-slate-50 border rounded-2xl p-3 text-xs space-y-1"></div>
-      <button type="button" onclick="sendOrderToWhatsApp()" class="w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">Send Order to Shop WhatsApp</button>
-      <button type="button" onclick="resetNewOrder()" class="w-full py-3 rounded-2xl bg-slate-900 text-white text-sm font-extrabold">+ Start New Order</button>
+    </div>
+
+    <!-- ORDER TRACKING VIEW -->
+    <section id="trackingView" class="hidden flex-1 px-4 pt-5 space-y-4">
+      <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-4 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white mx-auto flex items-center justify-center text-xl font-extrabold shadow">&#10003;</div>
+        <p class="text-xs font-bold text-emerald-800 mt-2">Dynamic UPI Logged (Verify Soundbox/UTR)</p>
+        <div class="flex items-center justify-center gap-3 mt-1">
+          <span class="text-xs text-slate-600">Token: <strong id="tokenDisplay" class="text-slate-900 text-base">#104</strong></span>
+          <span class="text-xs text-slate-600">Amount: <strong id="paidAmountDisplay" class="text-slate-900 text-base">&#8377;0</strong></span>
+        </div>
+        <p id="utrDisplay" class="text-[11px] font-semibold text-slate-600 mt-1"></p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-900">Live Print Status</span>
+          <span id="liveStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Routing...</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="statusProgressBar" class="h-full bg-brand-500 transition-all duration-500" style="width: 30%;"></div>
+        </div>
+        <div id="photoHoldNotification" class="hidden rounded-2xl border-2 border-red-400 bg-red-50 p-3 text-xs text-red-800 font-extrabold shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex w-6 h-6 rounded-full bg-red-600 text-white items-center justify-center text-xs shrink-0">!</span>
+            <span>ACTION REQUIRED: Shop owner ko boliye glossy paper dalne ko.</span>
+          </div>
+          <p class="text-[11px] font-semibold text-red-700 mt-1 pl-8">
+            Photo print strict HOLD par hai. B/W aur Color documents apne-apne printer par ja rahe hain.
+          </p>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center gap-3 text-emerald-700 font-bold">
+            <span class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">&#10003;</span>
+            <span>UPI Intent / QR Initiated</span>
+          </div>
+          <div id="step2" class="flex items-center gap-3 text-slate-400 font-medium">
+            <span class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center shrink-0">2</span>
+            <span>Sending to Printer / Counter Hold</span>
+          </div>
+          <div id="step3" class="flex items-center gap-3 text-slate-400 font-medium">
+            <span class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center shrink-0">3</span>
+            <span>Ready for Collection</span>
+          </div>
+        </div>
+        <div id="routingBadges" class="flex flex-wrap gap-1.5 pt-1"></div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+        <p class="text-xs font-extrabold text-slate-900 mb-2">Order Summary</p>
+        <div id="trackingSummaryList" class="space-y-1.5 text-xs text-slate-700"></div>
+      </div>
+
+      <button type="button" onclick="sendOrderToWhatsApp()"
+        class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-md flex items-center justify-center gap-2">
+        <span>Send Order to Shop WhatsApp &#8599;</span>
+      </button>
+
+      <div class="flex items-center gap-2 bg-green-100 border-2 border-green-400 rounded-xl px-3 py-2.5 text-[11px] text-red-600 font-bold">
+        <span>Privacy Safe: Print hone ke 15 minute baad files auto-delete ho jayengi.</span>
+      </div>
+
+      <button type="button" onclick="resetNewOrder()"
+        class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold shadow-md">
+        + Start New Print Order
+      </button>
     </section>
 
-    <div id="paymentModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3">
-        <div class="flex justify-between items-center">
-          <h3 class="text-sm font-extrabold">Dynamic UPI Payment</h3>
-          <button type="button" onclick="closePaymentModal()" class="font-bold">X</button>
+    <!-- TOAST MESSAGE -->
+    <div id="toastMsg" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl"></div>
+
+    <!-- COUNTER QR CODE MODAL -->
+    <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeQrModal()">
+      <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl p-5 text-center space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="text-left">
+            <h3 class="text-sm font-extrabold text-slate-900">Counter QR Code</h3>
+            <p class="text-[11px] text-slate-500">VS DIGITAL WORKS &amp; STATIONARRY</p>
+          </div>
+          <button type="button" onclick="closeQrModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">&#10005;</button>
         </div>
-        <p id="modalTotalAmount" class="text-xl font-extrabold text-emerald-700">Rs.0</p>
-        <p id="modalUpiRef" class="text-[11px] text-slate-500"></p>
-        <input id="shopUpiIdInput" type="text" oninput="saveAndRefreshUpi()" class="w-full px-3 py-2 rounded-xl border text-xs font-semibold" />
-        <div id="dynamicUpiQrBox" class="w-40 h-40 mx-auto rounded-xl bg-white p-2 border flex items-center justify-center"></div>
-        <a id="upiIntentLink" href="upi://pay" class="block w-full py-2.5 text-center rounded-xl bg-slate-900 text-white text-xs font-extrabold">Open UPI App</a>
-        <input id="upiUtrInput" type="text" placeholder="UTR / Ref No. (Optional)" class="w-full px-3 py-2 rounded-xl border text-xs font-semibold" />
-        <button type="button" onclick="confirmDynamicUpiPayment()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold">I Have Paid - Generate Token</button>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center">
+          <div id="qrCodeCanvas" class="w-48 h-48 rounded-xl bg-white p-2 border border-slate-200 shadow-sm flex items-center justify-center"></div>
+          <div id="qrFallbackBox" class="hidden w-48 h-48 rounded-xl bg-white border border-slate-200 flex flex-col items-center justify-center p-3 text-xs text-slate-600">
+            <span class="font-extrabold text-slate-900 mb-1">QR Preview Offline</span>
+            <span id="qrFallbackUrl" class="text-[10px] break-all"></span>
+          </div>
+          <p id="qrUrlText" class="mt-2.5 text-[11px] font-semibold text-slate-600 break-all"></p>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" onclick="copyPortalUrl()" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">
+            Copy Link
+          </button>
+          <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold">
+            Print Standee
+          </button>
+        </div>
       </div>
     </div>
 
-    <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4" onclick="if(event.target===this) closeQrModal()">
-      <div class="bg-white w-full max-w-sm rounded-3xl p-5 text-center space-y-3">
-        <h3 class="text-sm font-extrabold">Counter QR Code</h3>
-        <div id="qrCodeCanvas" class="w-44 h-44 mx-auto border rounded-xl p-2 flex items-center justify-center"></div>
-        <p id="qrUrlText" class="text-[11px] text-slate-600 break-all"></p>
-        <button type="button" onclick="window.print()" class="w-full py-2.5 rounded-xl bg-amber-200 text-amber-950 text-xs font-extrabold">Print Standee</button>
+    <!-- DYNAMIC UPI PAYMENT MODAL -->
+    <div id="paymentModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Dynamic UPI Payment (&#8377;0 Fee)</h3>
+            <p class="text-[11px] text-slate-500">Exact cart amount auto-filled &bull; Soundbox/UTR verify karein</p>
+          </div>
+          <button type="button" onclick="closePaymentModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">&#10005;</button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold text-slate-600 block">Total Payable</span>
+            <span id="modalUpiRef" class="text-[10px] font-semibold text-slate-500">Ref: VSDW-...</span>
+          </div>
+          <span id="modalTotalAmount" class="text-xl font-extrabold text-emerald-700">&#8377;0</span>
+        </div>
+
+        <div class="space-y-1">
+          <label for="shopUpiIdInput" class="block text-[11px] font-bold text-slate-700">Shop UPI ID (Saved on this device)</label>
+          <div class="flex gap-2">
+            <input id="shopUpiIdInput" type="text" placeholder="mr.krarun@ptyes"
+              oninput="saveAndRefreshUpi()"
+              class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
+            <button type="button" onclick="copyUpiId()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold shrink-0">
+              Copy ID
+            </button>
+          </div>
+          <p id="upiWarningText" class="hidden text-[10px] font-bold text-red-600">
+            Apni real UPI ID daalein, warna UPI app open nahi hoga.
+          </p>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col items-center">
+          <p class="text-[11px] font-bold text-slate-700 mb-2">Scan Dynamic QR (Exact Amount Locked)</p>
+          <div id="dynamicUpiQrBox" class="w-40 h-40 rounded-xl bg-white p-2 border border-slate-200 flex items-center justify-center"></div>
+        </div>
+
+        <a id="upiIntentLink" href="upi://pay"
+          class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm">
+          <span>Open UPI App (GPay / PhonePe / Paytm) &rarr;</span>
+        </a>
+
+        <div class="space-y-1">
+          <label for="upiUtrInput" class="block text-[11px] font-bold text-slate-700">UTR / Ref No. (Optional, recommended)</label>
+          <input id="upiUtrInput" type="text" placeholder="e.g., 635612345678"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
+        </div>
+
+        <button type="button" onclick="confirmDynamicUpiPayment()"
+          class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-md">
+          I Have Paid &mdash; Generate Token &#10003;
+        </button>
       </div>
     </div>
-
-    <div id="toastMsg" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-2xl bg-slate-900 text-white text-xs font-bold"></div>
 
     <script>
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      const HEAVY_COLOR_THRESHOLD = 25;
       const SHOP_NAME = 'VS DIGITAL WORKS STATIONARRY';
       const LIVE_PORTAL_URL = 'https://krarun-1508.github.io/vsdigitalworks/';
-      const DEFAULT_SHOP_UPI = 'mr.krarun@ptyes';
-      const SHOP_WHATSAPP_NUMBER = '917261012219';
       const UPI_STORAGE_KEY = 'vsdw_shop_upi_id';
       const ORDERS_STORAGE_KEY = 'vsdw_order_records_v1';
+      const DEFAULT_SHOP_UPI = 'mr.krarun@ptyes';
+      const SHOP_WHATSAPP_NUMBER = '917261012219';
 
-      let docs = [], photos = [], nextId = 1, activeTab = 'bw', selectedPhotoPkg = 'passport';
-      let tokenCounter = 104, currentOrderRef = '', currentPaymentTotal = 0, lastOrderPayload = null;
+      const PHOTO_SHEET_INTERNAL = {
+        borders: {
+          outerFrame: 'border-2 border-slate-900',
+          paperMargin: 'border border-slate-800',
+          photoSlot: 'border border-slate-300'
+        },
+        passport: {
+          label: 'Passport Size Photo', price: 50, cols: 4, rows: 2, count: 8,
+          gutterClass: 'gap-x-3 gap-y-4',
+          frameClass: 'bg-[#cbd5e1] border-2 border-slate-900 p-2.5 mx-auto w-full max-w-[300px] aspect-[6/4] shadow-sm',
+          paperClass: 'w-full h-full bg-white border border-slate-800 p-2'
+        },
+        stamp: {
+          label: 'Stamp Size Photo', price: 50, cols: 5, rows: 3, count: 15,
+          gutterClass: 'gap-x-2.5 gap-y-3',
+          frameClass: 'bg-[#cbd5e1] border-2 border-slate-900 p-2.5 mx-auto w-full max-w-[300px] aspect-[6/4] shadow-sm',
+          paperClass: 'w-full h-full bg-white border border-slate-800 p-2'
+        },
+        combo: {
+          label: 'Combo Photo Set', price: 60, passportCount: 6, stampCount: 4, count: 10,
+          frameClass: 'bg-[#cbd5e1] border-2 border-slate-900 p-2.5 mx-auto w-full max-w-[230px] aspect-[4/6] shadow-sm',
+          paperClass: 'w-full h-full bg-white border border-slate-800 p-2'
+        }
+      };
 
-      function showLiveError(msg) {
-        const el = document.getElementById('liveErrorBanner');
-        if (!el) return;
-        el.textContent = 'Debug Error: ' + msg;
-        el.classList.remove('hidden');
-      }
-      window.addEventListener('error', function (e) {
-        const loc = e.filename ? e.filename.split('/').pop() + ':' + (e.lineno || '?') : 'Line ' + (e.lineno || '?');
-        showLiveError((e.message || 'Script error') + ' (' + loc + ')');
-      });
+      let docs = [], photos = [], nextId = 1, activeTab = 'bw', tokenCounter = 104;
+      let currentOrderRef = '', currentPaymentTotal = 0, lastOrderPayload = null;
+      let newPhotoQty = 1, selectedPhotoPkg = 'passport', uploadedPhotoDataUrl = '', uploadedPhotoName = 'Customer Photo';
+      let photoZoom = 1, photoPosX = 0, photoPosY = 0;
+      let photoDragState = { active: false, startX: 0, startY: 0, originX: 0, originY: 0 };
+      let configQueue = [], configQueueTotal = 0, configCurrent = null, configEditId = null;
 
-      function toast(m) {
-        const el = document.getElementById('toastMsg');
-        el.textContent = m; el.classList.remove('hidden');
-        clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 2000);
+      function safeStorageGet(key, fallback) {
+        try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
       }
-      function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      function safeStorageSet(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
       }
-      function switchTab(t) {
-        activeTab = t;
-        document.getElementById('docSection').classList.toggle('hidden', t === 'photo' || t === 'cart');
-        document.getElementById('photoSection').classList.toggle('hidden', t !== 'photo');
-        document.getElementById('cartSection').classList.toggle('hidden', t !== 'cart');
-        document.getElementById('docUploadTitle').textContent = t === 'color' ? 'Upload Color Files (PDF, JPG, PNG)' : 'Upload B&W Files (PDF, JPG, PNG)';
-        renderAll();
-      }
-      function openCartView() { switchTab('cart'); }
-      function selectPhotoPackage(p) { selectedPhotoPkg = p; toast('Selected: ' + p); }
-      function addDocTabToCart() {
-        const mode = activeTab === 'color' ? 'auto_color' : 'bw';
-        docs.push({ id: nextId++, name: mode === 'bw' ? 'BW_Doc.pdf' : 'Color_Doc.pdf', pages: 1, mode });
-        renderAll(); toast('Added to Cart');
-      }
-      function addSelectedPhotoItem() {
-        const price = selectedPhotoPkg === 'combo' ? 60 : 50;
-        photos.push({ id: nextId++, name: selectedPhotoPkg.toUpperCase() + ' Set', price });
-        renderAll(); toast('Photo added to Cart');
-      }
-      function handleDocUpload(e) {
-        const files = Array.from(e.target.files || []);
-        const mode = activeTab === 'color' ? 'auto_color' : 'bw';
-        files.forEach(f => docs.push({ id: nextId++, name: f.name, pages: 1, mode }));
-        e.target.value = ''; renderAll();
-      }
-      function docPrice(d) { return d.pages * (d.mode === 'bw' ? 5 : 10); }
-      function renderAll() {
-        const mode = activeTab === 'color' ? 'auto_color' : 'bw';
-        document.getElementById('docList').innerHTML = docs.filter(d => d.mode === mode).map(d =>
-          `<div class="border rounded-2xl p-3 flex justify-between text-xs"><span>${escapeHtml(d.name)} - Rs.${docPrice(d)}</span><button onclick="docs=docs.filter(x=>x.id!==${d.id});renderAll()" class="text-rose-600 font-bold">X</button></div>`
-        ).join('');
-        document.getElementById('photoList').innerHTML = photos.map(p =>
-          `<div class="border rounded-2xl p-3 flex justify-between text-xs"><span>${escapeHtml(p.name)} - Rs.${p.price}</span><button onclick="photos=photos.filter(x=>x.id!==${p.id});renderAll()" class="text-rose-600 font-bold">X</button></div>`
-        ).join('');
-        const all = [
-          ...docs.map(d => `<div class="bg-slate-50 border rounded-xl p-2.5 flex justify-between text-xs"><span>${escapeHtml(d.name)}</span><b>Rs.${docPrice(d)}</b></div>`),
-          ...photos.map(p => `<div class="bg-slate-50 border rounded-xl p-2.5 flex justify-between text-xs"><span>${escapeHtml(p.name)}</span><b>Rs.${p.price}</b></div>`)
-        ];
-        document.getElementById('cartItemsList').innerHTML = all.length ? all.join('') : '<p class="text-xs text-slate-400 text-center py-4">Cart khali hai</p>';
-        const total = docs.reduce((s, d) => s + docPrice(d), 0) + photos.reduce((s, p) => s + p.price, 0);
-        const pgs = docs.reduce((s, d) => s + d.pages, 0);
-        document.getElementById('barTotal').textContent = 'Rs.' + total;
-        document.getElementById('cartGrandTotal').textContent = 'Rs.' + total;
-        document.getElementById('barMeta').textContent = `${pgs} pg(s) - ${photos.length} photo(s)`;
-        document.getElementById('cartBadgeCount').textContent = String(docs.length + photos.length);
-        document.getElementById('cartPayBtn').disabled = total <= 0;
-      }
-
       function safeQrRender(box, text, size) {
         if (!box) return;
         box.innerHTML = '';
         if (typeof QRCode === 'undefined') {
-          box.textContent = text;
+          box.innerHTML = `<span class="text-[10px] font-bold text-slate-600 break-all">${escapeHtml(text)}</span>`;
           return;
         }
         try {
-          new QRCode(box, { text: String(text), width: size, height: size, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+          new QRCode(box, {
+            text: String(text),
+            width: size,
+            height: size,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
         } catch (err) {
           box.innerHTML = `<span class="text-[10px] font-bold text-slate-600 break-all">${escapeHtml(text)}</span>`;
         }
       }
 
+      function showToast(msg) {
+        const el = document.getElementById('toastMsg');
+        if (!el) return;
+        el.textContent = msg; el.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+      }
+      function showLiveError(msg) {
+        const el = document.getElementById('liveErrorBanner');
+        if (!el) return;
+        el.textContent = `Debug Error: ${msg}`; el.classList.remove('hidden');
+      }
+      window.addEventListener('error', function (e) {
+        const loc = e.filename ? `${e.filename.split('/').pop()}:${e.lineno || '?'}` : `Line ${e.lineno || '?'}`;
+        showLiveError(`${e.message || 'Script error'} (${loc})`);
+      });
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        const docSection = document.getElementById('docSection');
+        const photoSection = document.getElementById('photoSection');
+        const cartSection = document.getElementById('cartSection');
+        const activeClass = 'py-3 px-1.5 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex flex-col items-center justify-center gap-0.5';
+        const inactiveClass = 'py-3 px-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5';
+        document.getElementById('tabBwBtn').className = tab === 'bw' ? activeClass : inactiveClass;
+        document.getElementById('tabColorBtn').className = tab === 'color' ? activeClass : inactiveClass;
+        document.getElementById('tabPhotoBtn').className = tab === 'photo' ? activeClass : inactiveClass;
+        cartSection.classList.add('hidden');
+        if (tab === 'cart') {
+          docSection.classList.add('hidden'); photoSection.classList.add('hidden'); cartSection.classList.remove('hidden');
+          renderCartView(); updateTotalsOnly();
+        } else if (tab === 'photo') {
+          docSection.classList.add('hidden'); photoSection.classList.remove('hidden'); renderPhotoSheetPreview();
+        } else {
+          photoSection.classList.add('hidden'); docSection.classList.remove('hidden');
+          document.getElementById('bwRateCard').classList.toggle('hidden', tab === 'color');
+          document.getElementById('colorRateCard').classList.toggle('hidden', tab !== 'color');
+          document.getElementById('docUploadTitle').textContent = tab === 'color' ? 'Upload Color Files (PDF, JPG, PNG)' : 'Upload B&W Files (PDF, JPG, PNG)';
+          document.getElementById('docAddToCartBtn').textContent = tab === 'color' ? '+ Add to Cart (Color)' : '+ Add to Cart (B/W)';
+          renderAll();
+        }
+      }
+      function openCartView() { switchTab('cart'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+      function addDocTabToCart() {
+        const isColor = activeTab === 'color';
+        docs.push({
+          id: nextId++, name: isColor ? 'Color_Print_Job.pdf' : 'BW_Print_Job.pdf',
+          totalPages: 1, pages: [{ pageNum: 1, dataUrl: '', inkCoverage: isColor ? 15 : 10, colorClass: 'light' }],
+          selectedPages: [1], customRange: '1', mode: isColor ? 'auto_color' : 'bw', copies: 1
+        });
+        renderAll(); showToast(isColor ? 'Color item Cart me add ho gaya' : 'B/W item Cart me add ho gaya');
+      }
+
+      function selectPhotoPackage(pkg) {
+        selectedPhotoPkg = pkg;
+        ['passport', 'stamp', 'combo'].forEach(key => {
+          const btn = document.getElementById(`photoPkg${key.charAt(0).toUpperCase() + key.slice(1)}`);
+          if (!btn) return;
+          btn.className = key === pkg
+            ? 'py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white text-[11px] font-extrabold transition-all'
+            : 'py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] font-extrabold transition-all';
+        });
+        renderPhotoSheetPreview();
+      }
+      function stepNewPhotoQty(delta) { newPhotoQty = Math.max(1, newPhotoQty + delta); document.getElementById('newPhotoQtyDisplay').textContent = String(newPhotoQty); }
+      function setPhotoFraming(type, value) {
+        if (type === 'zoom') {
+          photoZoom = Math.max(1, Math.min(1.6, (parseFloat(value) || 100) / 100));
+          document.getElementById('photoZoomVal').textContent = `${Math.round(photoZoom * 100)}%`;
+        }
+        updatePhotoPosLabel(); renderPhotoSheetPreview();
+      }
+      function updatePhotoPosLabel() {
+        document.getElementById('photoPosVal').textContent = `X:${photoPosX > 0 ? '+' : ''}${Math.round(photoPosX)}% Y:${photoPosY > 0 ? '+' : ''}${Math.round(photoPosY)}%`;
+      }
+      function resetPhotoFraming() {
+        photoZoom = 1; photoPosX = 0; photoPosY = 0;
+        document.getElementById('photoZoomRange').value = '100';
+        document.getElementById('photoZoomVal').textContent = '100%';
+        updatePhotoPosLabel(); renderPhotoSheetPreview();
+      }
+      function initPhotoDragListeners() {
+        const box = document.getElementById('photoSheetPreview');
+        if (!box || box.dataset.dragBound === '1') return;
+        box.dataset.dragBound = '1'; box.style.touchAction = 'none'; box.style.cursor = 'grab';
+        const onStart = (cx, cy) => { if (!uploadedPhotoDataUrl) return; photoDragState = { active: true, startX: cx, startY: cy, originX: photoPosX, originY: photoPosY }; box.style.cursor = 'grabbing'; };
+        const onMove = (cx, cy) => {
+          if (!photoDragState.active) return;
+          photoPosX = Math.max(-35, Math.min(35, photoDragState.originX + (cx - photoDragState.startX) * 0.35));
+          photoPosY = Math.max(-35, Math.min(35, photoDragState.originY + (cy - photoDragState.startY) * 0.35));
+          updatePhotoPosLabel(); renderPhotoSheetPreview();
+        };
+        const onEnd = () => { photoDragState.active = false; box.style.cursor = 'grab'; };
+        box.addEventListener('pointerdown', e => { e.preventDefault(); box.setPointerCapture?.(e.pointerId); onStart(e.clientX, e.clientY); });
+        box.addEventListener('pointermove', e => { if (photoDragState.active) { e.preventDefault(); onMove(e.clientX, e.clientY); } });
+        box.addEventListener('pointerup', onEnd); box.addEventListener('pointercancel', onEnd);
+      }
+      function handlePhotoSourceUpload(event) {
+        const file = event.target.files && event.target.files[0]; if (!file) return;
+        uploadedPhotoName = file.name;
+        const reader = new FileReader();
+        reader.onload = e => { uploadedPhotoDataUrl = e.target.result; renderPhotoSheetPreview(); showToast(`"${file.name}" upload ho gaya`); };
+        reader.readAsDataURL(file); event.target.value = '';
+      }
+      function renderPhotoSheetPreview() {
+        const box = document.getElementById('photoSheetPreview'); if (!box) return;
+        initPhotoDragListeners();
+        const cfg = PHOTO_SHEET_INTERNAL[selectedPhotoPkg], borders = PHOTO_SHEET_INTERNAL.borders;
+        box.className = cfg.frameClass;
+        const imgStyle = `transform: translate(${photoPosX}%, ${photoPosY}%) scale(${photoZoom}); transform-origin: center center;`;
+        const imgTag = uploadedPhotoDataUrl
+          ? `<img src="${uploadedPhotoDataUrl}" alt="Photo" draggable="false" style="${imgStyle}" class="w-full h-full object-cover rounded-sm select-none pointer-events-none" />`
+          : `<div class="w-full h-full bg-sky-200/80 rounded-sm flex items-center justify-center text-[9px] font-bold text-sky-900">PHOTO</div>`;
+        if (selectedPhotoPkg === 'combo') {
+          document.getElementById('photoPreviewLabel').textContent = 'Combo Layout Preview';
+          document.getElementById('photoPreviewCounts').textContent = `${cfg.passportCount} PP + ${cfg.stampCount} Stamp`;
+          const leftSlots = Array.from({ length: cfg.passportCount }, () => `<div class="${borders.photoSlot} overflow-hidden bg-slate-50">${imgTag}</div>`).join('');
+          const rightSlots = Array.from({ length: cfg.stampCount }, () => `<div class="${borders.photoSlot} overflow-hidden bg-slate-50 flex-1">${imgTag}</div>`).join('');
+          box.innerHTML = `<div class="${cfg.paperClass}"><div class="w-full h-full grid grid-cols-3 gap-2"><div class="col-span-2 grid grid-cols-2 grid-rows-3 gap-x-2 gap-y-2.5">${leftSlots}</div><div class="col-span-1 flex flex-col gap-2">${rightSlots}</div></div></div>`;
+        } else {
+          document.getElementById('photoPreviewLabel').textContent = `${cfg.label} Preview`;
+          document.getElementById('photoPreviewCounts').textContent = `${cfg.count} photos`;
+          const slots = Array.from({ length: cfg.cols * cfg.rows }, () => `<div class="${borders.photoSlot} overflow-hidden bg-slate-50 flex items-center justify-center">${imgTag}</div>`).join('');
+          box.innerHTML = `<div class="${cfg.paperClass}"><div class="w-full h-full grid ${cfg.gutterClass}" style="grid-template-columns: repeat(${cfg.cols}, minmax(0, 1fr)); grid-template-rows: repeat(${cfg.rows}, minmax(0, 1fr));">${slots}</div></div>`;
+        }
+      }
+      function addSelectedPhotoItem() {
+        const cfg = PHOTO_SHEET_INTERNAL[selectedPhotoPkg];
+        photos.push({ id: nextId++, name: cfg.label, pkg: selectedPhotoPkg, fileName: uploadedPhotoName, price: cfg.price, qty: newPhotoQty });
+        newPhotoQty = 1; document.getElementById('newPhotoQtyDisplay').textContent = '1';
+        renderAll(); showToast(`"${cfg.label}" Cart me add ho gaya`);
+      }
+      function removePhoto(id) { photos = photos.filter(p => p.id !== id); renderAll(); }
+
+      function parsePageRange(rangeStr, totalPages) {
+        if (!rangeStr || !rangeStr.trim()) return { valid: false, pages: [], count: 0 };
+        const parts = rangeStr.split(',').map(p => p.trim()).filter(Boolean), selected = new Set();
+        for (const part of parts) {
+          if (/^\d+$/.test(part)) { const num = parseInt(part, 10); if (num < 1 || num > totalPages) return { valid: false, pages: [], count: 0 }; selected.add(num); }
+          else if (/^\d+\s*-\s*\d+$/.test(part)) { const [s, e] = part.split('-').map(n => parseInt(n.trim(), 10)); if (s < 1 || e > totalPages || s > e) return { valid: false, pages: [], count: 0 }; for (let i = s; i <= e; i++) selected.add(i); }
+          else return { valid: false, pages: [], count: 0 };
+        }
+        const sorted = Array.from(selected).sort((a, b) => a - b);
+        return { valid: true, pages: sorted, count: sorted.length };
+      }
+      function formatPageRange(pages) {
+        if (!pages || !pages.length) return '';
+        const sorted = [...new Set(pages)].sort((a, b) => a - b), ranges = [];
+        let start = sorted[0], prev = sorted[0];
+        for (let i = 1; i < sorted.length; i++) { if (sorted[i] === prev + 1) prev = sorted[i]; else { ranges.push(start === prev ? `${start}` : `${start}-${prev}`); start = prev = sorted[i]; } }
+        ranges.push(start === prev ? `${start}` : `${start}-${prev}`); return ranges.join(', ');
+      }
+      function analyzeInkCoverage(canvas) {
+        try {
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          let inkPixels = 0; const totalPixels = canvas.width * canvas.height;
+          for (let i = 0; i < data.length; i += 4) { if (data[i + 3] < 20) continue; if ((data[i] + data[i + 1] + data[i + 2]) / 3 < 238) inkPixels++; }
+          return Math.min(100, Math.round((inkPixels / totalPixels) * 100));
+        } catch (e) { return 15; }
+      }
+      async function handleDocUpload(event) {
+        const files = Array.from(event.target.files || []); if (!files.length) return;
+        document.getElementById('docLoading').classList.remove('hidden');
+        const modeForTab = activeTab === 'color' ? 'auto_color' : 'bw', newDrafts = [];
+        for (const file of files) {
+          try {
+            if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+              const buffer = await file.arrayBuffer(), pagesData = [];
+              if (window.pdfjsLib) {
+                const pdf = await pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
+                for (let p = 1; p <= pdf.numPages; p++) {
+                  const page = await pdf.getPage(p), viewport = page.getViewport({ scale: 0.45 });
+                  const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.floor(viewport.width)); canvas.height = Math.max(1, Math.floor(viewport.height));
+                  const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                  await page.render({ canvasContext: ctx, viewport }).promise;
+                  const inkCoverage = analyzeInkCoverage(canvas);
+                  pagesData.push({ pageNum: p, dataUrl: canvas.toDataURL('image/jpeg', 0.75), inkCoverage, colorClass: inkCoverage >= HEAVY_COLOR_THRESHOLD ? 'heavy' : 'light' });
+                }
+              }
+              const allNums = pagesData.map(x => x.pageNum);
+              newDrafts.push({ id: nextId++, name: file.name, totalPages: pagesData.length || 1, pages: pagesData, selectedPages: allNums.length ? allNums : [1], customRange: formatPageRange(allNums), mode: modeForTab, copies: 1 });
+            } else if (file.type.startsWith('image/')) {
+              const dataUrl = await new Promise(resolve => { const r = new FileReader(); r.onload = e => resolve(e.target.result); r.readAsDataURL(file); });
+              const inkCoverage = await new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => { const c = document.createElement('canvas'); c.width = 120; c.height = Math.max(1, Math.round(120 * (img.height / img.width))); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); resolve(analyzeInkCoverage(c)); };
+                img.onerror = () => resolve(35); img.src = dataUrl;
+              });
+              newDrafts.push({ id: nextId++, name: file.name, totalPages: 1, pages: [{ pageNum: 1, dataUrl, inkCoverage, colorClass: inkCoverage >= HEAVY_COLOR_THRESHOLD ? 'heavy' : 'light' }], selectedPages: [1], customRange: '1', mode: modeForTab, copies: 1 });
+            }
+          } catch (err) { showToast(`"${file.name}" padhne me dikkat aayi`); }
+        }
+        document.getElementById('docLoading').classList.add('hidden'); event.target.value = '';
+        if (newDrafts.length) startConfigQueue(newDrafts);
+      }
+
+      function startConfigQueue(items) { configEditId = null; configQueue = items; configQueueTotal = items.length; openNextInConfigQueue(); }
+      function openNextInConfigQueue() {
+        if (!configQueue.length) { document.getElementById('docConfigModal').classList.add('hidden'); configCurrent = null; renderAll(); return; }
+        configCurrent = configQueue.shift(); const stepNum = configQueueTotal - configQueue.length;
+        document.getElementById('cfgStepBadge').textContent = `Document ${stepNum} of ${configQueueTotal}`;
+        document.getElementById('cfgConfirmBtn').textContent = configQueue.length > 0 ? 'Save & Next Document \u2192' : 'Save & Done \u2713';
+        renderConfigModal(); document.getElementById('docConfigModal').classList.remove('hidden');
+      }
+      function openEditDocModal(id) {
+        const existing = docs.find(d => d.id === id); if (!existing) return;
+        configEditId = id; configQueue = []; configQueueTotal = 1;
+        configCurrent = { ...existing, selectedPages: [...existing.selectedPages] };
+        document.getElementById('cfgStepBadge').textContent = 'Edit Document';
+        document.getElementById('cfgConfirmBtn').textContent = 'Update Document \u2713';
+        renderConfigModal(); document.getElementById('docConfigModal').classList.remove('hidden');
+      }
+      function renderConfigModal() {
+        if (!configCurrent) return; const d = configCurrent;
+        document.getElementById('cfgDocTitle').textContent = d.name;
+        document.getElementById('cfgModeBanner').textContent = d.mode === 'bw' ? 'Mode: B&W Print (\u20b95/page \u2022 Strict B&W Preview)' : 'Mode: Auto Color \u2014 Light (\u20b910) / Heavy (\u20b920)';
+        document.getElementById('cfgRangeInput').value = d.customRange; document.getElementById('cfgCopiesVal').textContent = d.copies;
+        const calc = calcDocItem(d);
+        document.getElementById('cfgSubtotal').textContent = `\u20b9${calc.subtotal}`;
+        document.getElementById('cfgRangeInfo').textContent = `${calc.count}/${d.totalPages} page(s) selected \u00d7 ${d.copies} copy`;
+        const bwFilterClass = d.mode === 'bw' ? 'grayscale contrast-125' : '';
+        document.getElementById('cfgThumbGrid').innerHTML = d.pages.map(p => {
+          const isSel = d.selectedPages.includes(p.pageNum);
+          const badgeText = d.mode === 'bw' ? 'B&W \u20b95' : (p.colorClass === 'heavy' ? 'Heavy \u20b920' : 'Light \u20b910');
+          return `<div onclick="cfgTogglePage(${p.pageNum})" class="relative rounded-xl border-2 p-1 cursor-pointer ${isSel ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 opacity-60'}"><div class="relative overflow-hidden rounded-lg bg-slate-100 aspect-[3/4]">${p.dataUrl ? `<img src="${p.dataUrl}" alt="Page ${p.pageNum}" class="w-full h-full object-contain bg-white ${bwFilterClass}" />` : `<div class="w-full h-full flex items-center justify-center text-xs font-bold text-slate-400">P${p.pageNum}</div>`}<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-[9px] font-bold">P${p.pageNum}</span></div><span class="block mt-1 text-center px-1 py-0.5 rounded text-[9px] font-bold bg-slate-900 text-white">${badgeText}</span></div>`;
+        }).join('');
+      }
+      function cfgTogglePage(pageNum) {
+        if (!configCurrent) return; const idx = configCurrent.selectedPages.indexOf(pageNum);
+        if (idx >= 0) configCurrent.selectedPages.splice(idx, 1); else { configCurrent.selectedPages.push(pageNum); configCurrent.selectedPages.sort((a, b) => a - b); }
+        configCurrent.customRange = formatPageRange(configCurrent.selectedPages); renderConfigModal();
+      }
+      function cfgSelectAll() { if (!configCurrent) return; configCurrent.selectedPages = configCurrent.pages.map(p => p.pageNum); configCurrent.customRange = formatPageRange(configCurrent.selectedPages); renderConfigModal(); }
+      function cfgClearAll() { if (!configCurrent) return; configCurrent.selectedPages = []; configCurrent.customRange = ''; renderConfigModal(); }
+      function cfgChangeCopies(delta) { if (!configCurrent) return; configCurrent.copies = Math.max(1, configCurrent.copies + delta); renderConfigModal(); }
+      function cfgRangeChanged(val) { if (!configCurrent) return; configCurrent.customRange = val; const res = parsePageRange(val, configCurrent.totalPages); if (res.valid) { configCurrent.selectedPages = res.pages; renderConfigModal(); } }
+      function confirmDocConfigModal() {
+        if (!configCurrent || !configCurrent.selectedPages.length) { showToast('Kam se kam 1 page select karein'); return; }
+        if (configEditId !== null) { const idx = docs.findIndex(d => d.id === configEditId); if (idx >= 0) docs[idx] = configCurrent; configEditId = null; document.getElementById('docConfigModal').classList.add('hidden'); configCurrent = null; renderAll(); }
+        else { docs.push(configCurrent); openNextInConfigQueue(); }
+      }
+      function cancelDocConfigModal() {
+        if (configEditId !== null) { configEditId = null; document.getElementById('docConfigModal').classList.add('hidden'); configCurrent = null; }
+        else openNextInConfigQueue();
+      }
+      function removeDoc(id) { docs = docs.filter(d => d.id !== id); renderAll(); }
+
+      function calcDocItem(d) {
+        let bwPages = 0, lightPages = 0, heavyPages = 0, singleCopyPrice = 0;
+        d.selectedPages.forEach(pNum => {
+          const p = d.pages.find(pg => pg.pageNum === pNum);
+          if (d.mode === 'bw') { bwPages++; singleCopyPrice += 5; } else if (p && p.colorClass === 'heavy') { heavyPages++; singleCopyPrice += 20; } else { lightPages++; singleCopyPrice += 10; }
+        });
+        return { count: d.selectedPages.length, bwPages, lightPages, heavyPages, subtotal: singleCopyPrice * d.copies };
+      }
+
+      function updateTotalsOnly() {
+        let totalAmount = 0, totalBW = 0, totalLight = 0, totalHeavy = 0, totalPhotoItems = 0;
+        docs.forEach(d => { const calc = calcDocItem(d); totalBW += calc.bwPages * d.copies; totalLight += calc.lightPages * d.copies; totalHeavy += calc.heavyPages * d.copies; totalAmount += calc.subtotal; });
+        photos.forEach(p => { totalPhotoItems += p.qty; totalAmount += (p.price || 50) * p.qty; });
+        const totalDocPages = totalBW + totalLight + totalHeavy, totalItems = docs.length + photos.length;
+        document.getElementById('barTotal').textContent = `\u20b9${totalAmount}`;
+        document.getElementById('barMeta').textContent = `${totalDocPages} pg(s) \u2022 ${totalPhotoItems} photo(s)`;
+        document.getElementById('cartBadgeCount').textContent = String(totalItems);
+        document.getElementById('cartPayBtn').disabled = totalItems === 0 || totalAmount <= 0;
+        document.getElementById('cartGrandTotal').textContent = `\u20b9${totalAmount}`;
+        document.getElementById('cartDocsSummary').textContent = `${totalDocPages} pg`;
+        document.getElementById('cartPhotosSummary').textContent = `${totalPhotoItems} set`;
+        return totalAmount;
+      }
+
+      function renderCartView() {
+        const container = document.getElementById('cartItemsList');
+        const docCards = docs.map(d => { const calc = calcDocItem(d); return `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(d.name)}</p><p class="text-[11px] text-slate-600">${d.mode === 'bw' ? 'B&W Printer' : 'Color Printer'} \u2022 ${calc.count}p \u00d7 ${d.copies} copy</p><p class="text-xs font-extrabold text-slate-900 mt-0.5">\u20b9${calc.subtotal}</p></div><div class="flex flex-col gap-1"><button type="button" onclick="openEditDocModal(${d.id})" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">Edit</button><button type="button" onclick="removeDoc(${d.id}); renderCartView();" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">Remove</button></div></div>`; });
+        const photoCards = photos.map(p => `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(p.name)}</p><p class="text-[11px] text-red-700 font-semibold">HOLD: Glossy Paper</p><p class="text-xs font-extrabold text-slate-900 mt-0.5">\u20b9${p.price * p.qty}</p></div><button type="button" onclick="removePhoto(${p.id}); renderCartView();" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">Remove</button></div>`);
+        const all = [...docCards, ...photoCards];
+        container.innerHTML = all.length ? all.join('') : '<p class="text-center text-xs text-slate-400 py-6">Cart khali hai.</p>';
+        document.getElementById('cartRoutingAlert').classList.toggle('hidden', all.length === 0);
+        document.getElementById('cartPhotoHoldNotice').classList.toggle('hidden', photos.length === 0);
+      }
+
+      function renderAll() {
+        const docList = document.getElementById('docList'), modeFilter = activeTab === 'color' ? 'auto_color' : 'bw', visibleDocs = docs.filter(d => d.mode === modeFilter);
+        docList.innerHTML = visibleDocs.length ? visibleDocs.map(d => { const calc = calcDocItem(d); return `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(d.name)}</p><p class="text-[11px] text-slate-500 mt-0.5">Pages: ${escapeHtml(d.customRange)} \u00d7 ${d.copies} copy</p><p class="text-xs font-extrabold text-slate-900 mt-1">Subtotal: \u20b9${calc.subtotal}</p></div><div class="flex flex-col gap-1.5"><button onclick="openEditDocModal(${d.id})" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold">Edit</button><button onclick="removeDoc(${d.id})" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">Remove</button></div></div>`; }).join('') : '<p class="text-center text-xs text-slate-400 py-5">Abhi koi document add nahi hai.</p>';
+        const photoList = document.getElementById('photoList');
+        photoList.innerHTML = photos.length ? photos.map(p => `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(p.name)}</p><p class="text-xs font-extrabold text-slate-900 mt-0.5">\u20b9${p.price * p.qty}</p></div><button onclick="removePhoto(${p.id})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">&#10005;</button></div>`).join('') : '<p class="text-center text-xs text-slate-400 py-3">Abhi koi photo order add nahi hai.</p>';
+        updateTotalsOnly(); if (activeTab === 'cart') renderCartView();
+      }
+
       function openQrModal() {
         const url = window.location.href && window.location.href.startsWith('http') ? window.location.href : LIVE_PORTAL_URL;
-        document.getElementById('qrUrlText').textContent = url;
-        safeQrRender(document.getElementById('qrCodeCanvas'), url, 160);
+        document.getElementById('qrFallbackUrl').textContent = url; document.getElementById('qrUrlText').textContent = url;
+        document.getElementById('qrCodeCanvas').classList.remove('hidden'); document.getElementById('qrFallbackBox').classList.add('hidden');
+        safeQrRender(document.getElementById('qrCodeCanvas'), url, 176);
         document.getElementById('qrModal').classList.remove('hidden');
       }
       function closeQrModal() { document.getElementById('qrModal').classList.add('hidden'); }
+      function copyPortalUrl() {
+        const t = document.createElement('textarea'); t.value = LIVE_PORTAL_URL; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); showToast('Link copy ho gaya \u2713'); } catch (e) {} document.body.removeChild(t);
+      }
 
-      function getSavedUpiId() {
-        try { return localStorage.getItem(UPI_STORAGE_KEY) || DEFAULT_SHOP_UPI; } catch (e) { return DEFAULT_SHOP_UPI; }
+      function getSavedUpiId() { return safeStorageGet(UPI_STORAGE_KEY, DEFAULT_SHOP_UPI); }
+      function getOrderRecords() { try { return JSON.parse(safeStorageGet(ORDERS_STORAGE_KEY, '[]')); } catch (e) { return []; } }
+      function saveOrderRecord(record) { const list = getOrderRecords(); list.unshift(record); safeStorageSet(ORDERS_STORAGE_KEY, JSON.stringify(list.slice(0, 500))); updateSavedRecordsCount(); }
+      function updateSavedRecordsCount() { const el = document.getElementById('savedRecordsCount'); if (el) el.textContent = `Saved Records: ${getOrderRecords().length}`; }
+      function exportOrdersCsv() {
+        const list = getOrderRecords(); if (!list.length) { showToast('Abhi koi order record save nahi hai'); return; }
+        const header = ['Date', 'Token', 'Ref', 'Customer Name', 'Mobile', 'Amount', 'UTR', 'Items'];
+        const rows = list.map(r => [r.date, r.token, r.ref, r.name, r.phone, r.amount, r.utr || '', r.itemsSummary].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+        const csv = [header.join(','), ...rows].join('\n');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = `VSDW_Orders_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); showToast('CSV record download ho gaya \u2713');
+      }
+      function sendOrderToWhatsApp() {
+        if (!lastOrderPayload) return; const r = lastOrderPayload;
+        const text = `*${SHOP_NAME}*\nToken: *${r.token}*\nRef: ${r.ref}\nName: *${r.name}*\nMobile: *${r.phone}*\nAmount: *Rs.${r.amount}*\nUTR: ${r.utr || 'Soundbox check'}\nItems: ${r.itemsSummary}`;
+        window.open(`https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
       }
       function buildUpiIntentUrl(upiId, amount, refCode) {
         const pa = encodeURIComponent(String(upiId || '').trim());
@@ -283,81 +1020,77 @@
       }
       function renderDynamicUpiQr() {
         const upiId = (document.getElementById('shopUpiIdInput').value || '').trim();
-        const url = buildUpiIntentUrl(upiId || 'shop@upi', currentPaymentTotal, currentOrderRef);
-        document.getElementById('upiIntentLink').href = url;
-        safeQrRender(document.getElementById('dynamicUpiQrBox'), url, 140);
+        const isValidUpi = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+$/.test(upiId);
+        document.getElementById('upiWarningText').classList.toggle('hidden', isValidUpi);
+        const intentUrl = buildUpiIntentUrl(isValidUpi ? upiId : 'shop@upi', currentPaymentTotal, currentOrderRef);
+        const link = document.getElementById('upiIntentLink'); link.href = intentUrl; link.classList.toggle('opacity-50 pointer-events-none', !isValidUpi);
+        safeQrRender(document.getElementById('dynamicUpiQrBox'), intentUrl, 144);
       }
-      function saveAndRefreshUpi() {
-        const val = (document.getElementById('shopUpiIdInput').value || '').trim();
-        try { localStorage.setItem(UPI_STORAGE_KEY, val); } catch (e) {}
-        renderDynamicUpiQr();
+      function saveAndRefreshUpi() { safeStorageSet(UPI_STORAGE_KEY, (document.getElementById('shopUpiIdInput').value || '').trim()); renderDynamicUpiQr(); }
+      function copyUpiId() {
+        const val = (document.getElementById('shopUpiIdInput').value || '').trim(); if (!val) { showToast('Pehle UPI ID daalein'); return; }
+        const t = document.createElement('textarea'); t.value = val; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); showToast('UPI ID copy ho gaya \u2713'); } catch (e) {} document.body.removeChild(t);
       }
+
       function openPaymentModal() {
-        const name = (document.getElementById('custNameInput').value || '').trim();
-        const phone = (document.getElementById('custPhoneInput').value || '').replace(/[^0-9]/g, '');
-        if (name.length < 2 || phone.length !== 10) { toast('Sahi Naam aur 10-digit Mobile daalein'); return; }
-        currentPaymentTotal = docs.reduce((s, d) => s + docPrice(d), 0) + photos.reduce((s, p) => s + p.price, 0);
-        currentOrderRef = 'VSDW-' + (tokenCounter + 1) + '-' + String(Date.now()).slice(-4);
-        document.getElementById('modalTotalAmount').textContent = 'Rs.' + currentPaymentTotal;
-        document.getElementById('modalUpiRef').textContent = 'Ref: ' + currentOrderRef + ' - ' + name;
-        const input = document.getElementById('shopUpiIdInput');
-        if (!input.value) input.value = getSavedUpiId();
+        const total = updateTotalsOnly(); if (total <= 0) { showToast('Pehle Cart me koi item add karein'); return; }
+        const nameInput = document.getElementById('custNameInput'), phoneInput = document.getElementById('custPhoneInput'), errEl = document.getElementById('custErrorText');
+        const custName = (nameInput.value || '').trim(), custPhone = (phoneInput.value || '').replace(/[^0-9]/g, '');
+        if (custName.length < 2 || custPhone.length !== 10) { errEl.classList.remove('hidden'); showToast('Sahi Naam aur 10-digit Mobile daalein'); return; }
+        errEl.classList.add('hidden');
+        currentPaymentTotal = total; currentOrderRef = `VSDW-${tokenCounter + 1}-${Date.now().toString().slice(-4)}`;
+        document.getElementById('modalTotalAmount').textContent = `\u20b9${total}`;
+        document.getElementById('modalUpiRef').textContent = `Ref: ${currentOrderRef} \u2022 ${custName}`;
+        const input = document.getElementById('shopUpiIdInput'); if (!input.value) input.value = getSavedUpiId();
+        document.getElementById('upiUtrInput').value = '';
         renderDynamicUpiQr();
-        document.getElementById('paymentModal').classList.remove('hidden');
+        const modal = document.getElementById('paymentModal'); modal.classList.remove('hidden'); modal.style.display = 'flex';
       }
-      function closePaymentModal() { document.getElementById('paymentModal').classList.add('hidden'); }
-      function getOrderRecords() {
-        try { return JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) || '[]'); } catch (e) { return []; }
-      }
-      function updateSavedRecordsCount() {
-        document.getElementById('savedRecordsCount').textContent = 'Saved Records: ' + getOrderRecords().length;
-      }
-      function exportOrdersCsv() {
-        const list = getOrderRecords();
-        if (!list.length) { toast('Koi record nahi hai'); return; }
-        const rows = list.map(r => [r.date, r.token, r.ref, r.name, r.phone, r.amount, r.utr || ''].map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(','));
-        const csv = 'Date,Token,Ref,Name,Mobile,Amount,UTR\n' + rows.join('\n');
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-        a.download = 'VSDW_Orders.csv';
-        a.click();
-      }
+      function closePaymentModal() { const modal = document.getElementById('paymentModal'); modal.classList.add('hidden'); modal.style.display = ''; }
       function confirmDynamicUpiPayment() {
-        const name = (document.getElementById('custNameInput').value || '').trim();
-        const phone = (document.getElementById('custPhoneInput').value || '').trim();
+        const total = currentPaymentTotal || updateTotalsOnly();
         const utr = (document.getElementById('upiUtrInput').value || '').trim();
+        const custName = (document.getElementById('custNameInput').value || '').trim();
+        const custPhone = (document.getElementById('custPhoneInput').value || '').trim();
         closePaymentModal();
-        const tokenStr = '#' + (++tokenCounter);
-        lastOrderPayload = { date: new Date().toLocaleString('en-IN'), token: tokenStr, ref: currentOrderRef, name, phone, amount: currentPaymentTotal, utr };
-        try {
-          const list = getOrderRecords();
-          list.unshift(lastOrderPayload);
-          localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(list.slice(0, 500)));
-          updateSavedRecordsCount();
-        } catch (e) {}
+
+        const hasBW = docs.some(d => d.mode === 'bw' && d.selectedPages.length);
+        const hasColor = docs.some(d => d.mode === 'auto_color' && d.selectedPages.length);
+        const hasPhoto = photos.length > 0;
+        const badges = [];
+        if (hasBW) badges.push('<span class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">STRICT: B&amp;W Printer Only</span>');
+        if (hasColor) badges.push('<span class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">STRICT: Color Printer Only</span>');
+        if (hasPhoto) badges.push('<span class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">HOLD: Glossy Paper Required</span>');
+
+        const itemsSummary = [
+          ...docs.map(d => `${d.name} (${d.mode === 'bw' ? 'B&W' : 'Color'}) Rs.${calcDocItem(d).subtotal}`),
+          ...photos.map(p => `${p.name} (HOLD) Rs.${p.price * p.qty}`)
+        ].join(' | ');
+        const tokenStr = `#${++tokenCounter}`;
+        lastOrderPayload = { date: new Date().toLocaleString('en-IN'), token: tokenStr, ref: currentOrderRef, name: custName, phone: custPhone, amount: total, utr, itemsSummary };
+        saveOrderRecord(lastOrderPayload);
+
+        document.getElementById('routingBadges').innerHTML = badges.join('');
+        document.getElementById('photoHoldNotification').classList.toggle('hidden', !hasPhoto);
+        document.getElementById('trackingSummaryList').innerHTML = [
+          `<div class="flex justify-between pb-1.5 mb-1 border-b border-slate-200"><span>Customer</span><b>${escapeHtml(custName)} (${escapeHtml(custPhone)})</b></div>`,
+          ...docs.map(d => `<div class="flex justify-between"><span>${escapeHtml(d.name)} (${d.mode === 'bw' ? 'B&W' : 'Color'})</span><b>\u20b9${calcDocItem(d).subtotal}</b></div>`),
+          ...photos.map(p => `<div class="flex justify-between"><span>${escapeHtml(p.name)} (HOLD)</span><b>\u20b9${p.price * p.qty}</b></div>`)
+        ].join('');
+
+        document.getElementById('paidAmountDisplay').textContent = `\u20b9${total}`;
         document.getElementById('tokenDisplay').textContent = tokenStr;
-        document.getElementById('paidAmountDisplay').textContent = 'Rs.' + currentPaymentTotal;
-        document.getElementById('utrDisplay').textContent = utr ? 'UTR: ' + utr : 'Ref: ' + currentOrderRef;
-        document.getElementById('trackingSummaryList').innerHTML = `<div>Customer: <b>${escapeHtml(name)}</b> (${escapeHtml(phone)})</div>`;
-        document.getElementById('orderView').classList.add('hidden');
-        document.getElementById('topCartBar').classList.add('hidden');
-        document.getElementById('trackingView').classList.remove('hidden');
-      }
-      function sendOrderToWhatsApp() {
-        if (!lastOrderPayload) return;
-        const r = lastOrderPayload;
-        const msg = `*${SHOP_NAME}*\nToken: ${r.token}\nName: ${r.name}\nMobile: ${r.phone}\nAmount: Rs.${r.amount}\nUTR: ${r.utr || 'Soundbox'}`;
-        window.open('https://wa.me/' + SHOP_WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
+        document.getElementById('utrDisplay').textContent = utr ? `UTR/Ref: ${utr} (${currentOrderRef})` : `Ref: ${currentOrderRef} (Soundbox check zaroori)`;
+        document.getElementById('orderView').classList.add('hidden'); document.getElementById('topCartBar').classList.add('hidden'); document.getElementById('trackingView').classList.remove('hidden');
       }
       function resetNewOrder() {
         docs = []; photos = [];
-        document.getElementById('trackingView').classList.add('hidden');
-        document.getElementById('orderView').classList.remove('hidden');
-        document.getElementById('topCartBar').classList.remove('hidden');
-        switchTab('bw');
+        document.getElementById('trackingView').classList.add('hidden'); document.getElementById('orderView').classList.remove('hidden'); document.getElementById('topCartBar').classList.remove('hidden');
+        switchTab('bw'); renderAll();
       }
-      updateSavedRecordsCount();
-      renderAll();
+
+      selectPhotoPackage('passport'); switchTab('bw'); renderPhotoSheetPreview(); updateSavedRecordsCount();
     </script>
   </div>
 </body>
