@@ -1029,17 +1029,17 @@
         const d = configCurrent;
         document.getElementById('cfgDocTitle').textContent = d.name;
         document.getElementById('cfgModeBanner').textContent = d.mode === 'bw'
-          ? 'Mode: B&W Print (₹5/page • Strict B&W Preview)'
-          : 'Mode: Auto Color — Light (₹10) / Heavy (₹20)';
+          ? 'Mode: B&W Print (Rs.5/page - Strict B&W Preview)'
+          : 'Mode: Auto Color - Light (Rs.10) / Heavy (Rs.20)';
         document.getElementById('cfgRangeInput').value = d.customRange;
         document.getElementById('cfgCopiesVal').textContent = d.copies;
         const calc = calcDocItem(d);
-        document.getElementById('cfgSubtotal').textContent = `₹${calc.subtotal}`;
-        document.getElementById('cfgRangeInfo').textContent = `${calc.count}/${d.totalPages} page(s) selected × ${d.copies} copy`;
+        document.getElementById('cfgSubtotal').textContent = `Rs.${calc.subtotal}`;
+        document.getElementById('cfgRangeInfo').textContent = `${calc.count}/${d.totalPages} page(s) selected x ${d.copies} copy`;
         const bwFilterClass = d.mode === 'bw' ? 'grayscale contrast-125' : '';
         document.getElementById('cfgThumbGrid').innerHTML = d.pages.map(p => {
           const isSel = d.selectedPages.includes(p.pageNum);
-          const badgeText = d.mode === 'bw' ? 'B&W ₹5' : (p.colorClass === 'heavy' ? 'Heavy ₹20' : 'Light ₹10');
+          const badgeText = d.mode === 'bw' ? 'B&W Rs.5' : (p.colorClass === 'heavy' ? 'Heavy Rs.20' : 'Light Rs.10');
           return `<div onclick="cfgTogglePage(${p.pageNum})" class="relative rounded-xl border-2 p-1 cursor-pointer ${isSel ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 opacity-60'}"><div class="relative overflow-hidden rounded-lg bg-slate-100 aspect-[3/4]">${p.dataUrl ? `<img src="${p.dataUrl}" alt="Page ${p.pageNum}" class="w-full h-full object-contain bg-white ${bwFilterClass}" />` : `<div class="w-full h-full flex items-center justify-center text-xs font-bold text-slate-400">P${p.pageNum}</div>`}<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-[9px] font-bold">P${p.pageNum}</span></div><span class="block mt-1 text-center px-1 py-0.5 rounded text-[9px] font-bold bg-slate-900 text-white">${badgeText}</span></div>`;
         }).join('');
       }
@@ -1096,11 +1096,11 @@
         const totalDocPages = totalBW + totalLight + totalHeavy;
         const totalItems = docs.length + photos.length;
 
-        document.getElementById('barTotal').textContent = `₹${totalAmount}`;
-        document.getElementById('barMeta').textContent = `${totalDocPages} pg(s) • ${totalPhotoItems} photo(s)`;
+        document.getElementById('barTotal').textContent = `Rs.${totalAmount}`;
+        document.getElementById('barMeta').textContent = `${totalDocPages} pg(s) - ${totalPhotoItems} photo(s)`;
         document.getElementById('cartBadgeCount').textContent = String(totalItems);
         document.getElementById('cartPayBtn').disabled = totalItems === 0 || totalAmount <= 0;
-        document.getElementById('cartGrandTotal').textContent = `₹${totalAmount}`;
+        document.getElementById('cartGrandTotal').textContent = `Rs.${totalAmount}`;
         document.getElementById('cartDocsSummary').textContent = `${totalDocPages} pg`;
         document.getElementById('cartPhotosSummary').textContent = `${totalPhotoItems} set`;
         return totalAmount;
@@ -1110,9 +1110,9 @@
         const container = document.getElementById('cartItemsList');
         const docCards = docs.map(d => {
           const calc = calcDocItem(d);
-          return `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(d.name)}</p><p class="text-[11px] text-slate-600">${d.mode === 'bw' ? 'B&W Printer' : 'Color Printer'} • ${calc.count}p × ${d.copies} copy</p><p class="text-xs font-extrabold text-slate-900 mt-0.5">₹${calc.subtotal}</p></div><div class="flex flex-col gap-1"><button type="button" onclick="openEditDocModal(${d.id})" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">Edit</button><button type="button" onclick="removeDoc(${d.id}); renderCartView();" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">Remove</button></div></div>`;
+          return `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(d.name)}</p><p class="text-[11px] text-slate-600">${d.mode === 'bw' ? 'B&W Printer' : 'Color Printer'} - ${calc.count}p x ${d.copies} copy</p><p class="text-xs font-extrabold text-slate-900 mt-0.5">Rs.${calc.subtotal}</p></div><div class="flex flex-col gap-1"><button type="button" onclick="openEditDocModal(${d.id})" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">Edit</button><button type="button" onclick="removeDoc(${d.id}); renderCartView();" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">Remove</button></div></div>`;
         });
-        const photoCards = photos.map(p => `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(p.name)}</p><p class="text-[11px] text-red-700 font-semibold">HOLD: Glossy Paper</p><p class="text-xs font-extrabold text-slate-900 mt-0.5">₹${p.price * p.qty}</p></div><button type="button" onclick="removePhoto(${p.id}); renderCartView();" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">Remove</button></div>`);
+        const photoCards = photos.map(p => `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(p.name)}</p><p class="text-[11px] text-red-700 font-semibold">HOLD: Glossy Paper</p><p class="text-xs font-extrabold text-slate-900 mt-0.5">Rs.${p.price * p.qty}</p></div><button type="button" onclick="removePhoto(${p.id}); renderCartView();" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">Remove</button></div>`);
         const all = [...docCards, ...photoCards];
         container.innerHTML = all.length ? all.join('') : '<p class="text-center text-xs text-slate-400 py-6">Cart khali hai.</p>';
         const routingAlert = document.getElementById('cartRoutingAlert');
@@ -1128,13 +1128,13 @@
         if (docList) {
           docList.innerHTML = visibleDocs.length ? visibleDocs.map(d => {
             const calc = calcDocItem(d);
-            return `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(d.name)}</p><p class="text-[11px] text-slate-500 mt-0.5">Pages: ${escapeHtml(d.customRange)} × ${d.copies} copy</p><p class="text-xs font-extrabold text-slate-900 mt-1">Subtotal: ₹${calc.subtotal}</p></div><div class="flex flex-col gap-1.5"><button onclick="openEditDocModal(${d.id})" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold">Edit</button><button onclick="removeDoc(${d.id})" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">Remove</button></div></div>`;
+            return `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(d.name)}</p><p class="text-[11px] text-slate-500 mt-0.5">Pages: ${escapeHtml(d.customRange)} x ${d.copies} copy</p><p class="text-xs font-extrabold text-slate-900 mt-1">Subtotal: Rs.${calc.subtotal}</p></div><div class="flex flex-col gap-1.5"><button onclick="openEditDocModal(${d.id})" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold">Edit</button><button onclick="removeDoc(${d.id})" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">Remove</button></div></div>`;
           }).join('') : '<p class="text-center text-xs text-slate-400 py-5">Abhi koi document add nahi hai.</p>';
         }
 
         const photoList = document.getElementById('photoList');
         if (photoList) {
-          photoList.innerHTML = photos.length ? photos.map(p => `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(p.name)}</p><p class="text-xs font-extrabold text-slate-900 mt-0.5">₹${p.price * p.qty}</p></div><button onclick="removePhoto(${p.id})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">✕</button></div>`).join('') : '<p class="text-center text-xs text-slate-400 py-3">Abhi koi photo order add nahi hai.</p>';
+          photoList.innerHTML = photos.length ? photos.map(p => `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(p.name)}</p><p class="text-xs font-extrabold text-slate-900 mt-0.5">Rs.${p.price * p.qty}</p></div><button onclick="removePhoto(${p.id})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">x</button></div>`).join('') : '<p class="text-center text-xs text-slate-400 py-3">Abhi koi photo order add nahi hai.</p>';
         }
         updateTotalsOnly();
         if (activeTab === 'cart') renderCartView();
@@ -1232,7 +1232,7 @@
           `Ref: ${r.ref}\n` +
           `Name: *${r.name}*\n` +
           `Mobile: *${r.phone}*\n` +
-          `Amount: *₹${r.amount}*\n` +
+          `Amount: *Rs.${r.amount}*\n` +
           `UTR: ${r.utr || 'Soundbox check'}\n` +
           `Items: ${r.itemsSummary}`;
         window.open(`https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
@@ -1304,8 +1304,8 @@
 
           currentPaymentTotal = total;
           currentOrderRef = `VSDW-${tokenCounter + 1}-${Date.now().toString().slice(-4)}`;
-          document.getElementById('modalTotalAmount').textContent = `₹${total}`;
-          document.getElementById('modalUpiRef').textContent = `Ref: ${currentOrderRef} • ${custName}`;
+          document.getElementById('modalTotalAmount').textContent = `Rs.${total}`;
+          document.getElementById('modalUpiRef').textContent = `Ref: ${currentOrderRef} - ${custName}`;
           const input = document.getElementById('shopUpiIdInput');
           if (input && !input.value) input.value = getSavedUpiId();
           document.getElementById('upiUtrInput').value = '';
@@ -1340,8 +1340,8 @@
           if (hasPhoto) badges.push('<span class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">HOLD: Glossy Paper Required</span>');
 
           const itemsSummary = [
-            ...docs.map(d => `${d.name} (${d.mode === 'bw' ? 'B&W' : 'Color'}) ₹${calcDocItem(d).subtotal}`),
-            ...photos.map(p => `${p.name} (HOLD) ₹${p.price * p.qty}`)
+            ...docs.map(d => `${d.name} (${d.mode === 'bw' ? 'B&W' : 'Color'}) Rs.${calcDocItem(d).subtotal}`),
+            ...photos.map(p => `${p.name} (HOLD) Rs.${p.price * p.qty}`)
           ].join(' | ');
 
           const tokenStr = `#${++tokenCounter}`;
@@ -1361,11 +1361,11 @@
           document.getElementById('photoHoldNotification').classList.toggle('hidden', !hasPhoto);
           document.getElementById('trackingSummaryList').innerHTML = [
             `<div class="flex justify-between pb-1.5 mb-1 border-b border-slate-200"><span>Customer</span><b>${escapeHtml(custName)} (${escapeHtml(custPhone)})</b></div>`,
-            ...docs.map(d => `<div class="flex justify-between"><span>${escapeHtml(d.name)} (${d.mode === 'bw' ? 'B&W' : 'Color'})</span><b>₹${calcDocItem(d).subtotal}</b></div>`),
-            ...photos.map(p => `<div class="flex justify-between"><span>${escapeHtml(p.name)} (HOLD)</span><b>₹${p.price * p.qty}</b></div>`)
+            ...docs.map(d => `<div class="flex justify-between"><span>${escapeHtml(d.name)} (${d.mode === 'bw' ? 'B&W' : 'Color'})</span><b>Rs.${calcDocItem(d).subtotal}</b></div>`),
+            ...photos.map(p => `<div class="flex justify-between"><span>${escapeHtml(p.name)} (HOLD)</span><b>Rs.${p.price * p.qty}</b></div>`)
           ].join('');
 
-          document.getElementById('paidAmountDisplay').textContent = `₹${total}`;
+          document.getElementById('paidAmountDisplay').textContent = `Rs.${total}`;
           document.getElementById('tokenDisplay').textContent = tokenStr;
           document.getElementById('utrDisplay').textContent = utr ? `UTR/Ref: ${utr} (${currentOrderRef})` : `Ref: ${currentOrderRef} (Soundbox check zaroori)`;
           document.getElementById('orderView').classList.add('hidden');
