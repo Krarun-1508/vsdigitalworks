@@ -581,7 +581,7 @@
         <div class="space-y-1">
           <label for="shopUpiIdInput" class="block text-[11px] font-bold text-slate-700">Shop UPI ID (Saved on this device)</label>
           <div class="flex gap-2">
-            <input id="shopUpiIdInput" type="text" placeholder="vsdigitalworks@okaxis"
+            <input id="shopUpiIdInput" type="text" placeholder="mr.krarun@ptyes"
               oninput="saveAndRefreshUpi()"
               class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
             <button type="button" onclick="copyUpiId()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold shrink-0">
@@ -626,7 +626,7 @@
       const SHOP_NAME = 'VS DIGITAL WORKS & STATIONARRY';
       const UPI_STORAGE_KEY = 'vsdw_shop_upi_id';
       const ORDERS_STORAGE_KEY = 'vsdw_order_records_v1';
-      // 👇 Apni asli UPI ID aur 10-digit WhatsApp number (91 ke saath) yahan set karein:
+      const LIVE_PORTAL_URL = 'https://krarun-1508.github.io/vsdigitalworks/';
       const DEFAULT_SHOP_UPI = 'mr.krarun@ptyes';
       const SHOP_WHATSAPP_NUMBER = '917261012219';
       const PHOTO_SHEET_INTERNAL = {
@@ -1144,8 +1144,13 @@
         return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
 
+      function getPortalUrl() {
+        const href = window.location.href || '';
+        return href.startsWith('http') ? href : LIVE_PORTAL_URL;
+      }
+
       function openQrModal() {
-        const url = window.location.href;
+        const url = getPortalUrl();
         const qrContainer = document.getElementById('qrCodeCanvas');
         const fallbackBox = document.getElementById('qrFallbackBox');
         document.getElementById('qrFallbackUrl').textContent = url;
@@ -1175,7 +1180,7 @@
       }
 
       function copyPortalUrl() {
-        const url = window.location.href;
+        const url = getPortalUrl();
         const t = document.createElement('textarea');
         t.value = url;
         document.body.appendChild(t);
@@ -1233,8 +1238,11 @@
         window.open(`https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
       }
       function buildUpiIntentUrl(upiId, amount, refCode) {
-        const params = new URLSearchParams({ pa: String(upiId || '').trim(), pn: SHOP_NAME, am: Number(amount || 0).toFixed(2), cu: 'INR', tn: `Print ${refCode}` });
-        return `upi://pay?${params.toString()}`;
+        const cleanUpi = String(upiId || '').trim();
+        const cleanName = 'VS DIGITAL WORKS STATIONARRY';
+        const cleanAmt = Number(amount || 0).toFixed(2);
+        const cleanNote = String(refCode || 'ORDER').replace(/[^a-zA-Z0-9_-]/g, '');
+        return `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent(cleanName)}&am=${encodeURIComponent(cleanAmt)}&cu=INR&tn=${encodeURIComponent('Print ' + cleanNote)}`;
       }
       function renderDynamicUpiQr() {
         const input = document.getElementById('shopUpiIdInput');
@@ -1258,7 +1266,7 @@
             box.innerHTML = '<span class="text-[10px] font-bold text-slate-600 text-center">QR render nahi ho paya — neeche UPI button use karein</span>';
           }
         } else if (box) {
-          box.innerHTML = `<span class="text-[10px] font-bold text-slate-700 text-center break-all">UPI: ${escapeHtml(upiId || 'Set ID')} • ₹${currentPaymentTotal}</span>`;
+          box.innerHTML = `<span class="text-[10px] font-bold text-slate-700 text-center break-all">UPI: ${escapeHtml(upiId || 'Set ID')} • Rs.${currentPaymentTotal}</span>`;
         }
       }
       function saveAndRefreshUpi() {
