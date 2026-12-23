@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/docx-preview@0.3.6/dist/docx-preview.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     tailwind.config = {
@@ -147,16 +148,16 @@
         </div>
 
         <div class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50 rounded-2xl p-4 text-center transition-colors">
-          <input id="docFileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="hidden" onchange="handleDocUpload(event)" />
+          <input id="docFileInput" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" class="hidden" onchange="handleDocUpload(event)" />
           <label for="docFileInput" class="cursor-pointer block">
-            <p id="docUploadTitle" class="text-sm font-bold text-slate-900">Upload B&amp;W Files (PDF, JPG, PNG)</p>
+            <p id="docUploadTitle" class="text-sm font-bold text-slate-900">Upload B&amp;W Files (PDF, DOC, DOCX, JPG, PNG)</p>
             <p id="docUploadSubtitle" class="text-xs text-slate-500 mt-0.5">Multiple files add karein &mdash; pehle Cart me jayenge</p>
             <span class="mt-3 inline-block px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-sm">+ Choose Files from Phone</span>
           </label>
         </div>
 
         <div id="docLoading" class="hidden mt-3 text-center text-xs font-semibold text-brand-600 bg-brand-50 rounded-xl py-2.5 px-3 border border-brand-200">
-          PDF pages render &amp; auto ink-coverage analyze ho raha hai...
+          PDF/Word pages render aur preview ban raha hai...
         </div>
 
         <div id="docList" class="mt-4 space-y-3"></div>
@@ -293,6 +294,7 @@
             class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-extrabold shadow-md">
             Proceed to Dynamic UPI &rarr;
           </button>
+          <p class="text-[10px] text-slate-500 text-center">Cart me item add karein, phir Full Name aur 10-digit Mobile Number bhar kar payment par jaayein.</p>
 
           <div class="pt-1 flex items-center justify-between text-[11px]">
             <span id="savedRecordsCount" class="font-semibold text-slate-500">Saved Records: 0</span>
@@ -327,7 +329,9 @@
             </div>
           </div>
           <input id="cfgRangeInput" type="text" oninput="cfgRangeChanged(this.value)" placeholder="1-3, 5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
-          <div id="cfgThumbGrid" class="grid grid-cols-3 gap-2"></div>
+          <p class="text-[11px] text-slate-500 font-semibold">Neeche har page ka preview hai. Page par tap karke select/deselect karein.</p>
+          <div id="cfgPreviewStatus" class="text-[11px] text-slate-500"></div>
+          <div id="cfgThumbGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
           <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5">
             <span id="cfgRangeInfo" class="text-[11px] font-semibold text-emerald-700">0 page selected</span>
             <span id="cfgSubtotal" class="text-base font-extrabold text-slate-900">&#8377;0</span>
@@ -434,6 +438,7 @@
       let currentOrderRef = '', currentPaymentTotal = 0, lastOrderPayload = null;
       let newPhotoQty = 1, selectedPhotoPkg = 'passport', uploadedPhotoDataUrl = '', uploadedPhotoName = 'Customer Photo';
       let photoZoom = 1, photoPosX = 0, photoPosY = 0;
+      let photoDragState = null;
       let configQueue = [], configQueueTotal = 0, configCurrent = null, configEditId = null;
 
       function safeStorageGet(k, f) { try { return localStorage.getItem(k) || f; } catch (e) { return f; } }
@@ -485,12 +490,70 @@
         renderPhotoSheetPreview();
       }
       function stepNewPhotoQty(d) { newPhotoQty = Math.max(1, newPhotoQty + d); document.getElementById('newPhotoQtyDisplay').textContent = String(newPhotoQty); }
-      function setPhotoFraming(t, v) { if (t === 'zoom') { photoZoom = Math.max(1, Math.min(1.6, (parseFloat(v) || 100) / 100)); document.getElementById('photoZoomVal').textContent = Math.round(photoZoom * 100) + '%'; } renderPhotoSheetPreview(); }
-      function resetPhotoFraming() { photoZoom = 1; photoPosX = 0; photoPosY = 0; document.getElementById('photoZoomRange').value = '100'; document.getElementById('photoZoomVal').textContent = '100%'; renderPhotoSheetPreview(); }
+      function setPhotoFraming(t, v) {
+        if (t === 'zoom') {
+          photoZoom = Math.max(1, Math.min(1.6, (parseFloat(v) || 100) / 100));
+          document.getElementById('photoZoomVal').textContent = Math.round(photoZoom * 100) + '%';
+        }
+        renderPhotoSheetPreview();
+      }
+      function resetPhotoFraming() {
+        photoZoom = 1; photoPosX = 0; photoPosY = 0;
+        document.getElementById('photoZoomRange').value = '100';
+        document.getElementById('photoZoomVal').textContent = '100%';
+        const pos = document.getElementById('photoPosVal');
+        if (pos) pos.textContent = 'X:0% Y:0%';
+        renderPhotoSheetPreview();
+      }
       function handlePhotoSourceUpload(e) {
-        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        if (!['image/jpeg', 'image/png'].includes(f.type) || f.size > 20 * 1024 * 1024) {
+          showToast('JPG/PNG photo 20 MB se chhoti honi chahiye');
+          e.target.value = '';
+          return;
+        }
         uploadedPhotoName = f.name;
-        const r = new FileReader(); r.onload = ev => { uploadedPhotoDataUrl = ev.target.result; renderPhotoSheetPreview(); }; r.readAsDataURL(f); e.target.value = '';
+        window.vsdwUploadedPhotoFile = f;
+        const r = new FileReader();
+        r.onload = ev => {
+          uploadedPhotoDataUrl = ev.target.result;
+          resetPhotoFraming();
+        };
+        r.onerror = () => showToast('Photo read nahi ho saki. Dobara try karein.');
+        r.readAsDataURL(f);
+        e.target.value = '';
+      }
+
+      function attachPhotoDragHandlers() {
+        const box = document.getElementById('photoSheetPreview');
+        if (!box || box.dataset.dragReady === '1') return;
+        box.dataset.dragReady = '1';
+        box.style.touchAction = 'none';
+        box.style.cursor = 'grab';
+        box.addEventListener('pointerdown', event => {
+          if (!uploadedPhotoDataUrl) return;
+          photoDragState = { x: event.clientX, y: event.clientY, startX: photoPosX, startY: photoPosY };
+          box.setPointerCapture(event.pointerId);
+          box.style.cursor = 'grabbing';
+          event.preventDefault();
+        });
+        box.addEventListener('pointermove', event => {
+          if (!photoDragState || !uploadedPhotoDataUrl) return;
+          const rect = box.getBoundingClientRect();
+          const dx = (event.clientX - photoDragState.x) / Math.max(1, rect.width) * 100;
+          const dy = (event.clientY - photoDragState.y) / Math.max(1, rect.height) * 100;
+          photoPosX = Math.max(-60, Math.min(60, photoDragState.startX + dx));
+          photoPosY = Math.max(-60, Math.min(60, photoDragState.startY + dy));
+          const pos = document.getElementById('photoPosVal');
+          if (pos) pos.textContent = `X:${Math.round(photoPosX)}% Y:${Math.round(photoPosY)}%`;
+          renderPhotoSheetPreview();
+          event.preventDefault();
+        });
+        const stopDrag = () => { photoDragState = null; box.style.cursor = 'grab'; };
+        box.addEventListener('pointerup', stopDrag);
+        box.addEventListener('pointercancel', stopDrag);
+        box.addEventListener('lostpointercapture', stopDrag);
       }
       function renderPhotoSheetPreview() {
         const box = document.getElementById('photoSheetPreview'); if (!box) return;
@@ -504,23 +567,264 @@
           const slots = Array.from({ length: cfg.cols * cfg.rows }, () => `<div class="border border-slate-300 overflow-hidden bg-slate-50">${imgTag}</div>`).join('');
           box.innerHTML = `<div class="${cfg.paperClass}"><div class="w-full h-full grid ${cfg.gutterClass}" style="grid-template-columns:repeat(${cfg.cols},minmax(0,1fr));grid-template-rows:repeat(${cfg.rows},minmax(0,1fr))">${slots}</div></div>`;
         }
+        attachPhotoDragHandlers();
       }
-      function addSelectedPhotoItem() { const cfg = PHOTO_SHEET_INTERNAL[selectedPhotoPkg]; photos.push({ id: nextId++, name: cfg.label, price: cfg.price, qty: newPhotoQty }); newPhotoQty = 1; document.getElementById('newPhotoQtyDisplay').textContent = '1'; renderAll(); showToast('Photo Cart me add ho gaya'); }
+
+      function addSelectedPhotoItem() {
+        const cfg = PHOTO_SHEET_INTERNAL[selectedPhotoPkg];
+        if (!uploadedPhotoDataUrl || !window.vsdwUploadedPhotoFile) {
+          showToast('Pehle apni JPG/PNG photo upload karein');
+          return;
+        }
+        // Freeze a complete snapshot: later touches, zoom, package changes or a new upload
+        // cannot alter the already-added cart item.
+        photos.push({
+          id: nextId++,
+          name: cfg.label,
+          price: cfg.price,
+          qty: newPhotoQty,
+          sourceFile: window.vsdwUploadedPhotoFile,
+          sourceName: uploadedPhotoName,
+          packageKey: selectedPhotoPkg,
+          framing: { zoom: photoZoom, x: photoPosX, y: photoPosY },
+          previewDataUrl: uploadedPhotoDataUrl,
+          locked: true
+        });
+        newPhotoQty = 1;
+        document.getElementById('newPhotoQtyDisplay').textContent = '1';
+        uploadedPhotoDataUrl = '';
+        uploadedPhotoName = 'Customer Photo';
+        window.vsdwUploadedPhotoFile = null;
+        resetPhotoFraming();
+        renderAll();
+        showToast('Photo Cart me LOCK ho gayi. Remove karne tak framing nahi badlegi.');
+      }
       function removePhoto(id) { photos = photos.filter(p => p.id !== id); renderAll(); }
 
       async function handleDocUpload(event) {
-        const files = Array.from(event.target.files || []); if (!files.length) return;
-        document.getElementById('docLoading').classList.remove('hidden');
+        const files = Array.from(event.target.files || []);
+        if (!files.length) return;
+        const loading = document.getElementById('docLoading');
+        loading.classList.remove('hidden');
         const mode = activeTab === 'color' ? 'auto_color' : 'bw';
-        for (const file of files) {
-          let totalPages = 1;
-          if (file.type === 'application/pdf' && window.pdfjsLib) {
-            try { const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise; totalPages = pdf.numPages || 1; } catch (e) {}
+        const added = [];
+        try {
+          for (const file of files) {
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            const isPdf = ext === 'pdf' || file.type === 'application/pdf';
+            const isDocx = ext === 'docx' || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+            const isDoc = ext === 'doc' || file.type === 'application/msword';
+            const isImage = ['jpg','jpeg','png'].includes(ext) || ['image/jpeg','image/png'].includes(file.type);
+            if ((!isPdf && !isDocx && !isDoc && !isImage) || file.size > 20 * 1024 * 1024) {
+              showToast(`${file.name}: PDF/DOC/DOCX/JPG/PNG aur 20 MB se chhoti file chahiye`);
+              continue;
+            }
+            // Legacy .doc requires server-side conversion; browser libraries cannot reliably paginate it.
+            if (isDoc) {
+              showToast(`${file.name}: .DOC (purana Word format) ke preview ke liye laptop par conversion setup chahiye. Abhi DOCX ya PDF upload karein.`);
+              continue;
+            }
+            let totalPages = 1;
+            let pagePreviews = [];
+            if (isPdf) {
+              if (!window.pdfjsLib) throw new Error('PDF reader load nahi hua. Internet check karein.');
+              const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+              totalPages = pdf.numPages || 1;
+              for (let n = 1; n <= totalPages; n++) {
+                const page = await pdf.getPage(n);
+                const viewport = page.getViewport({ scale: 0.42 });
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.ceil(viewport.width);
+                canvas.height = Math.ceil(viewport.height);
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                pagePreviews.push(canvas.toDataURL('image/jpeg', 0.72));
+              }
+            } else if (isDocx) {
+              if (!window.docx || !window.docx.renderAsync) throw new Error('Word preview library load nahi hui. Internet check karein.');
+              const host = document.createElement('div');
+              host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:white;';
+              document.body.appendChild(host);
+              try {
+                await window.docx.renderAsync(file, host, null, { breakPages: true, ignoreLastRenderedPageBreak: false });
+                const renderedPages = Array.from(host.querySelectorAll('section.docx'));
+                totalPages = Math.max(1, renderedPages.length);
+                pagePreviews = renderedPages.map((section, i) => {
+                  const clone = section.cloneNode(true);
+                  clone.style.cssText += ';width:100%;height:auto;max-height:320px;overflow:hidden;transform-origin:top left;';
+                  const wrapper = document.createElement('div');
+                  wrapper.style.cssText = 'width:100%;max-height:320px;overflow:hidden;background:white;';
+                  wrapper.appendChild(clone);
+                  return { html: wrapper.innerHTML };
+                });
+              } finally { host.remove(); }
+            } else {
+              pagePreviews = [];
+            }
+            const pages = Array.from({ length: totalPages }, (_, i) => ({
+              pageNum: i + 1,
+              dataUrl: typeof pagePreviews[i] === 'string' ? pagePreviews[i] : '',
+              previewHtml: pagePreviews[i] && pagePreviews[i].html ? pagePreviews[i].html : '',
+              inkCoverage: 10, colorClass: 'light'
+            }));
+            const doc = {
+              id: nextId++, name: file.name, file, mimeType: file.type || (isDocx ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf'),
+              size: file.size, format: isDocx ? 'docx' : (isPdf ? 'pdf' : 'image'),
+              totalPages, pages, selectedPages: pages.map(p => p.pageNum),
+              customRange: `1-${totalPages}`, mode, copies: 1
+            };
+            docs.push(doc);
+            added.push(doc.id);
           }
-          const pages = Array.from({ length: totalPages }, (_, i) => ({ pageNum: i + 1, dataUrl: '', inkCoverage: 10, colorClass: 'light' }));
-          docs.push({ id: nextId++, name: file.name, totalPages, pages, selectedPages: pages.map(p => p.pageNum), customRange: `1-${totalPages}`, mode, copies: 1 });
+          configQueue = added;
+          configQueueTotal = added.length;
+          renderAll();
+          if (configQueue.length) openNextDocConfig();
+        } catch (err) {
+          showToast('File read nahi ho saki: ' + (err.message || 'Unknown error'));
+        } finally {
+          loading.classList.add('hidden');
+          event.target.value = '';
         }
-        document.getElementById('docLoading').classList.add('hidden'); event.target.value = ''; renderAll();
+      }
+
+      function openNextDocConfig() {
+        if (!configQueue.length) {
+          configCurrent = null;
+          document.getElementById('docConfigModal').classList.add('hidden');
+          renderAll();
+          return;
+        }
+        const id = configQueue.shift();
+        configCurrent = docs.find(d => d.id === id) || null;
+        if (!configCurrent) return openNextDocConfig();
+        configEditId = configCurrent.id;
+        configCurrent._workingPages = [...configCurrent.selectedPages];
+        configCurrent._workingCopies = configCurrent.copies || 1;
+        document.getElementById('cfgStepBadge').textContent =
+          `Document ${configQueueTotal - configQueue.length} of ${configQueueTotal}`;
+        document.getElementById('cfgDocTitle').textContent = configCurrent.name;
+        document.getElementById('cfgModeBanner').textContent =
+          configCurrent.mode === 'bw' ? 'STRICT B/W PRINTER · ₹5 per selected page' : 'COLOR PRINTER · ₹10 per selected page';
+        document.getElementById('cfgCopiesVal').textContent = String(configCurrent._workingCopies);
+        document.getElementById('cfgRangeInput').value = configCurrent.customRange || `1-${configCurrent.totalPages}`;
+        document.getElementById('docConfigModal').classList.remove('hidden');
+        renderConfigPages();
+        updateConfigSummary();
+      }
+
+      function renderConfigPages() {
+        if (!configCurrent) return;
+        const grid = document.getElementById('cfgThumbGrid');
+        const status = document.getElementById('cfgPreviewStatus');
+        grid.innerHTML = '';
+        status.textContent = `${configCurrent.totalPages} page(s) · ${configCurrent.format === 'docx' ? 'Word DOCX preview' : configCurrent.format === 'pdf' ? 'PDF preview' : 'Image preview'}`;
+        for (const page of configCurrent.pages) {
+          const pageNum = page.pageNum;
+          const selected = configCurrent._workingPages.includes(pageNum);
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = `border-2 rounded-xl p-2 text-xs font-bold text-left ${selected ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-500'}`;
+          const label = document.createElement('div');
+          label.className = 'flex items-center justify-between mb-1';
+          label.innerHTML = `<span>Page ${pageNum}</span><span>${selected ? '✓ Selected' : 'Tap to select'}</span>`;
+          tile.appendChild(label);
+          if (page.dataUrl) {
+            const img = document.createElement('img');
+            img.src = page.dataUrl;
+            img.alt = `Page ${pageNum} preview`;
+            img.className = 'w-full rounded border border-slate-200 bg-white';
+            img.style.maxHeight = '230px';
+            img.style.objectFit = 'contain';
+            tile.appendChild(img);
+          } else if (page.previewHtml) {
+            const preview = document.createElement('div');
+            preview.className = 'w-full rounded border border-slate-200 bg-white overflow-hidden pointer-events-none';
+            preview.style.maxHeight = '230px';
+            preview.innerHTML = page.previewHtml;
+            tile.appendChild(preview);
+          } else {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'h-28 flex items-center justify-center bg-white border rounded text-slate-400';
+            placeholder.textContent = 'Preview unavailable';
+            tile.appendChild(placeholder);
+          }
+          tile.onclick = () => {
+            configCurrent._workingPages = selected
+              ? configCurrent._workingPages.filter(n => n !== pageNum)
+              : [...configCurrent._workingPages, pageNum].sort((a,b) => a-b);
+            document.getElementById('cfgRangeInput').value = configCurrent._workingPages.join(',');
+            renderConfigPages();
+            updateConfigSummary();
+          };
+          grid.appendChild(tile);
+        }
+      }
+
+      function updateConfigSummary() {
+        if (!configCurrent) return;
+        const count = configCurrent._workingPages.length;
+        const copies = configCurrent._workingCopies;
+        const rate = configCurrent.mode === 'bw' ? 5 : 10;
+        document.getElementById('cfgRangeInfo').textContent = `${count} page selected × ${copies} copies`;
+        document.getElementById('cfgSubtotal').textContent = `₹${count * copies * rate}`;
+      }
+
+      function cfgSelectAll() {
+        if (!configCurrent) return;
+        configCurrent._workingPages = Array.from({length: configCurrent.totalPages}, (_,i) => i + 1);
+        document.getElementById('cfgRangeInput').value = `1-${configCurrent.totalPages}`;
+        renderConfigPages(); updateConfigSummary();
+      }
+      function cfgClearAll() {
+        if (!configCurrent) return;
+        configCurrent._workingPages = [];
+        document.getElementById('cfgRangeInput').value = '';
+        renderConfigPages(); updateConfigSummary();
+      }
+      function cfgChangeCopies(delta) {
+        if (!configCurrent) return;
+        configCurrent._workingCopies = Math.max(1, Math.min(99, configCurrent._workingCopies + delta));
+        document.getElementById('cfgCopiesVal').textContent = String(configCurrent._workingCopies);
+        updateConfigSummary();
+      }
+      function cfgRangeChanged(value) {
+        if (!configCurrent) return;
+        const picked = new Set();
+        const parts = String(value).split(',').map(s => s.trim()).filter(Boolean);
+        for (const part of parts) {
+          const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+          if (!match) continue;
+          let a = Number(match[1]), b = Number(match[2] || match[1]);
+          if (a > b) [a,b] = [b,a];
+          for (let n = a; n <= b; n++) if (n >= 1 && n <= configCurrent.totalPages) picked.add(n);
+        }
+        configCurrent._workingPages = [...picked].sort((a,b) => a-b);
+        renderConfigPages(); updateConfigSummary();
+      }
+      function finishCurrentDocConfig(save) {
+        if (configCurrent && save) {
+          configCurrent.selectedPages = [...configCurrent._workingPages];
+          configCurrent.copies = configCurrent._workingCopies;
+          configCurrent.customRange = document.getElementById('cfgRangeInput').value;
+        }
+        configCurrent = null;
+        openNextDocConfig();
+      }
+      function confirmDocConfigModal() {
+        if (!configCurrent) return;
+        if (!configCurrent._workingPages.length) {
+          showToast('Kam se kam ek page select karein');
+          return;
+        }
+        finishCurrentDocConfig(true);
+      }
+      function cancelDocConfigModal() {
+        if (!configCurrent) {
+          document.getElementById('docConfigModal').classList.add('hidden');
+          return;
+        }
+        // Skip keeps the document's original all-pages, one-copy defaults.
+        finishCurrentDocConfig(false);
       }
       function calcDocItem(d) {
         const unit = d.mode === 'bw' ? 5 : 10;
@@ -560,7 +864,7 @@
       function renderCartView() {
         const items = [
           ...docs.map(d => `<div class="bg-slate-50 border rounded-2xl p-3 flex justify-between items-center text-xs"><div><b>${escapeHtml(d.name)}</b><p class="text-slate-500">${d.mode === 'bw' ? 'B&W' : 'Color'} &bull; ${calcDocItem(d).subtotal} Rs</p></div><button onclick="removeDoc(${d.id});renderCartView()" class="text-rose-600 font-bold">Remove</button></div>`),
-          ...photos.map(p => `<div class="bg-slate-50 border rounded-2xl p-3 flex justify-between items-center text-xs"><div><b>${escapeHtml(p.name)}</b><p class="text-red-700 font-semibold">HOLD: Glossy Paper</p></div><button onclick="removePhoto(${p.id});renderCartView()" class="text-rose-600 font-bold">Remove</button></div>`)
+          ...photos.map(p => `<div class="bg-slate-50 border rounded-2xl p-3 flex items-center gap-3 text-xs"><div class="w-14 h-14 rounded-lg border bg-white overflow-hidden shrink-0 flex items-center justify-center">${p.previewDataUrl ? `<img src="${p.previewDataUrl}" alt="Locked photo preview" class="w-full h-full object-cover" style="transform:scale(${Number(p.framing?.zoom || 1)});object-position:center;" />` : '<span class="text-[9px] text-slate-400">Photo</span>'}</div><div class="min-w-0 flex-1"><b>${escapeHtml(p.name)}</b><p class="text-emerald-700 font-bold">🔒 LOCKED · ${p.qty} set(s)</p><p class="text-red-700 font-semibold">HOLD: Glossy Paper</p><p class="text-slate-500 truncate">${escapeHtml(p.sourceName || '')}</p></div><button onclick="removePhoto(${p.id});renderCartView()" class="text-rose-600 font-bold shrink-0">Remove</button></div>`)
         ];
         document.getElementById('cartItemsList').innerHTML = items.length ? items.join('') : '<p class="text-center text-xs text-slate-400 py-5">Cart khali hai.</p>';
         document.getElementById('cartRoutingAlert').classList.toggle('hidden', items.length === 0);
@@ -569,7 +873,7 @@
       function renderAll() {
         const mode = activeTab === 'color' ? 'auto_color' : 'bw';
         document.getElementById('docList').innerHTML = docs.filter(d => d.mode === mode).map(d => `<div class="bg-white border rounded-2xl p-3.5 flex justify-between items-center text-xs"><div><b>${escapeHtml(d.name)}</b><p class="text-slate-500">${d.totalPages} pg &bull; \u20b9${calcDocItem(d).subtotal}</p></div><button onclick="removeDoc(${d.id})" class="text-rose-600 font-bold">Remove</button></div>`).join('');
-        document.getElementById('photoList').innerHTML = photos.map(p => `<div class="bg-white border rounded-2xl p-3 flex justify-between items-center text-xs"><div><b>${escapeHtml(p.name)}</b></div><button onclick="removePhoto(${p.id})" class="text-rose-600 font-bold">&#10005;</button></div>`).join('');
+        document.getElementById('photoList').innerHTML = photos.map(p => `<div class="bg-white border rounded-2xl p-3 flex items-center gap-2 text-xs"><span class="text-emerald-700 font-bold">🔒</span><div class="min-w-0 flex-1"><b>${escapeHtml(p.name)}</b><p class="text-emerald-700 font-bold">LOCKED · ${p.qty} set(s)</p></div><button onclick="removePhoto(${p.id})" class="text-rose-600 font-bold">&#10005; Remove</button></div>`).join('');
         updateTotalsOnly();
         if (activeTab === 'cart') renderCartView();
       }
@@ -612,15 +916,38 @@
       function copyUpiId() { const v = (document.getElementById('shopUpiIdInput').value || '').trim(); if (!v) return; navigator.clipboard?.writeText(v); showToast('UPI ID copy ho gaya'); }
 
       function openPaymentModal() {
-        const total = updateTotalsOnly(); if (total <= 0) { showToast('Pehle Cart me item add karein'); return; }
-        const cust = validateCustomerInputs(true); if (!cust.valid) { showToast('Sahi Naam aur 10-digit Mobile daalein'); return; }
-        currentPaymentTotal = total; currentOrderRef = `VSDW-${tokenCounter + 1}-${Date.now().toString().slice(-4)}`;
-        document.getElementById('modalTotalAmount').textContent = `\u20b9${total}`;
-        document.getElementById('modalUpiRef').textContent = `Ref: ${currentOrderRef} \u2022 ${cust.name}`;
-        const input = document.getElementById('shopUpiIdInput'); if (!input.value) input.value = getSavedUpiId();
+        const total = updateTotalsOnly();
+        if (total <= 0) {
+          showToast('Pehle Cart me item add karein');
+          return;
+        }
+        const cust = validateCustomerInputs(true);
+        if (!cust.valid) {
+          showToast('Payment se pehle Full Name aur 10-digit Mobile Number bharein');
+          const target = document.getElementById(cust.name.length < 2 ? 'custNameInput' : 'custPhoneInput');
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target.focus({ preventScroll: true });
+          }
+          return;
+        }
+        const modal = document.getElementById('paymentModal');
+        if (!modal) {
+          showToast('Payment window load nahi hui. Page refresh karke dobara try karein.');
+          return;
+        }
+        currentPaymentTotal = total;
+        currentOrderRef = `VSDW-${tokenCounter + 1}-${Date.now().toString().slice(-4)}`;
+        document.getElementById('modalTotalAmount').textContent = `₹${total}`;
+        document.getElementById('modalUpiRef').textContent = `Ref: ${currentOrderRef} • ${cust.name}`;
+        const input = document.getElementById('shopUpiIdInput');
+        if (!input.value) input.value = getSavedUpiId();
         document.getElementById('upiUtrInput').value = '';
         renderDynamicUpiQr();
-        const modal = document.getElementById('paymentModal'); modal.classList.remove('hidden'); modal.style.display = 'flex';
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+        modal.setAttribute('aria-modal', 'true');
+        modal.scrollTop = 0;
       }
       function closePaymentModal() { const modal = document.getElementById('paymentModal'); modal.classList.add('hidden'); modal.style.display = ''; }
       function confirmDynamicUpiPayment() {
