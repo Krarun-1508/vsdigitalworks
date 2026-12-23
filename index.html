@@ -450,12 +450,67 @@
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col items-center">
           <div id="dynamicUpiQrBox" class="w-40 h-40 rounded-xl bg-white p-2 border border-slate-200 flex items-center justify-center"></div>
         </div>
-        <a id="upiIntentLink" href="upi://pay" class="w-full py-3 rounded-2xl bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">Open UPI App (Any Installed App) &rarr;</a>
-        <div class="grid grid-cols-4 gap-1.5">
-          <button type="button" onclick="launchUpiApp('gpay')" class="py-2 rounded-xl bg-slate-100 text-slate-900 text-[10px] font-extrabold">GPay</button>
-          <button type="button" onclick="launchUpiApp('phonepe')" class="py-2 rounded-xl bg-slate-100 text-slate-900 text-[10px] font-extrabold">PhonePe</button>
-          <button type="button" onclick="launchUpiApp('paytm')" class="py-2 rounded-xl bg-slate-100 text-slate-900 text-[10px] font-extrabold">Paytm</button>
-          <button type="button" onclick="launchUpiApp('bhim')" class="py-2 rounded-xl bg-slate-100 text-slate-900 text-[10px] font-extrabold">BHIM</button>
+        <div class="space-y-2 pt-0.5">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-xs font-extrabold text-slate-900">Choose Your UPI App to Pay</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Direct Open</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- Google Pay (GPay) -->
+            <a id="upiLinkGpay" href="tez://upi/pay" class="btn-glow flex items-center gap-3 p-3 rounded-2xl border-2 border-blue-200 bg-blue-50/50 hover:border-blue-500 hover:bg-blue-50 shadow-sm transition-all">
+              <div class="w-10 h-10 rounded-xl bg-white border border-blue-100 flex items-center justify-center shadow-sm shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3.1-4.3 3.1-7.3z" fill="#4285F4"/>
+                  <path d="M12 22c2.7 0 5-.9 6.7-2.5l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-4.9-1.8-5.7-4.2H3v2.6C4.7 19.7 8.1 22 12 22z" fill="#34A853"/>
+                  <path d="M6.3 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H3C2.4 8.9 2 10.4 2 12s.4 3.1 1 4.4l3.3-2.6z" fill="#FBBC05"/>
+                  <path d="M12 6c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 3 14.7 2 12 2 8.1 2 4.7 4.3 3 7.6l3.3 2.6C7.1 7.8 9.3 6 12 6z" fill="#EA4335"/>
+                </svg>
+              </div>
+              <div class="min-w-0 text-left">
+                <span class="block text-xs font-extrabold text-slate-900 leading-tight">GPay</span>
+                <span class="block text-[10px] font-semibold text-blue-700 mt-0.5">Tap to Pay</span>
+              </div>
+            </a>
+            <!-- PhonePe -->
+            <a id="upiLinkPhonepe" href="phonepe://pay" class="btn-glow flex items-center gap-3 p-3 rounded-2xl border-2 border-purple-200 bg-purple-50/50 hover:border-purple-500 hover:bg-purple-50 shadow-sm transition-all">
+              <div class="w-10 h-10 rounded-xl bg-white border border-purple-100 flex items-center justify-center shadow-sm shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10.5" fill="#5F259F"/>
+                  <path d="M15.2 9.2h-2.1l-1.9-2.2H9.6l2 2.2H8.4v1.6h1.3v4.8c0 1.4.8 2.2 2.2 2.2.7 0 1.3-.2 1.8-.5v-1.6c-.4.3-.9.5-1.3.5-.6 0-.9-.3-.9-1v-4.4h3.7V9.2zm-2.4 4.1c-.4.2-.8.3-1.2.3V11h2.4v2.3h-1.2z" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <div class="min-w-0 text-left">
+                <span class="block text-xs font-extrabold text-slate-900 leading-tight">PhonePe</span>
+                <span class="block text-[10px] font-semibold text-purple-700 mt-0.5">Tap to Pay</span>
+              </div>
+            </a>
+            <!-- Paytm -->
+            <a id="upiLinkPaytm" href="paytmmp://pay" class="btn-glow flex items-center gap-3 p-3 rounded-2xl border-2 border-sky-200 bg-sky-50/50 hover:border-sky-500 hover:bg-sky-50 shadow-sm transition-all">
+              <div class="w-10 h-10 rounded-xl bg-white border border-sky-100 flex items-center justify-center shadow-sm shrink-0">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="1.5" y="4.5" width="21" height="15" rx="4" fill="#00BAF2"/>
+                  <text x="12" y="14.5" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="7.2" font-weight="800" letter-spacing="-0.2">Paytm</text>
+                </svg>
+              </div>
+              <div class="min-w-0 text-left">
+                <span class="block text-xs font-extrabold text-slate-900 leading-tight">Paytm</span>
+                <span class="block text-[10px] font-semibold text-sky-700 mt-0.5">Tap to Pay</span>
+              </div>
+            </a>
+            <!-- BHIM UPI -->
+            <a id="upiLinkBhim" href="bhim://pay" class="btn-glow flex items-center gap-3 p-3 rounded-2xl border-2 border-orange-200 bg-orange-50/50 hover:border-orange-500 hover:bg-orange-50 shadow-sm transition-all">
+              <div class="w-10 h-10 rounded-xl bg-white border border-orange-100 flex items-center justify-center shadow-sm shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5.5 18.5L10.5 5.5L13.5 12L5.5 18.5Z" fill="#00897B"/>
+                  <path d="M10.5 18.5L15.5 5.5L18.5 12L10.5 18.5Z" fill="#F57C00"/>
+                </svg>
+              </div>
+              <div class="min-w-0 text-left">
+                <span class="block text-xs font-extrabold text-slate-900 leading-tight">BHIM</span>
+                <span class="block text-[10px] font-semibold text-orange-700 mt-0.5">Tap to Pay</span>
+              </div>
+            </a>
+          </div>
         </div>
         <input id="upiUtrInput" type="text" placeholder="UTR / Ref No. (Optional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
         <button type="button" onclick="confirmDynamicUpiPayment()" class="btn-glow w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">I Have Paid &mdash; Generate Token &#10003;</button>
@@ -1384,6 +1439,16 @@
       // ==========================================
       function buildUpiIntentUrl(upiId, amount, refCode, scheme) {
         const query = `pa=${encodeURIComponent(String(upiId || '').trim())}&pn=${encodeURIComponent(SHOP_NAME)}&am=${encodeURIComponent(Number(amount || 0).toFixed(2))}&cu=INR&tn=${encodeURIComponent('Print ' + String(refCode || 'ORDER').replace(/[^a-zA-Z0-9_-]/g, ''))}`;
+        const isAndroid = /android/i.test(navigator.userAgent || '');
+        const appPackages = {
+          gpay: 'com.google.android.apps.nbu.paisa.user',
+          phonepe: 'com.phonepe.app',
+          paytm: 'net.one97.paytm',
+          bhim: 'in.org.npci.upiapp'
+        };
+        if (isAndroid && appPackages[scheme]) {
+          return `intent://pay?${query}#Intent;scheme=upi;package=${appPackages[scheme]};end;`;
+        }
         if (scheme === 'gpay') return `tez://upi/pay?${query}`;
         if (scheme === 'phonepe') return `phonepe://pay?${query}`;
         if (scheme === 'paytm') return `paytmmp://pay?${query}`;
@@ -1391,25 +1456,29 @@
         return `upi://pay?${query}`;
       }
 
-      function launchUpiApp(scheme) {
-        const upiId = (document.getElementById('shopUpiIdInput').value || '').trim();
-        if (!/^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+$/.test(upiId)) {
-          showToast('Sahi UPI ID daalein');
-          return;
-        }
-        window.location.href = buildUpiIntentUrl(upiId, currentPaymentTotal, currentOrderRef, scheme);
-      }
-
       function renderDynamicUpiQr() {
         const upiId = (document.getElementById('shopUpiIdInput').value || '').trim();
         const valid = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+$/.test(upiId);
         document.getElementById('upiWarningText').classList.toggle('hidden', valid);
-        const url = buildUpiIntentUrl(valid ? upiId : 'shop@upi', currentPaymentTotal, currentOrderRef, 'generic');
-        const link = document.getElementById('upiIntentLink');
-        link.href = url;
-        link.classList.toggle('opacity-50', !valid);
-        link.classList.toggle('pointer-events-none', !valid);
-        safeQrRender(document.getElementById('dynamicUpiQrBox'), url, 144);
+        const safeUpi = valid ? upiId : 'shop@upi';
+
+        const genericUrl = buildUpiIntentUrl(safeUpi, currentPaymentTotal, currentOrderRef, 'generic');
+        const linkMap = {
+          upiLinkGpay: buildUpiIntentUrl(safeUpi, currentPaymentTotal, currentOrderRef, 'gpay'),
+          upiLinkPhonepe: buildUpiIntentUrl(safeUpi, currentPaymentTotal, currentOrderRef, 'phonepe'),
+          upiLinkPaytm: buildUpiIntentUrl(safeUpi, currentPaymentTotal, currentOrderRef, 'paytm'),
+          upiLinkBhim: buildUpiIntentUrl(safeUpi, currentPaymentTotal, currentOrderRef, 'bhim')
+        };
+
+        Object.entries(linkMap).forEach(([id, url]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.href = url;
+          el.classList.toggle('opacity-50', !valid);
+          el.classList.toggle('pointer-events-none', !valid);
+        });
+
+        safeQrRender(document.getElementById('dynamicUpiQrBox'), genericUrl, 144);
       }
 
       function saveAndRefreshUpi() {
