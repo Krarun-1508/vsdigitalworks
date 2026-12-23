@@ -2,15 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VS Digital Works &amp; Stationery — Self-Service Print Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- PDF.js for client-side PDF rendering & ink-coverage analysis -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <!-- QRCode.js for Counter QR & Dynamic UPI QR -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     tailwind.config = {
@@ -25,6 +23,11 @@
     };
   </script>
   <style>
+    html, body {
+      overflow-x: hidden;
+      height: 100dvh;
+      max-height: 100dvh;
+    }
     body {
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -38,325 +41,379 @@
     }
     .btn-glow { transition: transform 0.15s ease, box-shadow 0.2s ease; }
     .btn-glow:active { transform: scale(0.97); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Active Guided Highlight System */
+    @keyframes guidePulseOrange {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.65), 0 0 0 3px rgba(249, 115, 22, 0.85);
+      }
+      50% {
+        box-shadow: 0 0 0 7px rgba(249, 115, 22, 0), 0 0 0 3px rgba(234, 88, 12, 1);
+      }
+    }
+    @keyframes guidePulseEmerald {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65), 0 0 0 3px rgba(16, 185, 129, 0.85);
+      }
+      50% {
+        box-shadow: 0 0 0 7px rgba(16, 185, 129, 0), 0 0 0 3px rgba(5, 150, 105, 1);
+      }
+    }
+    .active-guide-ring {
+      position: relative;
+      border-color: #f97316 !important;
+      animation: guidePulseOrange 1.6s ease-in-out infinite;
+      z-index: 10;
+    }
+    .active-guide-ring-emerald {
+      position: relative;
+      border-color: #10b981 !important;
+      animation: guidePulseEmerald 1.6s ease-in-out infinite;
+      z-index: 10;
+    }
+    .active-guide-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #ea580c;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .active-guide-badge-emerald {
+      background: #059669;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+    }
     @media print {
-      #orderView, #trackingView, #topCartBar, #docConfigModal, #paymentModal, #toastMsg, header { display: none !important; }
+      #orderView, #trackingView, #topCartBar, #bottomActionDock, #docConfigModal, #paymentModal, #toastMsg, header { display: none !important; }
       #qrModal { position: static !important; background: #ffffff !important; display: flex !important; }
     }
   </style>
 </head>
-<body class="text-slate-900 min-h-screen flex flex-col">
+<body class="text-slate-900 overflow-hidden flex flex-col">
 
-  <!-- Main Mobile-First Container -->
-  <div class="w-full max-w-md mx-auto bg-white/95 backdrop-blur-sm min-h-screen shadow-2xl flex flex-col relative pb-10 border-x border-slate-200/60">
+  <!-- Main Mobile Auto-Fit Viewport Container (100dvh, zero horizontal drag) -->
+  <div class="w-full max-w-md mx-auto bg-white/95 backdrop-blur-sm h-[100dvh] max-h-[100dvh] shadow-2xl flex flex-col overflow-hidden relative border-x border-slate-200/60">
 
-    <!-- Header & Branding -->
-    <header class="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-4 pt-5 pb-5 rounded-b-[2rem] shadow-lg relative overflow-hidden">
-      <div class="relative z-10 text-center mb-3 pb-2.5 border-b border-white/15">
-        <h1 class="text-xl sm:text-2xl font-extrabold tracking-wider bg-gradient-to-r from-amber-200 via-amber-300 to-orange-300 bg-clip-text text-transparent leading-tight uppercase">
-          VS DIGITAL WORKS &amp; STATIONERY
-        </h1>
-      </div>
-
-      <div class="relative z-10 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-brand-600 flex items-center justify-center shadow-lg shrink-0">
-            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+    <!-- Compact Locked Header -->
+    <header class="shrink-0 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-3.5 pt-2.5 pb-2.5 rounded-b-2xl shadow-md relative overflow-hidden">
+      <div class="relative z-10 flex items-center justify-between gap-2 pb-1.5 border-b border-white/15">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-brand-600 flex items-center justify-center shadow shrink-0">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
             </svg>
           </div>
-          <div>
-            <h2 class="text-lg font-extrabold tracking-tight leading-tight">Self-Service Print Portal</h2>
-            <p class="text-[11px] text-slate-300 mt-0.5 font-medium">Scan &bull; Upload &bull; Cart &bull; Dynamic UPI</p>
+          <div class="min-w-0">
+            <h1 class="text-xs sm:text-sm font-extrabold tracking-wide bg-gradient-to-r from-amber-200 via-amber-300 to-orange-300 bg-clip-text text-transparent leading-tight uppercase truncate">
+              VS DIGITAL WORKS &amp; STATIONERY
+            </h1>
+            <p class="text-[9px] text-slate-300 font-medium truncate">Self-Service Print Portal &bull; Scan &bull; Upload &bull; UPI</p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="openQrModal()" class="btn-glow px-3 py-1.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 text-[11px] font-bold border border-amber-300/40">QR</button>
-          <span class="px-2.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold border border-emerald-400/30 flex items-center gap-1">
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="openQrModal()" class="btn-glow px-2 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 text-[10px] font-bold border border-amber-300/40">QR</button>
+          <span class="px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold border border-emerald-400/30 flex items-center gap-1">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Open
           </span>
         </div>
       </div>
 
-      <!-- Rate Chips -->
-      <div class="relative z-10 mt-4 flex flex-wrap gap-2">
-        <span class="glass-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold">B&amp;W: <span class="text-amber-300 font-extrabold">&#8377;5/pg</span></span>
-        <span class="glass-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold">Color Light: <span class="text-amber-300 font-extrabold">&#8377;10/pg</span></span>
-        <span class="glass-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold">Color Heavy: <span class="text-amber-300 font-extrabold">&#8377;20/pg</span></span>
-      </div>
-
-      <!-- Photo Notice -->
-      <div class="relative z-10 mt-3.5 flex items-center gap-2 bg-emerald-50/95 border border-emerald-300 rounded-xl px-3 py-2 text-[11px] text-rose-700 font-bold shadow-sm">
-        <span>Photo / Glossy print ka alag counter option hai.</span>
+      <!-- Single-Row Rate Chips -->
+      <div class="relative z-10 mt-2 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+        <span class="glass-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold whitespace-nowrap">B&amp;W <span class="text-amber-300 font-extrabold">&#8377;5</span></span>
+        <span class="glass-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold whitespace-nowrap">Color L <span class="text-amber-300 font-extrabold">&#8377;10</span></span>
+        <span class="glass-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold whitespace-nowrap">Color H <span class="text-amber-300 font-extrabold">&#8377;20</span></span>
+        <span class="px-2 py-0.5 rounded-lg bg-emerald-50/95 text-rose-700 text-[9px] font-extrabold whitespace-nowrap">Photo: Counter</span>
       </div>
     </header>
 
-    <!-- Sticky/Top Cart Summary Bar (auto-shown when totalItems > 0) -->
-    <div id="topCartBar" onclick="openCartView()" class="hidden cursor-pointer mx-4 mt-3.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between gap-3 border border-slate-700/60 btn-glow">
-      <div class="min-w-0">
-        <div class="flex items-baseline gap-2">
-          <span id="barTotal" class="text-lg font-extrabold text-amber-300">&#8377;0</span>
-          <span id="barMeta" class="text-[11px] font-semibold text-slate-300 truncate">0 pg(s) &bull; 0 photo(s)</span>
-        </div>
-      </div>
-      <span id="cartBadgeCount" class="px-2.5 py-1 rounded-full bg-emerald-400 text-slate-950 text-[11px] font-extrabold shrink-0">0 items</span>
+    <!-- Hidden Legacy Cart Bar hook (live totals shown in Bottom Action Dock) -->
+    <div id="topCartBar" class="hidden">
+      <span id="barTotal">&#8377;0</span>
+      <span id="barMeta">0 pg(s) &bull; 0 photo(s)</span>
+      <span id="cartBadgeCount">0 items</span>
     </div>
 
     <!-- Live Error Banner -->
-    <div id="liveErrorBanner" class="hidden mx-4 mt-2 rounded-2xl border-2 border-red-500 bg-red-50 p-3 text-[11px] text-red-900 font-bold break-words"></div>
+    <div id="liveErrorBanner" class="hidden shrink-0 mx-3 mt-1.5 rounded-xl border-2 border-red-500 bg-red-50 p-2 text-[11px] text-red-900 font-bold break-words"></div>
 
-    <!-- Main Order View -->
-    <main id="orderView" class="flex-1 px-4 pt-4">
-      <!-- Category Tabs -->
-      <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1.5 rounded-2xl mb-4">
-        <button id="tabBwBtn" onclick="switchTab('bw')" class="py-2.5 px-1 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex flex-col items-center justify-center gap-0.5">
+    <!-- Main Order View (Locked Tabs + Inner Scrollable Pane) -->
+    <main id="orderView" class="flex-1 min-h-0 flex flex-col overflow-hidden px-3 pt-2.5">
+      <!-- Compact 4-Tab Bar -->
+      <div class="shrink-0 grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-2xl mb-2.5">
+        <button id="tabBwBtn" onclick="switchTab('bw')" class="py-2 px-1 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex flex-col items-center justify-center gap-0.5">
           <span>B/W</span><span class="text-[9px] font-semibold text-slate-500">&#8377;5/pg</span>
         </button>
-        <button id="tabColorBtn" onclick="switchTab('color')" class="py-2.5 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
+        <button id="tabColorBtn" onclick="switchTab('color')" class="py-2 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
           <span>Color</span><span class="text-[9px] font-semibold text-slate-500">Auto &#8377;10/20</span>
         </button>
-        <button id="tabPhotoBtn" onclick="switchTab('photo')" class="py-2.5 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
+        <button id="tabPhotoBtn" onclick="switchTab('photo')" class="py-2 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
           <span>Photo</span><span class="text-[9px] font-semibold text-slate-500">PP/Stamp</span>
         </button>
-        <button id="tabOrdersBtn" onclick="switchTab('orders')" class="py-2.5 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
+        <button id="tabOrdersBtn" onclick="switchTab('orders')" class="py-2 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
           <span class="inline-flex items-center gap-1">Orders <span id="ordersTabBadge" class="px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[9px] font-extrabold leading-none">0</span></span>
           <span class="text-[9px] font-semibold text-slate-500">Status/Slip</span>
         </button>
       </div>
 
-      <!-- B/W & Color Documents Section -->
-      <section id="docSection">
-        <div id="docRateCard" class="mb-3 bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-          <div id="bwRateCard" class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wide">B/W Rate Card</span>
-              <span class="text-[10px] font-bold text-slate-800 bg-slate-200 px-2 py-0.5 rounded-full">B&amp;W Printer Only</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-center">
-              <div class="bg-white border border-slate-200 rounded-xl p-2">
-                <p class="text-[10px] font-bold text-slate-500">Single Page</p>
-                <p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;5</p>
+      <!-- Inner Scrollable Content Pane -->
+      <div id="mainScrollPane" class="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-3 space-y-2.5">
+
+        <!-- B/W & Color Documents Section -->
+        <section id="docSection">
+          <div id="docRateCard" class="mb-2.5 bg-slate-50 border border-slate-200 rounded-2xl p-2.5 space-y-1.5">
+            <div id="bwRateCard" class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wide">B/W Rate Card</span>
+                <span class="text-[10px] font-bold text-slate-800 bg-slate-200 px-2 py-0.5 rounded-full">B&amp;W Printer Only</span>
               </div>
-              <div class="bg-slate-900 border border-slate-900 rounded-xl p-2 text-white">
-                <p class="text-[10px] font-bold text-amber-300">Output Mode</p>
-                <p class="text-sm font-extrabold mt-0.5">Strict B/W</p>
+              <div class="grid grid-cols-2 gap-2 text-center">
+                <div class="bg-white border border-slate-200 rounded-xl p-1.5">
+                  <p class="text-[10px] font-bold text-slate-500">Single Page</p>
+                  <p class="text-sm font-extrabold text-slate-900">&#8377;5</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-900 rounded-xl p-1.5 text-white">
+                  <p class="text-[10px] font-bold text-amber-300">Output Mode</p>
+                  <p class="text-sm font-extrabold">Strict B/W</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="colorRateCard" class="hidden space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wide">Color Rate Card</span>
+                <span class="text-[10px] font-bold text-sky-800 bg-sky-100 border border-sky-200 px-2 py-0.5 rounded-full">Auto Ink Analysis</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-center">
+                <div class="bg-white border border-sky-200 rounded-xl p-1.5">
+                  <p class="text-[10px] font-bold text-sky-700">Light (&lt;25% ink)</p>
+                  <p class="text-sm font-extrabold text-slate-900">&#8377;10/pg</p>
+                </div>
+                <div class="bg-amber-50 border border-amber-300 rounded-xl p-1.5">
+                  <p class="text-[10px] font-bold text-amber-900">Heavy (&ge;25% ink)</p>
+                  <p class="text-sm font-extrabold text-slate-900">&#8377;20/pg</p>
+                </div>
               </div>
             </div>
           </div>
 
-          <div id="colorRateCard" class="hidden space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wide">Color Rate Card</span>
-              <span class="text-[10px] font-bold text-sky-800 bg-sky-100 border border-sky-200 px-2 py-0.5 rounded-full">Color Printer Only</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-center">
-              <div class="bg-white border border-sky-200 rounded-xl p-2">
-                <p class="text-[10px] font-bold text-sky-700">Auto Light (&lt;25% ink)</p>
-                <p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;10</p>
-              </div>
-              <div class="bg-amber-50 border border-amber-300 rounded-xl p-2">
-                <p class="text-[10px] font-bold text-amber-900">Auto Heavy (&ge;25% ink)</p>
-                <p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;20</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- File Upload Dropzone -->
-        <div class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50 rounded-2xl p-4 text-center transition-colors">
-          <input id="docFileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="hidden" onchange="handleDocUpload(event)" />
-          <label for="docFileInput" class="cursor-pointer block">
-            <p id="docUploadTitle" class="text-sm font-bold text-slate-900">Upload B&amp;W Files (PDF, JPG, PNG)</p>
-            <p id="docUploadSubtitle" class="text-xs text-slate-500 mt-0.5">Multiple files add karein &mdash; upload ke baad pages &amp; copies set karein</p>
-            <span class="mt-3 inline-block px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-sm">+ Choose Files from Phone</span>
-          </label>
-        </div>
-
-        <!-- Loading Indicator -->
-        <div id="docLoading" class="hidden mt-3 text-center text-xs font-semibold text-brand-600 bg-brand-50 rounded-xl py-2.5 px-3 border border-brand-200">
-          PDF/Image pages render &amp; auto ink-coverage analyze ho raha hai...
-        </div>
-
-        <!-- Uploaded Documents List for Active Tab -->
-        <div id="docList" class="mt-4 space-y-3"></div>
-
-        <!-- Action Buttons (Direct File Trigger instead of dummy placeholder job) -->
-        <div class="mt-3 space-y-2">
-          <button id="docUploadTriggerBtn" type="button" onclick="triggerDocFilePicker()" class="btn-glow w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm">+ Upload B/W File to Add</button>
-          <button id="openCartBtnDoc" type="button" onclick="openCartView()" class="btn-glow w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-2">
-            <span>View Cart</span>
-            <span class="cart-count-pill px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-extrabold">0</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Photo Print Section -->
-      <section id="photoSection" class="hidden space-y-3">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-900">Photo Print Options</h3>
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Counter Hold</span>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2"><p class="text-[10px] font-bold text-slate-500">Passport</p><p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;50</p><p class="text-[9px] text-slate-500">8 pcs</p></div>
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2"><p class="text-[10px] font-bold text-slate-500">Stamp</p><p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;50</p><p class="text-[9px] text-slate-500">15 pcs</p></div>
-            <div class="bg-amber-50 border border-amber-300 rounded-xl p-2"><p class="text-[10px] font-bold text-amber-900">Combo</p><p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;60</p><p class="text-[9px] text-amber-800">6 PP + 4 Stamp</p></div>
-          </div>
-
-          <div class="border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl p-3.5 text-center">
-            <input id="photoSourceInput" type="file" accept="image/jpeg,image/png" class="hidden" onchange="handlePhotoSourceUpload(event)" />
-            <label for="photoSourceInput" class="cursor-pointer block">
-              <p class="text-xs font-extrabold text-slate-900">Apni Photo Upload Karein (JPG / PNG)</p>
-              <span class="mt-2 inline-block px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Select Photo</span>
+          <!-- File Upload Dropzone -->
+          <div id="docUploadZone" class="relative border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50 rounded-2xl p-3.5 text-center transition-all">
+            <span id="guideBadgeDocUpload" class="hidden active-guide-badge absolute -top-2.5 left-1/2 -translate-x-1/2">Step 1: File Upload</span>
+            <input id="docFileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="hidden" onchange="handleDocUpload(event)" />
+            <label for="docFileInput" class="cursor-pointer block">
+              <p id="docUploadTitle" class="text-sm font-bold text-slate-900">Upload B&amp;W Files (PDF, JPG, PNG)</p>
+              <p id="docUploadSubtitle" class="text-[11px] text-slate-500 mt-0.5">Multiple files add karein &mdash; upload ke baad pages &amp; copies set karein</p>
+              <span class="mt-2.5 inline-block px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-sm">+ Choose Files from Phone</span>
             </label>
           </div>
 
-          <div class="flex items-center justify-between pt-1">
-            <div class="grid grid-cols-3 gap-1.5 flex-1 mr-2">
-              <button type="button" id="photoPkgPassport" onclick="selectPhotoPackage('passport')" class="py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white text-[11px] font-extrabold">Passport</button>
-              <button type="button" id="photoPkgStamp" onclick="selectPhotoPackage('stamp')" class="py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] font-extrabold">Stamp</button>
-              <button type="button" id="photoPkgCombo" onclick="selectPhotoPackage('combo')" class="py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] font-extrabold">Combo</button>
-            </div>
-            <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl px-2 py-1.5 shrink-0">
-              <button type="button" onclick="stepNewPhotoQty(-1)" class="w-6 h-6 rounded-lg bg-white font-bold text-sm shadow-sm">&minus;</button>
-              <span id="newPhotoQtyDisplay" class="w-5 text-center text-xs font-extrabold">1</span>
-              <button type="button" onclick="stepNewPhotoQty(1)" class="w-6 h-6 rounded-lg bg-white font-bold text-sm shadow-sm">+</button>
-            </div>
+          <!-- Loading Indicator -->
+          <div id="docLoading" class="hidden mt-3 text-center text-xs font-semibold text-brand-600 bg-brand-50 rounded-xl py-2.5 px-3 border border-brand-200">
+            PDF/Image pages render &amp; auto ink-coverage analyze ho raha hai...
           </div>
 
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
-            <div class="flex items-center justify-between text-[11px]">
-              <span id="photoPreviewLabel" class="font-extrabold text-slate-800">Passport Size Photo Preview</span>
-              <span id="photoPreviewCounts" class="font-bold text-slate-500">8 photos</span>
-            </div>
-            <div id="photoSheetPreview" class="bg-white border-2 border-slate-900 rounded-lg p-2 mx-auto max-w-[280px] aspect-[6/4] shadow-sm"></div>
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <label for="photoZoomRange" class="text-[11px] font-bold text-slate-600 shrink-0">Zoom</label>
-              <input id="photoZoomRange" type="range" min="100" max="160" value="100" oninput="setPhotoFraming('zoom', this.value)" class="flex-1 accent-slate-900" />
-              <span id="photoZoomVal" class="text-[11px] font-bold text-slate-700 w-10 text-right">100%</span>
-              <button type="button" onclick="resetPhotoFraming()" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-800 text-[10px] font-bold">Reset</button>
-            </div>
-            <div class="flex items-center justify-between text-[10px] text-slate-500 font-semibold">
-              <span>Photo par ungli/mouse drag karke face set karein</span>
-              <span id="photoPosVal">X:0% Y:0%</span>
-            </div>
+          <!-- Uploaded Documents List -->
+          <div id="docList" class="mt-3 space-y-2.5"></div>
+
+          <!-- Secondary Add File Trigger -->
+          <div class="mt-3">
+            <button id="docUploadTriggerBtn" type="button" onclick="triggerDocFilePicker()" class="btn-glow w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 text-xs font-extrabold">+ Add Another B/W File</button>
           </div>
+        </section>
 
-          <button type="button" onclick="addSelectedPhotoItem()" class="btn-glow w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm">+ Lock &amp; Add to Cart</button>
-          <button type="button" onclick="openCartView()" class="btn-glow w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-2">
-            <span>View Cart</span>
-            <span class="cart-count-pill px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-extrabold">0</span>
-          </button>
-        </div>
-        <div id="photoList" class="space-y-2.5"></div>
-      </section>
-
-      <!-- Cart & Checkout Section -->
-      <section id="cartSection" class="hidden space-y-3">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900">Your Print Cart</h3>
-              <p class="text-[11px] text-slate-500">Sabhi items check karein, fir Dynamic UPI pay karein</p>
-            </div>
-            <button type="button" onclick="switchTab('bw')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">+ Add More</button>
-          </div>
-
-          <!-- Strict Routing Alert -->
-          <div id="cartRoutingAlert" class="hidden rounded-2xl border-2 border-amber-400 bg-amber-50 p-3 text-[11px] text-slate-900 font-bold space-y-1.5">
+        <!-- Photo Print Section -->
+        <section id="photoSection" class="hidden space-y-2.5">
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-amber-900 uppercase tracking-wide text-[10px]">Strict Routing Active</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[10px]">Locked</span>
+              <h3 class="text-sm font-extrabold text-slate-900">Photo Print Options</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Counter Hold</span>
             </div>
-            <div id="cartRoutingBadges" class="flex flex-wrap gap-1.5"></div>
-            <p id="cartPhotoHoldNotice" class="hidden text-red-700 font-extrabold">Photo Hold Alert: Shop owner ko boliye glossy paper dalne ko.</p>
-          </div>
 
-          <div id="cartItemsList" class="space-y-2.5"></div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2"><p class="text-[10px] font-bold text-slate-500">Passport</p><p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;50</p><p class="text-[9px] text-slate-500">8 pcs</p></div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2"><p class="text-[10px] font-bold text-slate-500">Stamp</p><p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;50</p><p class="text-[9px] text-slate-500">15 pcs</p></div>
+              <div class="bg-amber-50 border border-amber-300 rounded-xl p-2"><p class="text-[10px] font-bold text-amber-900">Combo</p><p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;60</p><p class="text-[9px] text-amber-800">6 PP + 4 Stamp</p></div>
+            </div>
 
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-1.5 text-xs">
-            <div class="flex justify-between text-slate-600"><span>Documents</span><span id="cartDocsSummary" class="font-bold text-slate-900">0 pg</span></div>
-            <div class="flex justify-between text-slate-600"><span>Photo Sets</span><span id="cartPhotosSummary" class="font-bold text-slate-900">0 set</span></div>
-            <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
-              <span class="font-extrabold text-slate-900">Cart Total</span>
-              <span id="cartGrandTotal" class="text-lg font-extrabold text-emerald-700">&#8377;0</span>
+            <div id="photoUploadZone" class="relative border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl p-3 text-center transition-all">
+              <span id="guideBadgePhotoUpload" class="hidden active-guide-badge absolute -top-2.5 left-1/2 -translate-x-1/2">Step 1: Photo</span>
+              <input id="photoSourceInput" type="file" accept="image/jpeg,image/png" class="hidden" onchange="handlePhotoSourceUpload(event)" />
+              <label for="photoSourceInput" class="cursor-pointer block">
+                <p class="text-xs font-extrabold text-slate-900">Apni Photo Upload Karein (JPG / PNG)</p>
+                <span class="mt-2 inline-block px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Select Photo</span>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between pt-0.5">
+              <div class="grid grid-cols-3 gap-1.5 flex-1 mr-2">
+                <button type="button" id="photoPkgPassport" onclick="selectPhotoPackage('passport')" class="py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white text-[11px] font-extrabold">Passport</button>
+                <button type="button" id="photoPkgStamp" onclick="selectPhotoPackage('stamp')" class="py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] font-extrabold">Stamp</button>
+                <button type="button" id="photoPkgCombo" onclick="selectPhotoPackage('combo')" class="py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] font-extrabold">Combo</button>
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl px-2 py-1.5 shrink-0">
+                <button type="button" onclick="stepNewPhotoQty(-1)" class="w-6 h-6 rounded-lg bg-white font-bold text-sm shadow-sm">&minus;</button>
+                <span id="newPhotoQtyDisplay" class="w-5 text-center text-xs font-extrabold">1</span>
+                <button type="button" onclick="stepNewPhotoQty(1)" class="w-6 h-6 rounded-lg bg-white font-bold text-sm shadow-sm">+</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <span id="photoPreviewLabel" class="font-extrabold text-slate-800">Passport Size Photo Preview</span>
+                <span id="photoPreviewCounts" class="font-bold text-slate-500">8 photos</span>
+              </div>
+              <div id="photoSheetPreview" class="bg-white border-2 border-slate-900 rounded-lg p-2 mx-auto max-w-[260px] aspect-[6/4] shadow-sm"></div>
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <label for="photoZoomRange" class="text-[11px] font-bold text-slate-600 shrink-0">Zoom</label>
+                <input id="photoZoomRange" type="range" min="100" max="160" value="100" oninput="setPhotoFraming('zoom', this.value)" class="flex-1 accent-slate-900" />
+                <span id="photoZoomVal" class="text-[11px] font-bold text-slate-700 w-10 text-right">100%</span>
+                <button type="button" onclick="resetPhotoFraming()" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-800 text-[10px] font-bold">Reset</button>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-slate-500 font-semibold">
+                <span>Photo par ungli/mouse drag karke face set karein</span>
+                <span id="photoPosVal">X:0% Y:0%</span>
+              </div>
+            </div>
+
+            <div class="relative">
+              <span id="guideBadgePhotoAdd" class="hidden active-guide-badge absolute -top-2.5 left-1/2 -translate-x-1/2">Step 2: Lock &amp; Add</span>
+              <button id="photoAddToCartBtn" type="button" onclick="addSelectedPhotoItem()" class="btn-glow w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm">+ Lock &amp; Add to Cart</button>
             </div>
           </div>
+          <div id="photoList" class="space-y-2"></div>
+        </section>
 
-          <div id="custDetailsCard" class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2.5 transition-colors">
+        <!-- Cart & Checkout Section -->
+        <section id="cartSection" class="hidden space-y-2.5">
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-slate-900">Customer Details</span>
-              <span id="custStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Incomplete</span>
-            </div>
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label for="custNameInput" class="text-[11px] font-bold text-slate-700">Full Name *</label>
-                <span class="text-[10px] font-semibold text-slate-400">Min 2 letters</span>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Your Print Cart</h3>
+                <p class="text-[11px] text-slate-500">Sabhi items check karein, fir Dynamic UPI pay karein</p>
               </div>
-              <input id="custNameInput" type="text" placeholder="Apna naam likhein (e.g., Rahul Kumar)" oninput="validateCustomerInputs(false)"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600" />
-            </div>
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label for="custPhoneInput" class="text-[11px] font-bold text-slate-700">Mobile Number (10 digit) *</label>
-                <span id="custPhoneHint" class="text-[10px] font-semibold text-slate-400">0/10 digits</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">+91</span>
-                <input id="custPhoneInput" type="tel" maxlength="10" inputmode="numeric" placeholder="9876543210"
-                  oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10); validateCustomerInputs(false);"
-                  class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600" />
-                <button type="button" onclick="clearCustomerInputs()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Clear</button>
+              <div class="relative">
+                <span id="guideBadgeCartAddMore" class="hidden active-guide-badge absolute -top-2.5 -right-1">Step 1</span>
+                <button id="cartAddMoreBtn" type="button" onclick="switchTab('bw')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">+ Add More</button>
               </div>
             </div>
-            <p id="custErrorText" class="hidden text-[10px] font-bold text-red-600">Payment se pehle sahi Naam aur 10-digit Mobile Number daalein.</p>
-          </div>
 
-          <button id="cartPayBtn" type="button" onclick="openPaymentModal()" disabled
-            class="btn-glow w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-extrabold shadow-md">
-            Proceed to Dynamic UPI &rarr;
-          </button>
-          <p class="text-[10px] text-slate-500 text-center">Cart me item add karein, phir Full Name aur 10-digit Mobile Number bhar kar payment par jaayein.</p>
-
-          <div class="pt-1 flex items-center justify-between text-[11px]">
-            <span id="savedRecordsCount" class="font-semibold text-slate-500">Saved Records: 0</span>
-            <button type="button" onclick="exportOrdersCsv()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">Export CSV</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Orders History & Status Section -->
-      <section id="ordersSection" class="hidden space-y-3">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900">My Orders &amp; Status</h3>
-              <p class="text-[11px] text-slate-500">Apna Token &amp; Status dekhein ya shop owner ko dikhayein</p>
+            <div id="cartRoutingAlert" class="hidden rounded-2xl border-2 border-amber-400 bg-amber-50 p-2.5 text-[11px] text-slate-900 font-bold space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-amber-900 uppercase tracking-wide text-[10px]">Strict Routing Active</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[10px]">Locked</span>
+              </div>
+              <p id="cartPhotoHoldNotice" class="hidden text-red-700 font-extrabold">Photo Hold Alert: Shop owner ko boliye glossy paper dalne ko.</p>
             </div>
-            <button type="button" onclick="exportOrdersCsv()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold shrink-0">Export CSV</button>
-          </div>
 
-          <div class="relative">
-            <input id="ordersSearchInput" type="text" oninput="renderOrdersList()" placeholder="Search Token (#105), Name, or Mobile..."
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-slate-900" />
-          </div>
+            <div id="cartItemsList" class="space-y-2"></div>
 
-          <div id="ordersListContainer" class="space-y-3"></div>
-        </div>
-      </section>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1 text-xs">
+              <div class="flex justify-between text-slate-600"><span>Documents</span><span id="cartDocsSummary" class="font-bold text-slate-900">0 pg</span></div>
+              <div class="flex justify-between text-slate-600"><span>Photo Sets</span><span id="cartPhotosSummary" class="font-bold text-slate-900">0 set</span></div>
+              <div class="pt-1.5 border-t border-slate-200 flex items-center justify-between">
+                <span class="font-extrabold text-slate-900">Cart Total</span>
+                <span id="cartGrandTotal" class="text-lg font-extrabold text-emerald-700">&#8377;0</span>
+              </div>
+            </div>
+
+            <div id="custDetailsCard" class="relative bg-amber-50/70 border border-amber-200 rounded-2xl p-3 space-y-2 transition-all">
+              <span id="guideBadgeCustDetails" class="hidden active-guide-badge absolute -top-2.5 left-3">Fill Details</span>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900">Customer Details</span>
+                <span id="custStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Incomplete</span>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="custNameInput" class="text-[11px] font-bold text-slate-700">Full Name *</label>
+                  <span class="text-[10px] font-semibold text-slate-400">Min 2 letters</span>
+                </div>
+                <input id="custNameInput" type="text" placeholder="Apna naam likhein (e.g., Rahul Kumar)" oninput="validateCustomerInputs(false)"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="custPhoneInput" class="text-[11px] font-bold text-slate-700">Mobile Number (10 digit) *</label>
+                  <span id="custPhoneHint" class="text-[10px] font-semibold text-slate-400">0/10 digits</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">+91</span>
+                  <input id="custPhoneInput" type="tel" maxlength="10" inputmode="numeric" placeholder="9876543210"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10); validateCustomerInputs(false);"
+                    class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600" />
+                  <button type="button" onclick="clearCustomerInputs()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Clear</button>
+                </div>
+              </div>
+              <p id="custErrorText" class="hidden text-[10px] font-bold text-red-600">Payment se pehle sahi Naam aur 10-digit Mobile Number daalein.</p>
+            </div>
+
+            <button id="cartPayBtn" type="button" onclick="openPaymentModal()" disabled class="hidden">Proceed to Dynamic UPI &rarr;</button>
+
+            <div class="pt-1 flex items-center justify-between text-[11px]">
+              <span id="savedRecordsCount" class="font-semibold text-slate-500">Saved Records: 0</span>
+              <button type="button" onclick="exportOrdersCsv()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">Export CSV</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Orders History & Status Section -->
+        <section id="ordersSection" class="hidden space-y-2.5">
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">My Orders &amp; Status</h3>
+                <p class="text-[11px] text-slate-500">Apna order status dekhein aur counter par slip dikhayein</p>
+              </div>
+              <button type="button" onclick="exportOrdersCsv()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold">Export CSV</button>
+            </div>
+            <input id="ordersSearchInput" type="text" placeholder="Search Token (#105), Name, Mobile or Ref..." oninput="renderOrdersList()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
+            <div id="ordersHistoryList" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+      </div>
     </main>
+
+    <!-- Locked Bottom Action Dock (Always Visible Primary CTA) -->
+    <div id="bottomActionDock" class="shrink-0 bg-white border-t border-slate-200 px-3.5 py-2.5 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] flex items-center justify-between gap-2.5 z-20">
+      <div class="min-w-0">
+        <div class="flex items-baseline gap-1.5">
+          <span id="dockTotal" class="text-lg font-extrabold text-slate-900 leading-none">&#8377;0</span>
+          <span id="dockItemPill" class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[9px] font-extrabold">0 items</span>
+        </div>
+        <p id="dockMeta" class="text-[10px] font-semibold text-slate-500 truncate mt-0.5">0 pg(s) &bull; 0 photo(s)</p>
+      </div>
+      <div class="relative shrink-0">
+        <span id="guideBadgeDockBtn" class="hidden active-guide-badge absolute -top-3 right-1">Next</span>
+        <button id="dockPrimaryBtn" type="button" onclick="handleDockPrimaryAction()"
+          class="btn-glow px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-extrabold shadow-md whitespace-nowrap">
+          View Cart &rarr;
+        </button>
+      </div>
+    </div>
 
     <!-- DOCUMENT CONFIG MODAL -->
     <div id="docConfigModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="bg-white w-full max-w-md max-h-[90vh] rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col">
-        <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+      <div class="bg-white w-full max-w-md max-h-[92dvh] rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+        <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
           <div class="min-w-0">
             <span id="cfgStepBadge" class="inline-block px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">Document 1 of 1</span>
             <h3 id="cfgDocTitle" class="text-sm font-extrabold text-slate-900 truncate mt-1">Document</h3>
           </div>
-          <button type="button" onclick="cancelDocConfigModal()" title="Keep defaults" class="w-8 h-8 rounded-full bg-slate-200 text-slate-800 font-bold">&#10005;</button>
+          <button type="button" onclick="cancelDocConfigModal()" class="w-8 h-8 rounded-full bg-slate-200 text-slate-800 font-bold">&#10005;</button>
         </div>
-        <div class="p-4 overflow-y-auto space-y-3 flex-1">
+        <div class="p-4 overflow-y-auto space-y-3 flex-1 min-h-0">
           <div id="cfgModeBanner" class="px-3 py-2 rounded-xl text-xs font-bold border bg-slate-100 text-slate-900 border-slate-300"></div>
           <div class="flex items-center justify-between gap-2">
             <div class="flex gap-1.5">
@@ -377,32 +434,29 @@
             <span id="cfgSubtotal" class="text-base font-extrabold text-slate-900">&#8377;0</span>
           </div>
         </div>
-        <div class="px-4 py-3 border-t border-slate-200 bg-white flex gap-2">
-          <button type="button" onclick="cancelDocConfigModal()" class="px-3.5 py-3 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Keep Defaults</button>
+        <div class="px-4 py-3 border-t border-slate-200 bg-white flex gap-2 shrink-0">
+          <button type="button" onclick="cancelDocConfigModal()" class="px-4 py-3 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Keep All Pages</button>
           <button type="button" id="cfgConfirmBtn" onclick="confirmDocConfigModal()" class="flex-1 py-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Save &amp; Done &#10003;</button>
         </div>
       </div>
     </div>
 
-    <!-- TRACKING VIEW -->
-    <section id="trackingView" class="hidden flex-1 px-4 pt-5 space-y-4">
+    <!-- TRACKING VIEW / DIGITAL SLIP -->
+    <section id="trackingView" class="hidden flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-4 pb-6 space-y-3.5">
       <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-4 text-center">
-        <div class="flex items-center justify-center gap-2 mb-1">
-          <p class="text-xs font-bold text-emerald-800">Dynamic UPI Logged (Verify Soundbox/UTR)</p>
-          <span id="trackingStatusBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">Pending Verification</span>
-        </div>
+        <p class="text-xs font-bold text-emerald-800">Dynamic UPI Logged (Verify Soundbox/UTR)</p>
         <div class="flex items-center justify-center gap-3 mt-1">
           <span class="text-xs text-slate-600">Token: <strong id="tokenDisplay" class="text-slate-900 text-base">#104</strong></span>
           <span class="text-xs text-slate-600">Amount: <strong id="paidAmountDisplay" class="text-slate-900 text-base">&#8377;0</strong></span>
         </div>
         <p id="utrDisplay" class="text-[11px] font-semibold text-slate-600 mt-1"></p>
+        <span id="trackingStatusPill" class="mt-2 inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">Pending Verification</span>
       </div>
       <div id="photoHoldNotification" class="hidden rounded-2xl border-2 border-red-400 bg-red-50 p-3 text-xs text-red-800 font-extrabold">ACTION REQUIRED: Shop owner ko boliye glossy paper dalne ko.</div>
       <div id="routingBadges" class="flex flex-wrap gap-1.5"></div>
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4"><div id="trackingSummaryList" class="space-y-1.5 text-xs text-slate-700"></div></div>
       <button type="button" onclick="sendOrderToWhatsApp()" class="btn-glow w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">Send Order to Shop WhatsApp &#8599;</button>
-      <button type="button" onclick="viewOrdersFromTracking()" class="btn-glow w-full py-3 rounded-2xl bg-amber-100 text-amber-900 text-xs font-extrabold">View All My Orders</button>
-      <button type="button" onclick="exportOrdersCsv()" class="btn-glow w-full py-3 rounded-2xl bg-slate-100 text-slate-800 text-xs font-extrabold">Export Saved Records (CSV)</button>
+      <button type="button" onclick="openOrdersFromTracking()" class="btn-glow w-full py-3 rounded-2xl bg-slate-100 border border-slate-300 text-slate-900 text-xs font-extrabold">View All My Orders</button>
       <button type="button" onclick="resetNewOrder()" class="btn-glow w-full py-3.5 rounded-2xl bg-slate-900 text-white text-sm font-extrabold">+ Start New Print Order</button>
     </section>
 
@@ -427,138 +481,144 @@
 
     <!-- PAYMENT MODAL -->
     <div id="paymentModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="bg-white w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3.5">
-        <div class="flex items-center justify-between">
+      <div class="bg-white w-full max-w-md max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden">
+        <div class="shrink-0 px-4 pt-3.5 pb-2.5 border-b border-slate-100 flex items-center justify-between">
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">Dynamic UPI Payment (&#8377;0 Fee)</h3>
-            <p id="modalUpiRef" class="text-[11px] text-slate-500">Ref: VSDW-...</p>
+            <h3 class="text-sm font-extrabold text-slate-900">Dynamic UPI Payment (&#8377;0 Fee)</h3>
+            <p id="modalUpiRef" class="text-[10px] text-slate-500">Ref: VSDW-...</p>
           </div>
           <button type="button" onclick="closePaymentModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">&#10005;</button>
         </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between">
-          <span class="text-xs font-bold text-slate-600">Total Payable</span>
-          <span id="modalTotalAmount" class="text-xl font-extrabold text-emerald-700">&#8377;0</span>
-        </div>
-        <div class="space-y-1">
-          <label for="shopUpiIdInput" class="block text-[11px] font-bold text-slate-700">Shop UPI ID</label>
-          <div class="flex gap-2">
-            <input id="shopUpiIdInput" type="text" oninput="saveAndRefreshUpi()" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
-            <button type="button" onclick="copyUpiId()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-800 text-[11px] font-bold">Copy ID</button>
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-2.5 space-y-2.5">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-600">Total Payable</span>
+            <span id="modalTotalAmount" class="text-lg font-extrabold text-emerald-700">&#8377;0</span>
           </div>
-          <p id="upiWarningText" class="hidden text-[10px] font-bold text-red-600">Apni real UPI ID daalein.</p>
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col items-center">
-          <div id="dynamicUpiQrBox" class="w-40 h-40 rounded-xl bg-white p-2 border border-slate-200 flex items-center justify-center"></div>
-        </div>
-        <div class="space-y-2 pt-0.5">
-          <div class="flex items-center justify-between px-0.5">
-            <span class="text-xs font-extrabold text-slate-900">Choose Your UPI App to Pay</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Direct Open</span>
+          <div class="space-y-1">
+            <label for="shopUpiIdInput" class="block text-[10px] font-bold text-slate-700">Shop UPI ID</label>
+            <div class="flex gap-2">
+              <input id="shopUpiIdInput" type="text" oninput="saveAndRefreshUpi()" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+              <button type="button" onclick="copyUpiId()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-[11px] font-bold">Copy ID</button>
+            </div>
+            <p id="upiWarningText" class="hidden text-[10px] font-bold text-red-600">Apni real UPI ID daalein.</p>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <!-- Google Pay (GPay) -->
-            <a id="upiLinkGpay" href="tez://upi/pay" class="btn-glow flex items-center gap-3 p-3 rounded-2xl border-2 border-blue-200 bg-blue-50/50 hover:border-blue-500 hover:bg-blue-50 shadow-sm transition-all">
-              <div class="w-10 h-10 rounded-xl bg-white border border-blue-100 flex items-center justify-center shadow-sm shrink-0">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3.1-4.3 3.1-7.3z" fill="#4285F4"/>
-                  <path d="M12 22c2.7 0 5-.9 6.7-2.5l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-4.9-1.8-5.7-4.2H3v2.6C4.7 19.7 8.1 22 12 22z" fill="#34A853"/>
-                  <path d="M6.3 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H3C2.4 8.9 2 10.4 2 12s.4 3.1 1 4.4l3.3-2.6z" fill="#FBBC05"/>
-                  <path d="M12 6c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 3 14.7 2 12 2 8.1 2 4.7 4.3 3 7.6l3.3 2.6C7.1 7.8 9.3 6 12 6z" fill="#EA4335"/>
-                </svg>
-              </div>
-              <div class="min-w-0 text-left">
-                <span class="block text-xs font-extrabold text-slate-900 leading-tight">GPay</span>
-                <span class="block text-[10px] font-semibold text-blue-700 mt-0.5">Tap to Pay</span>
-              </div>
-            </a>
-            <!-- PhonePe -->
-            <a id="upiLinkPhonepe" href="phonepe://pay" class="btn-glow flex items-center gap-3 p-3 rounded-2xl border-2 border-purple-200 bg-purple-50/50 hover:border-purple-500 hover:bg-purple-50 shadow-sm transition-all">
-              <div class="w-10 h-10 rounded-xl bg-white border border-purple-100 flex items-center justify-center shadow-sm shrink-0">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10.5" fill="#5F259F"/>
-                  <path d="M15.2 9.2h-2.1l-1.9-2.2H9.6l2 2.2H8.4v1.6h1.3v4.8c0 1.4.8 2.2 2.2 2.2.7 0 1.3-.2 1.8-.5v-1.6c-.4.3-.9.5-1.3.5-.6 0-.9-.3-.9-1v-4.4h3.7V9.2zm-2.4 4.1c-.4.2-.8.3-1.2.3V11h2.4v2.3h-1.2z" fill="#FFFFFF"/>
-                </svg>
-              </div>
-              <div class="min-w-0 text-left">
-                <span class="block text-xs font-extrabold text-slate-900 leading-tight">PhonePe</span>
-                <span class="block text-[10px] font-semibold text-purple-700 mt-0.5">Tap to Pay</span>
-              </div>
-            </a>
-            <!-- Paytm -->
-            <a id="upiLinkPaytm" href="paytmmp://pay" class="btn-glow flex items-center gap-3 p-3 rounded-2xl border-2 border-sky-200 bg-sky-50/50 hover:border-sky-500 hover:bg-sky-50 shadow-sm transition-all">
-              <div class="w-10 h-10 rounded-xl bg-white border border-sky-100 flex items-center justify-center shadow-sm shrink-0">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <rect x="1.5" y="4.5" width="21" height="15" rx="4" fill="#00BAF2"/>
-                  <text x="12" y="14.5" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="7.2" font-weight="800" letter-spacing="-0.2">Paytm</text>
-                </svg>
-              </div>
-              <div class="min-w-0 text-left">
-                <span class="block text-xs font-extrabold text-slate-900 leading-tight">Paytm</span>
-                <span class="block text-[10px] font-semibold text-sky-700 mt-0.5">Tap to Pay</span>
-              </div>
-            </a>
-            <!-- BHIM UPI -->
-            <a id="upiLinkBhim" href="bhim://pay" class="btn-glow flex items-center gap-3 p-3 rounded-2xl border-2 border-orange-200 bg-orange-50/50 hover:border-orange-500 hover:bg-orange-50 shadow-sm transition-all">
-              <div class="w-10 h-10 rounded-xl bg-white border border-orange-100 flex items-center justify-center shadow-sm shrink-0">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M5.5 18.5L10.5 5.5L13.5 12L5.5 18.5Z" fill="#00897B"/>
-                  <path d="M10.5 18.5L15.5 5.5L18.5 12L10.5 18.5Z" fill="#F57C00"/>
-                </svg>
-              </div>
-              <div class="min-w-0 text-left">
-                <span class="block text-xs font-extrabold text-slate-900 leading-tight">BHIM</span>
-                <span class="block text-[10px] font-semibold text-orange-700 mt-0.5">Tap to Pay</span>
-              </div>
-            </a>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2 flex flex-col items-center">
+            <div id="dynamicUpiQrBox" class="w-32 h-32 rounded-xl bg-white p-1.5 border border-slate-200 flex items-center justify-center"></div>
           </div>
+
+          <!-- Highlighted 2x2 Branded UPI App Links (Direct Android intent:// targeting) -->
+          <div id="paymentUpiAppsCard" class="relative rounded-2xl p-2 border-2 border-emerald-400 bg-emerald-50/40 active-guide-ring-emerald space-y-1.5">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-xs font-extrabold text-slate-900">Choose Your UPI App to Pay</span>
+              <span class="active-guide-badge active-guide-badge-emerald">Choose App</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <a id="upiLinkGpay" href="#" class="btn-glow flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
+                <span class="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                    <path d="M21.35 11.1H12v3.2h5.35c-.23 1.4-1.6 4.1-5.35 4.1-3.22 0-5.85-2.66-5.85-5.9s2.63-5.9 5.85-5.9c1.83 0 3.06.78 3.76 1.45l2.56-2.46C16.68 4.05 14.55 3.1 12 3.1 7.03 3.1 3 7.13 3 12.1s4.03 9 9 9c5.19 0 8.63-3.65 8.63-8.8 0-.59-.06-1.04-.13-1.2z" fill="#4285F4"/>
+                    <path d="M3.15 7.45l2.63 1.93C6.5 7.6 8.99 6.2 12 6.2c1.83 0 3.06.78 3.76 1.45l2.56-2.46C16.68 4.05 14.55 3.1 12 3.1c-3.5 0-6.52 2.02-8.85 4.35z" fill="#EA4335"/>
+                    <path d="M12 21.1c2.48 0 4.56-.82 6.08-2.22l-2.81-2.31c-.76.53-1.78.9-3.27.9-3.73 0-5.11-2.67-5.34-4.05l-2.65 2.04C5.42 18.88 8.46 21.1 12 21.1z" fill="#34A853"/>
+                  </svg>
+                </span>
+                <span class="min-w-0 leading-tight">
+                  <span class="block text-xs font-extrabold text-slate-900">GPay</span>
+                  <span class="block text-[9px] font-semibold text-emerald-700">Tap to Pay</span>
+                </span>
+              </a>
+              <a id="upiLinkPhonepe" href="#" class="btn-glow flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
+                <span class="w-8 h-8 rounded-lg bg-[#5f259f] text-white flex items-center justify-center shrink-0 font-extrabold text-sm">Pe</span>
+                <span class="min-w-0 leading-tight">
+                  <span class="block text-xs font-extrabold text-slate-900">PhonePe</span>
+                  <span class="block text-[9px] font-semibold text-emerald-700">Tap to Pay</span>
+                </span>
+              </a>
+              <a id="upiLinkPaytm" href="#" class="btn-glow flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
+                <span class="w-8 h-8 rounded-lg bg-[#00baf2] text-white flex items-center justify-center shrink-0 font-extrabold text-[10px]">Paytm</span>
+                <span class="min-w-0 leading-tight">
+                  <span class="block text-xs font-extrabold text-slate-900">Paytm</span>
+                  <span class="block text-[9px] font-semibold text-emerald-700">Tap to Pay</span>
+                </span>
+              </a>
+              <a id="upiLinkBhim" href="#" class="btn-glow flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
+                <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-emerald-600 text-white flex items-center justify-center shrink-0 font-extrabold text-[10px]">BHIM</span>
+                <span class="min-w-0 leading-tight">
+                  <span class="block text-xs font-extrabold text-slate-900">BHIM UPI</span>
+                  <span class="block text-[9px] font-semibold text-emerald-700">Tap to Pay</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <input id="upiUtrInput" type="text" placeholder="UTR / Ref No. (Optional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
         </div>
-        <input id="upiUtrInput" type="text" placeholder="UTR / Ref No. (Optional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
-        <button type="button" onclick="confirmDynamicUpiPayment()" class="btn-glow w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">I Have Paid &mdash; Generate Token &#10003;</button>
+        <div class="shrink-0 px-4 py-2.5 border-t border-slate-200 bg-white">
+          <button type="button" onclick="confirmDynamicUpiPayment()" class="btn-glow w-full py-3 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">I Have Paid &mdash; Generate Token &#10003;</button>
+        </div>
       </div>
     </div>
 
     <script>
-      // Configure PDF.js worker
       if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
 
-      // Constants & Configuration
-      const HEAVY_COLOR_THRESHOLD = 25; // >= 25% ink coverage => Heavy Color (₹20/pg)
-      const RATE_BW = 5;
-      const RATE_COLOR_LIGHT = 10;
-      const RATE_COLOR_HEAVY = 20;
+      const HEAVY_COLOR_THRESHOLD = 25;
       const SHOP_NAME = 'VS DIGITAL WORKS & STATIONERY';
       const LIVE_PORTAL_URL = 'https://krarun-1508.github.io/vsdigitalworks/';
       const UPI_STORAGE_KEY = 'vsdw_shop_upi_id';
       const ORDERS_STORAGE_KEY = 'vsdw_order_records_v1';
+      // PocketBase connection (Cloudflare Quick Tunnel URL; update if the tunnel URL changes)
+      const POCKETBASE_URL = 'https://phi-lover-uploaded-rolling.trycloudflare.com';
+
       const TOKEN_STORAGE_KEY = 'vsdw_token_counter_v1';
       const DEFAULT_SHOP_UPI = 'mr.krarun@ptyes';
       const SHOP_WHATSAPP_NUMBER = '917261012219';
 
       const PHOTO_SHEET_INTERNAL = {
-        borders: { photoSlot: 'border border-slate-300' },
-        passport: { label: 'Passport Size Photo', price: 50, cols: 4, rows: 2, count: 8, gutterClass: 'gap-x-3 gap-y-4', frameClass: 'bg-[#cbd5e1] border-2 border-slate-900 p-2.5 mx-auto w-full max-w-[300px] aspect-[6/4] shadow-sm', paperClass: 'w-full h-full bg-white border border-slate-800 p-2' },
-        stamp: { label: 'Stamp Size Photo', price: 50, cols: 5, rows: 3, count: 15, gutterClass: 'gap-x-2.5 gap-y-3', frameClass: 'bg-[#cbd5e1] border-2 border-slate-900 p-2.5 mx-auto w-full max-w-[300px] aspect-[6/4] shadow-sm', paperClass: 'w-full h-full bg-white border border-slate-800 p-2' },
-        combo: { label: 'Combo Photo Set', price: 60, passportCount: 6, stampCount: 4, count: 10, frameClass: 'bg-[#cbd5e1] border-2 border-slate-900 p-2.5 mx-auto w-full max-w-[230px] aspect-[4/6] shadow-sm', paperClass: 'w-full h-full bg-white border border-slate-800 p-2' }
+        passport: { label: 'Passport Size Photo', price: 50, cols: 4, rows: 2, count: 8, gutterClass: 'gap-x-3 gap-y-4', frameClass: 'bg-[#cbd5e1] border-2 border-slate-900 p-2 mx-auto w-full max-w-[260px] aspect-[6/4] shadow-sm', paperClass: 'w-full h-full bg-white border border-slate-800 p-1.5' },
+        stamp: { label: 'Stamp Size Photo', price: 50, cols: 5, rows: 3, count: 15, gutterClass: 'gap-x-2 gap-y-2.5', frameClass: 'bg-[#cbd5e1] border-2 border-slate-900 p-2 mx-auto w-full max-w-[260px] aspect-[6/4] shadow-sm', paperClass: 'w-full h-full bg-white border border-slate-800 p-1.5' },
+        combo: { label: 'Combo Photo Set', price: 60, passportCount: 6, stampCount: 4, count: 10, frameClass: 'bg-[#cbd5e1] border-2 border-slate-900 p-2 mx-auto w-full max-w-[200px] aspect-[4/6] shadow-sm', paperClass: 'w-full h-full bg-white border border-slate-800 p-1.5' }
       };
 
-      // Storage helpers
-      function safeStorageGet(k, f) { try { return localStorage.getItem(k) || f; } catch (e) { return f; } }
-      function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      const ORDER_STATUS_OPTIONS = [
+        'Pending Verification',
+        'Hold: Glossy Paper',
+        'Printing',
+        'Ready for Pickup',
+        'Completed'
+      ];
 
-      // App State
       let docs = [], photos = [], nextId = 1, activeTab = 'bw';
-      let tokenCounter = Math.max(104, parseInt(safeStorageGet(TOKEN_STORAGE_KEY, '104'), 10) || 104);
+      let tokenCounter = parseInt(safeStorageGet(TOKEN_STORAGE_KEY, '104'), 10) || 104;
       let currentOrderRef = '', currentPaymentTotal = 0, lastOrderPayload = null;
       let newPhotoQty = 1, selectedPhotoPkg = 'passport', uploadedPhotoDataUrl = '', uploadedPhotoName = 'Customer Photo';
       let photoZoom = 1, photoPosX = 0, photoPosY = 0;
       let photoDragState = null;
       let configQueue = [], configQueueTotal = 0, configCurrent = null;
+      let _lastGuideKey = '';
 
-      // Utility Functions
-      function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      function safeStorageGet(k, f) { try { return localStorage.getItem(k) || f; } catch (e) { return f; } }
+      function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
+      function copyTextSafe(text, successMsg) {
+        if (!text) return;
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast(successMsg); } catch (e) { showToast('Copy failed'); }
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(fallback);
+        } else {
+          fallback();
+        }
       }
 
       function showToast(msg) {
@@ -569,52 +629,32 @@
         window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
       }
 
-      // Reliable clipboard copy with execCommand fallback (works in WebViews / non-HTTPS / iFrames)
-      function copyTextReliable(text, successMsg) {
-        const str = String(text || '').trim();
-        if (!str) return;
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(str)
-            .then(() => showToast(successMsg))
-            .catch(() => fallbackCopy(str, successMsg));
-        } else {
-          fallbackCopy(str, successMsg);
-        }
-      }
-
-      function fallbackCopy(str, successMsg) {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = str;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          ta.style.left = '-9999px';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast(successMsg);
-        } catch (e) {
-          showToast('Copy nahi ho saka, manually select karein.');
-        }
-      }
-
       function safeQrRender(box, text, size) {
         box.innerHTML = '';
         if (typeof QRCode === 'undefined') { box.textContent = text; return; }
         try {
-          new QRCode(box, { text: String(text), width: size, height: size, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+          new QRCode(box, {
+            text: String(text),
+            width: size,
+            height: size,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
         } catch (e) {
           box.textContent = text;
         }
       }
 
-      // Navigation Tabs
+      function triggerDocFilePicker() {
+        const inp = document.getElementById('docFileInput');
+        if (inp) inp.click();
+      }
+
       function switchTab(tab) {
         activeTab = tab;
-        const activeClass = 'py-2.5 px-1 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex flex-col items-center justify-center gap-0.5';
-        const inactiveClass = 'py-2.5 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5';
+        const activeClass = 'py-2 px-1 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex flex-col items-center justify-center gap-0.5';
+        const inactiveClass = 'py-2 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5';
         document.getElementById('tabBwBtn').className = tab === 'bw' ? activeClass : inactiveClass;
         document.getElementById('tabColorBtn').className = tab === 'color' ? activeClass : inactiveClass;
         document.getElementById('tabPhotoBtn').className = tab === 'photo' ? activeClass : inactiveClass;
@@ -629,39 +669,198 @@
           document.getElementById('bwRateCard').classList.toggle('hidden', isColor);
           document.getElementById('colorRateCard').classList.toggle('hidden', !isColor);
           document.getElementById('docUploadTitle').textContent = isColor ? 'Upload Color Files (PDF, JPG, PNG)' : 'Upload B&W Files (PDF, JPG, PNG)';
-          document.getElementById('docUploadTriggerBtn').textContent = isColor ? '+ Upload Color File to Add' : '+ Upload B/W File to Add';
+          document.getElementById('docUploadTriggerBtn').textContent = isColor ? '+ Add Another Color File' : '+ Add Another B/W File';
         }
+        const pane = document.getElementById('mainScrollPane');
+        if (pane) pane.scrollTop = 0;
         if (tab === 'photo') renderPhotoSheetPreview();
         if (tab === 'orders') renderOrdersList();
         renderAll();
+        updateActiveGuides(true);
       }
 
-      function openCartView() {
-        switchTab('cart');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      function openCartView() { switchTab('cart'); }
+      function openOrdersFromTracking() {
+        document.getElementById('trackingView').classList.add('hidden');
+        document.getElementById('orderView').classList.remove('hidden');
+        switchTab('orders');
       }
 
-      function triggerDocFilePicker() {
-        const input = document.getElementById('docFileInput');
-        if (input) input.click();
+      function handleDockPrimaryAction() {
+        if (activeTab === 'cart') {
+          openPaymentModal();
+        } else if (activeTab === 'photo' && uploadedPhotoDataUrl) {
+          addSelectedPhotoItem();
+        } else if (activeTab === 'orders') {
+          switchTab('bw');
+        } else {
+          openCartView();
+        }
       }
 
-      // ==========================================
-      // Photo Print Framing & Locked Snapshot
-      // ==========================================
+      // Active Guided Highlight System
+      function clearGuideEl(el) {
+        if (!el) return;
+        el.classList.remove('active-guide-ring', 'active-guide-ring-emerald');
+      }
+      function hideGuideBadge(id) {
+        const b = document.getElementById(id);
+        if (b) {
+          b.classList.add('hidden');
+          b.classList.remove('active-guide-badge-emerald');
+        }
+      }
+      function showGuideBadge(id, text, isEmerald) {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.textContent = text;
+        b.classList.remove('hidden');
+        b.classList.toggle('active-guide-badge-emerald', !!isEmerald);
+      }
+
+      function updateActiveGuides(allowScroll) {
+        const docUploadZone = document.getElementById('docUploadZone');
+        const photoUploadZone = document.getElementById('photoUploadZone');
+        const photoAddBtn = document.getElementById('photoAddToCartBtn');
+        const cartAddMoreBtn = document.getElementById('cartAddMoreBtn');
+        const custCard = document.getElementById('custDetailsCard');
+        const dockBtn = document.getElementById('dockPrimaryBtn');
+        const dock = document.getElementById('bottomActionDock');
+        const nameInput = document.getElementById('custNameInput');
+        const phoneInput = document.getElementById('custPhoneInput');
+
+        [docUploadZone, photoUploadZone, photoAddBtn, cartAddMoreBtn, custCard, dockBtn].forEach(clearGuideEl);
+        ['guideBadgeDocUpload', 'guideBadgePhotoUpload', 'guideBadgePhotoAdd', 'guideBadgeCartAddMore', 'guideBadgeCustDetails', 'guideBadgeDockBtn'].forEach(hideGuideBadge);
+        if (nameInput) nameInput.classList.remove('ring-2', 'ring-orange-400', 'border-orange-500');
+        if (phoneInput) phoneInput.classList.remove('ring-2', 'ring-orange-400', 'border-orange-500');
+
+        const onTracking = !document.getElementById('trackingView').classList.contains('hidden');
+        if (dock) dock.classList.toggle('hidden', onTracking);
+        if (onTracking) return;
+
+        const totalItems = docs.length + photos.length;
+        const mode = activeTab === 'color' ? 'auto_color' : 'bw';
+        const tabDocsCount = docs.filter(d => d.mode === mode).length;
+        const cust = validateCustomerInputs(false, true);
+
+        let guideKey = '';
+        let scrollTarget = null;
+
+        if (activeTab === 'bw' || activeTab === 'color') {
+          if (dockBtn) {
+            dockBtn.disabled = false;
+            dockBtn.textContent = totalItems > 0 ? `View Cart (${totalItems}) →` : 'View Cart →';
+            dockBtn.className = 'btn-glow px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-md whitespace-nowrap';
+          }
+          if (tabDocsCount === 0 && totalItems === 0) {
+            guideKey = 'doc-upload-' + activeTab;
+            if (docUploadZone) {
+              docUploadZone.classList.add('active-guide-ring');
+              showGuideBadge('guideBadgeDocUpload', 'Step 1: File Upload', false);
+              scrollTarget = docUploadZone;
+            }
+          } else if (totalItems > 0) {
+            guideKey = 'doc-next-cart';
+            if (dockBtn) {
+              dockBtn.classList.add('active-guide-ring');
+              showGuideBadge('guideBadgeDockBtn', 'Next: Cart', false);
+            }
+          }
+        } else if (activeTab === 'photo') {
+          if (uploadedPhotoDataUrl) {
+            guideKey = 'photo-step-add';
+            if (dockBtn) {
+              dockBtn.disabled = false;
+              dockBtn.textContent = 'Lock & Add →';
+              dockBtn.className = 'btn-glow px-4 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-md whitespace-nowrap active-guide-ring';
+              showGuideBadge('guideBadgeDockBtn', 'Step 2: Add', false);
+            }
+            if (photoAddBtn) {
+              photoAddBtn.classList.add('active-guide-ring');
+              showGuideBadge('guideBadgePhotoAdd', 'Step 2: Lock & Add', false);
+              scrollTarget = photoAddBtn;
+            }
+          } else if (photos.length === 0 && totalItems === 0) {
+            guideKey = 'photo-step-upload';
+            if (dockBtn) {
+              dockBtn.disabled = false;
+              dockBtn.textContent = 'View Cart →';
+              dockBtn.className = 'btn-glow px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-md whitespace-nowrap';
+            }
+            if (photoUploadZone) {
+              photoUploadZone.classList.add('active-guide-ring');
+              showGuideBadge('guideBadgePhotoUpload', 'Step 1: Photo', false);
+              scrollTarget = photoUploadZone;
+            }
+          } else {
+            guideKey = 'photo-next-cart';
+            if (dockBtn) {
+              dockBtn.disabled = false;
+              dockBtn.textContent = `View Cart (${totalItems}) →`;
+              dockBtn.className = 'btn-glow px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-md whitespace-nowrap active-guide-ring';
+              showGuideBadge('guideBadgeDockBtn', 'Next: Cart', false);
+            }
+          }
+        } else if (activeTab === 'cart') {
+          if (dockBtn) {
+            dockBtn.textContent = 'Proceed to Dynamic UPI →';
+            dockBtn.disabled = totalItems === 0;
+            dockBtn.className = totalItems > 0 && cust.valid
+              ? 'btn-glow px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md whitespace-nowrap active-guide-ring-emerald'
+              : 'btn-glow px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-extrabold shadow-md whitespace-nowrap';
+          }
+          if (totalItems === 0) {
+            guideKey = 'cart-empty';
+            if (cartAddMoreBtn) {
+              cartAddMoreBtn.classList.add('active-guide-ring');
+              showGuideBadge('guideBadgeCartAddMore', 'Step 1', false);
+              scrollTarget = cartAddMoreBtn;
+            }
+          } else if (!cust.valid) {
+            guideKey = 'cart-fill-cust';
+            if (custCard) {
+              custCard.classList.add('active-guide-ring');
+              showGuideBadge('guideBadgeCustDetails', 'Fill Details', false);
+              scrollTarget = custCard;
+            }
+            if (cust.name.length < 2 && nameInput) {
+              nameInput.classList.add('ring-2', 'ring-orange-400', 'border-orange-500');
+            } else if (phoneInput) {
+              phoneInput.classList.add('ring-2', 'ring-orange-400', 'border-orange-500');
+            }
+          } else {
+            guideKey = 'cart-ready-pay';
+            showGuideBadge('guideBadgeDockBtn', 'Tap to Pay', true);
+          }
+        } else if (activeTab === 'orders') {
+          guideKey = 'orders-view';
+          if (dockBtn) {
+            dockBtn.disabled = false;
+            dockBtn.textContent = '+ New Order';
+            dockBtn.className = 'btn-glow px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-md whitespace-nowrap';
+          }
+        }
+
+        if (allowScroll && guideKey && guideKey !== _lastGuideKey && scrollTarget) {
+          setTimeout(() => {
+            scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
+        }
+        _lastGuideKey = guideKey;
+      }
+
+      // Photo Framing & Package Controls
       function selectPhotoPackage(pkg) {
         selectedPhotoPkg = pkg;
-        const cfg = PHOTO_SHEET_INTERNAL[pkg];
         ['passport', 'stamp', 'combo'].forEach(k => {
           const b = document.getElementById('photoPkg' + k[0].toUpperCase() + k.slice(1));
           b.className = k === pkg
             ? 'py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white text-[11px] font-extrabold'
             : 'py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] font-extrabold';
         });
+        const cfg = PHOTO_SHEET_INTERNAL[pkg];
         document.getElementById('photoPreviewLabel').textContent = `${cfg.label} Preview`;
-        document.getElementById('photoPreviewCounts').textContent = pkg === 'combo'
-          ? `${cfg.passportCount} PP + ${cfg.stampCount} Stamp`
-          : `${cfg.count} photos`;
+        document.getElementById('photoPreviewCounts').textContent = `${cfg.count} photos`;
         renderPhotoSheetPreview();
       }
 
@@ -701,6 +900,7 @@
         r.onload = ev => {
           uploadedPhotoDataUrl = ev.target.result;
           resetPhotoFraming();
+          updateActiveGuides(true);
         };
         r.onerror = () => showToast('Photo read nahi ho saki. Dobara try karein.');
         r.readAsDataURL(f);
@@ -749,7 +949,7 @@
         if (selectedPhotoPkg === 'combo') {
           const left = Array.from({ length: 6 }, () => `<div class="border border-slate-300 overflow-hidden bg-slate-50">${imgTag}</div>`).join('');
           const right = Array.from({ length: 4 }, () => `<div class="border border-slate-300 overflow-hidden bg-slate-50 flex-1">${imgTag}</div>`).join('');
-          box.innerHTML = `<div class="${cfg.paperClass}"><div class="w-full h-full grid grid-cols-3 gap-2"><div class="col-span-2 grid grid-cols-2 grid-rows-3 gap-2">${left}</div><div class="flex flex-col gap-2">${right}</div></div></div>`;
+          box.innerHTML = `<div class="${cfg.paperClass}"><div class="w-full h-full grid grid-cols-3 gap-1.5"><div class="col-span-2 grid grid-cols-2 grid-rows-3 gap-1.5">${left}</div><div class="flex flex-col gap-1.5">${right}</div></div></div>`;
         } else {
           const slots = Array.from({ length: cfg.cols * cfg.rows }, () => `<div class="border border-slate-300 overflow-hidden bg-slate-50">${imgTag}</div>`).join('');
           box.innerHTML = `<div class="${cfg.paperClass}"><div class="w-full h-full grid ${cfg.gutterClass}" style="grid-template-columns:repeat(${cfg.cols},minmax(0,1fr));grid-template-rows:repeat(${cfg.rows},minmax(0,1fr))">${slots}</div></div>`;
@@ -763,7 +963,6 @@
           showToast('Pehle apni JPG/PNG photo upload karein');
           return;
         }
-        // Freeze complete framing snapshot
         photos.push({
           id: nextId++,
           name: cfg.label,
@@ -783,7 +982,8 @@
         window.vsdwUploadedPhotoFile = null;
         resetPhotoFraming();
         renderAll();
-        showToast('Photo Cart me LOCK ho gayi. Exact framing saved.');
+        updateActiveGuides(true);
+        showToast('Photo Cart me LOCK ho gayi.');
       }
 
       function removePhoto(id) {
@@ -791,103 +991,47 @@
         renderAll();
       }
 
-      // ==========================================
-      // Document Upload & Auto Ink-Coverage Analysis
-      // ==========================================
+      // Auto Ink Coverage Analyzer for PDF & Images
       function analyzeCanvasInkCoverage(canvas) {
-        try {
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          const { width, height } = canvas;
-          const imgData = ctx.getImageData(0, 0, width, height).data;
-          let totalPixels = 0;
-          let nonWhitePixels = 0;
-          // Sample every 4th pixel for speed on mobile devices
-          for (let i = 0; i < imgData.length; i += 16) {
-            const r = imgData[i];
-            const g = imgData[i + 1];
-            const b = imgData[i + 2];
-            const a = imgData[i + 3];
-            if (a < 20) continue; // Ignore transparent background
-            totalPixels++;
-            // Check if pixel is meaningfully non-white (has ink or color)
-            const brightness = 0.299 * r + 0.587 * g + 0.114 * b;
-            const saturation = Math.max(r, g, b) - Math.min(r, g, b);
-            if (brightness < 235 || saturation > 22) {
-              nonWhitePixels++;
-            }
-          }
-          if (totalPixels === 0) return { inkCoverage: 0, colorClass: 'light' };
-          const pct = Math.round((nonWhitePixels / totalPixels) * 100);
-          return {
-            inkCoverage: pct,
-            colorClass: pct >= HEAVY_COLOR_THRESHOLD ? 'heavy' : 'light'
-          };
-        } catch (e) {
-          return { inkCoverage: 10, colorClass: 'light' };
+        const ctx = canvas.getContext('2d');
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let inkedPixels = 0;
+        const totalPixels = Math.max(1, canvas.width * canvas.height);
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          if (a < 20) continue;
+          const isNearWhite = r > 238 && g > 238 && b > 238;
+          if (!isNearWhite) inkedPixels++;
         }
+        return Math.round((inkedPixels / totalPixels) * 100);
       }
 
-      async function renderImageToThumbAndAnalyze(file) {
+      async function analyzeImageFile(file) {
         return new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = ev => {
-            const img = new Image();
-            img.onload = () => {
-              const maxSide = 240;
-              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-              const w = Math.max(1, Math.round(img.width * scale));
-              const h = Math.max(1, Math.round(img.height * scale));
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, w, h);
-              ctx.drawImage(img, 0, 0, w, h);
-              const stats = analyzeCanvasInkCoverage(canvas);
-              resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.7), ...stats });
-            };
-            img.onerror = () => resolve({ dataUrl: '', inkCoverage: 10, colorClass: 'light' });
-            img.src = ev.target.result;
-          };
-          reader.onerror = () => resolve({ dataUrl: '', inkCoverage: 10, colorClass: 'light' });
-          reader.readAsDataURL(file);
-        });
-      }
-
-      async function renderPdfPagesAndAnalyze(pdf, isColor) {
-        const pages = [];
-        const numPages = pdf.numPages || 1;
-        for (let pageNum = 1; pageNum <= numPages; pageNum++) {
-          let dataUrl = '';
-          let inkCoverage = 10;
-          let colorClass = 'light';
-          try {
-            const page = await pdf.getPage(pageNum);
-            const vp = page.getViewport({ scale: 1 });
-            // Render small thumbnail (~220px wide) for fast mobile analysis
-            const targetWidth = 220;
-            const scale = Math.min(1, targetWidth / Math.max(1, vp.width));
-            const scaledVp = page.getViewport({ scale });
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
             const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(scaledVp.width));
-            canvas.height = Math.max(1, Math.round(scaledVp.height));
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            await page.render({ canvasContext: ctx, viewport: scaledVp }).promise;
-            dataUrl = canvas.toDataURL('image/jpeg', 0.68);
-            if (isColor) {
-              const stats = analyzeCanvasInkCoverage(canvas);
-              inkCoverage = stats.inkCoverage;
-              colorClass = stats.colorClass;
-            }
-          } catch (e) {
-            // Keep safe defaults if a page fails to render
-          }
-          pages.push({ pageNum, dataUrl, inkCoverage, colorClass });
-        }
-        return pages;
+            const scale = Math.min(1, 200 / Math.max(img.width, img.height, 1));
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            const inkCoverage = analyzeCanvasInkCoverage(canvas);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+            URL.revokeObjectURL(url);
+            resolve({
+              pageNum: 1,
+              dataUrl,
+              inkCoverage,
+              colorClass: inkCoverage >= HEAVY_COLOR_THRESHOLD ? 'heavy' : 'light'
+            });
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve({ pageNum: 1, dataUrl: '', inkCoverage: 10, colorClass: 'light' });
+          };
+          img.src = url;
+        });
       }
 
       async function handleDocUpload(event) {
@@ -896,7 +1040,6 @@
         const loading = document.getElementById('docLoading');
         loading.classList.remove('hidden');
         const mode = activeTab === 'color' ? 'auto_color' : 'bw';
-        const isColor = mode === 'auto_color';
         const added = [];
         try {
           for (const file of files) {
@@ -905,26 +1048,44 @@
               showToast(`${file.name}: PDF/JPG/PNG aur 20 MB se chhoti file chahiye`);
               continue;
             }
-            let pages = [];
+            const pages = [];
             if (file.type === 'application/pdf') {
               if (!window.pdfjsLib) throw new Error('PDF reader load nahi hua. Internet check karein.');
               const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-              pages = await renderPdfPagesAndAnalyze(pdf, isColor);
+              const totalPages = pdf.numPages || 1;
+              for (let p = 1; p <= totalPages; p++) {
+                try {
+                  const page = await pdf.getPage(p);
+                  const vp = page.getViewport({ scale: 0.35 });
+                  const canvas = document.createElement('canvas');
+                  canvas.width = Math.max(1, Math.round(vp.width));
+                  canvas.height = Math.max(1, Math.round(vp.height));
+                  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+                  const inkCoverage = mode === 'auto_color' ? analyzeCanvasInkCoverage(canvas) : 0;
+                  pages.push({
+                    pageNum: p,
+                    dataUrl: canvas.toDataURL('image/jpeg', 0.65),
+                    inkCoverage,
+                    colorClass: inkCoverage >= HEAVY_COLOR_THRESHOLD ? 'heavy' : 'light'
+                  });
+                } catch (err) {
+                  pages.push({ pageNum: p, dataUrl: '', inkCoverage: 10, colorClass: 'light' });
+                }
+              }
             } else {
-              const result = await renderImageToThumbAndAnalyze(file);
-              pages = [{ pageNum: 1, dataUrl: result.dataUrl, inkCoverage: result.inkCoverage, colorClass: result.colorClass }];
+              const analyzed = await analyzeImageFile(file);
+              pages.push(analyzed);
             }
-            const totalPages = pages.length || 1;
             const doc = {
               id: nextId++,
               name: file.name,
               file,
               mimeType: file.type,
               size: file.size,
-              totalPages,
+              totalPages: pages.length,
               pages,
               selectedPages: pages.map(p => p.pageNum),
-              customRange: totalPages === 1 ? '1' : `1-${totalPages}`,
+              customRange: pages.length === 1 ? '1' : `1-${pages.length}`,
               mode,
               copies: 1
             };
@@ -943,42 +1104,18 @@
         }
       }
 
-      // Per-page pricing calculation (B/W ₹5, Color Light ₹10, Color Heavy ₹20)
-      function getPageRate(doc, pageNum) {
-        if (doc.mode === 'bw') return RATE_BW;
-        const pageObj = (doc.pages || []).find(p => p.pageNum === pageNum);
-        return pageObj && pageObj.colorClass === 'heavy' ? RATE_COLOR_HEAVY : RATE_COLOR_LIGHT;
+      function reopenDocConfig(id) {
+        configQueue = [id];
+        configQueueTotal = 1;
+        openNextDocConfig();
       }
 
-      function calcDocItem(doc, overridePages, overrideCopies) {
-        const selected = Array.isArray(overridePages) ? overridePages : (doc.selectedPages || []);
-        const copies = typeof overrideCopies === 'number' ? overrideCopies : (doc.copies || 1);
-        let singleCopyTotal = 0;
-        let lightCount = 0;
-        let heavyCount = 0;
-        selected.forEach(pageNum => {
-          const rate = getPageRate(doc, pageNum);
-          singleCopyTotal += rate;
-          if (doc.mode === 'auto_color') {
-            if (rate === RATE_COLOR_HEAVY) heavyCount++;
-            else lightCount++;
-          }
-        });
-        return {
-          count: selected.length,
-          lightCount,
-          heavyCount,
-          singleCopyTotal,
-          subtotal: singleCopyTotal * copies
-        };
-      }
-
-      // Document Config Modal
       function openNextDocConfig() {
         if (!configQueue.length) {
           configCurrent = null;
           document.getElementById('docConfigModal').classList.add('hidden');
           renderAll();
+          updateActiveGuides(true);
           return;
         }
         const id = configQueue.shift();
@@ -988,16 +1125,12 @@
         configCurrent._workingCopies = configCurrent.copies || 1;
         document.getElementById('cfgStepBadge').textContent = `Document ${configQueueTotal - configQueue.length} of ${configQueueTotal}`;
         document.getElementById('cfgDocTitle').textContent = configCurrent.name;
-        const isColor = configCurrent.mode === 'auto_color';
-        const banner = document.getElementById('cfgModeBanner');
-        banner.textContent = isColor
-          ? 'COLOR PRINTER · Auto Light ₹10 (<25% ink) / Heavy ₹20 (≥25% ink)'
-          : 'STRICT B/W PRINTER · ₹5 per selected page';
-        banner.className = isColor
-          ? 'px-3 py-2 rounded-xl text-xs font-bold border bg-sky-50 text-sky-900 border-sky-200'
-          : 'px-3 py-2 rounded-xl text-xs font-bold border bg-slate-100 text-slate-900 border-slate-300';
+        document.getElementById('cfgModeBanner').textContent =
+          configCurrent.mode === 'bw'
+            ? 'STRICT B/W PRINTER • ₹5 per selected page'
+            : 'COLOR PRINTER • Light ₹10 (<25% ink) | Heavy ₹20 (≥25% ink)';
         document.getElementById('cfgCopiesVal').textContent = String(configCurrent._workingCopies);
-        document.getElementById('cfgRangeInput').value = configCurrent.customRange || (configCurrent.totalPages === 1 ? '1' : `1-${configCurrent.totalPages}`);
+        document.getElementById('cfgRangeInput').value = configCurrent.customRange || `1-${configCurrent.totalPages}`;
         document.getElementById('docConfigModal').classList.remove('hidden');
         renderConfigPages();
         updateConfigSummary();
@@ -1007,34 +1140,15 @@
         if (!configCurrent) return;
         const grid = document.getElementById('cfgThumbGrid');
         grid.innerHTML = '';
-        const isColor = configCurrent.mode === 'auto_color';
-        for (let pageNum = 1; pageNum <= configCurrent.totalPages; pageNum++) {
-          const pageObj = (configCurrent.pages || []).find(p => p.pageNum === pageNum) || { dataUrl: '', inkCoverage: 10, colorClass: 'light' };
+        configCurrent.pages.forEach(pg => {
+          const pageNum = pg.pageNum;
           const selected = configCurrent._workingPages.includes(pageNum);
-          const isHeavy = pageObj.colorClass === 'heavy';
-          const rate = isColor ? (isHeavy ? RATE_COLOR_HEAVY : RATE_COLOR_LIGHT) : RATE_BW;
-
+          const isHeavy = configCurrent.mode === 'auto_color' && pg.colorClass === 'heavy';
+          const rateLabel = configCurrent.mode === 'bw' ? '₹5' : (isHeavy ? 'Heavy ₹20' : 'Light ₹10');
           const tile = document.createElement('button');
           tile.type = 'button';
-          tile.className = `relative border-2 rounded-xl p-1.5 text-left transition-all flex flex-col gap-1 ${selected ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white opacity-70'}`;
-
-          const thumbHtml = pageObj.dataUrl
-            ? `<div class="w-full aspect-[3/4] bg-white rounded-lg overflow-hidden border border-slate-200"><img src="${pageObj.dataUrl}" alt="Page ${pageNum}" class="w-full h-full object-contain ${!isColor ? 'grayscale' : ''}" /></div>`
-            : `<div class="w-full aspect-[3/4] bg-slate-100 rounded-lg flex items-center justify-center text-[10px] font-bold text-slate-400">Pg ${pageNum}</div>`;
-
-          const badgeHtml = isColor
-            ? `<span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold ${isHeavy ? 'bg-amber-200 text-amber-950' : 'bg-sky-100 text-sky-900'}">${isHeavy ? 'Heavy' : 'Light'} ₹${rate}</span>`
-            : `<span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-slate-200 text-slate-800">₹${rate}</span>`;
-
-          tile.innerHTML = `
-            ${thumbHtml}
-            <div class="flex items-center justify-between w-full px-0.5">
-              <span class="text-[10px] font-extrabold text-slate-800">P${pageNum} ${selected ? '✓' : ''}</span>
-              ${badgeHtml}
-            </div>
-            ${isColor ? `<span class="text-[9px] font-semibold text-slate-500 px-0.5">${pageObj.inkCoverage}% ink</span>` : ''}
-          `;
-
+          tile.className = `border rounded-xl p-1.5 text-[10px] font-bold flex flex-col items-center gap-1 ${selected ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-500 opacity-75'}`;
+          tile.innerHTML = `${pg.dataUrl ? `<img src="${pg.dataUrl}" class="w-full h-14 object-cover rounded-lg border border-slate-200" />` : `<div class="w-full h-14 rounded-lg bg-slate-100 flex items-center justify-center text-[10px]">P${pageNum}</div>`}<span>P${pageNum} ${selected ? '✓' : ''}</span><span class="px-1.5 py-0.5 rounded-full text-[8px] font-extrabold ${isHeavy ? 'bg-amber-200 text-amber-950' : 'bg-slate-200 text-slate-800'}">${rateLabel}</span>`;
           tile.onclick = () => {
             configCurrent._workingPages = selected
               ? configCurrent._workingPages.filter(n => n !== pageNum)
@@ -1044,44 +1158,58 @@
             updateConfigSummary();
           };
           grid.appendChild(tile);
-        }
+        });
+      }
+
+      function calcDocItem(d) {
+        const copies = d.copies || 1;
+        let perCopy = 0;
+        d.selectedPages.forEach(num => {
+          if (d.mode === 'bw') {
+            perCopy += 5;
+          } else {
+            const pg = d.pages.find(p => p.pageNum === num);
+            perCopy += (pg && pg.colorClass === 'heavy') ? 20 : 10;
+          }
+        });
+        return { count: d.selectedPages.length, subtotal: perCopy * copies };
       }
 
       function updateConfigSummary() {
         if (!configCurrent) return;
-        const calc = calcDocItem(configCurrent, configCurrent._workingPages, configCurrent._workingCopies);
+        const count = configCurrent._workingPages.length;
         const copies = configCurrent._workingCopies;
-        if (configCurrent.mode === 'auto_color') {
-          document.getElementById('cfgRangeInfo').textContent = `${calc.count} pg (${calc.lightCount}L/${calc.heavyCount}H) × ${copies}`;
-        } else {
-          document.getElementById('cfgRangeInfo').textContent = `${calc.count} page selected × ${copies} copies`;
-        }
-        document.getElementById('cfgSubtotal').textContent = `₹${calc.subtotal}`;
+        let perCopy = 0;
+        configCurrent._workingPages.forEach(num => {
+          if (configCurrent.mode === 'bw') {
+            perCopy += 5;
+          } else {
+            const pg = configCurrent.pages.find(p => p.pageNum === num);
+            perCopy += (pg && pg.colorClass === 'heavy') ? 20 : 10;
+          }
+        });
+        document.getElementById('cfgRangeInfo').textContent = `${count} page selected × ${copies} copies`;
+        document.getElementById('cfgSubtotal').textContent = `₹${perCopy * copies}`;
       }
 
       function cfgSelectAll() {
         if (!configCurrent) return;
-        configCurrent._workingPages = Array.from({ length: configCurrent.totalPages }, (_, i) => i + 1);
-        document.getElementById('cfgRangeInput').value = configCurrent.totalPages === 1 ? '1' : `1-${configCurrent.totalPages}`;
-        renderConfigPages();
-        updateConfigSummary();
+        configCurrent._workingPages = configCurrent.pages.map(p => p.pageNum);
+        document.getElementById('cfgRangeInput').value = `1-${configCurrent.totalPages}`;
+        renderConfigPages(); updateConfigSummary();
       }
-
       function cfgClearAll() {
         if (!configCurrent) return;
         configCurrent._workingPages = [];
         document.getElementById('cfgRangeInput').value = '';
-        renderConfigPages();
-        updateConfigSummary();
+        renderConfigPages(); updateConfigSummary();
       }
-
       function cfgChangeCopies(delta) {
         if (!configCurrent) return;
         configCurrent._workingCopies = Math.max(1, Math.min(99, configCurrent._workingCopies + delta));
         document.getElementById('cfgCopiesVal').textContent = String(configCurrent._workingCopies);
         updateConfigSummary();
       }
-
       function cfgRangeChanged(value) {
         if (!configCurrent) return;
         const picked = new Set();
@@ -1094,10 +1222,8 @@
           for (let n = a; n <= b; n++) if (n >= 1 && n <= configCurrent.totalPages) picked.add(n);
         }
         configCurrent._workingPages = [...picked].sort((a, b) => a - b);
-        renderConfigPages();
-        updateConfigSummary();
+        renderConfigPages(); updateConfigSummary();
       }
-
       function finishCurrentDocConfig(save) {
         if (configCurrent && save) {
           configCurrent.selectedPages = [...configCurrent._workingPages];
@@ -1107,7 +1233,6 @@
         configCurrent = null;
         openNextDocConfig();
       }
-
       function confirmDocConfigModal() {
         if (!configCurrent) return;
         if (!configCurrent._workingPages.length) {
@@ -1116,44 +1241,29 @@
         }
         finishCurrentDocConfig(true);
       }
-
       function cancelDocConfigModal() {
         if (!configCurrent) {
           document.getElementById('docConfigModal').classList.add('hidden');
           return;
         }
-        // Keeps the document's original all-pages, 1-copy defaults
         finishCurrentDocConfig(false);
       }
+      function removeDoc(id) { docs = docs.filter(d => d.id !== id); renderAll(); }
 
-      function removeDoc(id) {
-        docs = docs.filter(d => d.id !== id);
-        renderAll();
-      }
-
-      // ==========================================
-      // Totals, Top Cart Bar & Rendering
-      // ==========================================
       function updateTotalsOnly() {
         let totalAmount = 0, totalPages = 0, totalPhotoSets = 0;
-        docs.forEach(d => {
-          const c = calcDocItem(d);
-          totalPages += c.count * d.copies;
-          totalAmount += c.subtotal;
-        });
-        photos.forEach(p => {
-          totalPhotoSets += p.qty;
-          totalAmount += p.price * p.qty;
-        });
+        docs.forEach(d => { const c = calcDocItem(d); totalPages += c.count * d.copies; totalAmount += c.subtotal; });
+        photos.forEach(p => { totalPhotoSets += p.qty; totalAmount += p.price * p.qty; });
         const totalItems = docs.length + photos.length;
-        const onTracking = !document.getElementById('trackingView').classList.contains('hidden');
-
-        // Auto show/hide Top Cart Bar (hidden when empty, on tracking view, or on orders view)
-        document.getElementById('topCartBar').classList.toggle('hidden', totalItems === 0 || onTracking || activeTab === 'orders');
-
         document.getElementById('barTotal').textContent = `\u20b9${totalAmount}`;
         document.getElementById('barMeta').textContent = `${totalPages} pg(s) \u2022 ${totalPhotoSets} photo(s)`;
         document.getElementById('cartBadgeCount').textContent = `${totalItems} item${totalItems === 1 ? '' : 's'}`;
+        const dockTotal = document.getElementById('dockTotal');
+        const dockMeta = document.getElementById('dockMeta');
+        const dockPill = document.getElementById('dockItemPill');
+        if (dockTotal) dockTotal.textContent = `\u20b9${totalAmount}`;
+        if (dockMeta) dockMeta.textContent = `${totalPages} pg(s) \u2022 ${totalPhotoSets} photo(s)`;
+        if (dockPill) dockPill.textContent = `${totalItems} item${totalItems === 1 ? '' : 's'}`;
         document.querySelectorAll('.cart-count-pill').forEach(el => { el.textContent = String(totalItems); });
         document.getElementById('cartPayBtn').disabled = totalItems === 0 || totalAmount <= 0;
         document.getElementById('cartGrandTotal').textContent = `\u20b9${totalAmount}`;
@@ -1162,7 +1272,7 @@
         return totalAmount;
       }
 
-      function validateCustomerInputs(showError) {
+      function validateCustomerInputs(showError, skipGuideRefresh) {
         const name = (document.getElementById('custNameInput').value || '').trim();
         const phone = (document.getElementById('custPhoneInput').value || '').replace(/[^0-9]/g, '');
         document.getElementById('custPhoneHint').textContent = `${phone.length}/10 digits`;
@@ -1173,6 +1283,9 @@
           ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
           : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
         document.getElementById('custErrorText').classList.toggle('hidden', ok || !showError);
+        if (!skipGuideRefresh && activeTab === 'cart') {
+          setTimeout(() => updateActiveGuides(false), 0);
+        }
         return { valid: ok, name, phone };
       }
 
@@ -1183,110 +1296,37 @@
       }
 
       function renderCartView() {
-        const hasBW = docs.some(d => d.mode === 'bw');
-        const hasColor = docs.some(d => d.mode === 'auto_color');
-        const hasPhoto = photos.length > 0;
-
-        const docCards = docs.map(d => {
-          const c = calcDocItem(d);
-          const breakdown = d.mode === 'auto_color'
-            ? `Color (${c.lightCount} Light / ${c.heavyCount} Heavy) &bull; ${d.copies} copy`
-            : `B&amp;W (${c.count} pg) &bull; ${d.copies} copy`;
-          return `
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex justify-between items-center gap-2 text-xs">
-              <div class="min-w-0">
-                <b class="block truncate text-slate-900">${escapeHtml(d.name)}</b>
-                <p class="text-slate-500 mt-0.5">${breakdown} &bull; <strong class="text-slate-900">&#8377;${c.subtotal}</strong></p>
-              </div>
-              <button type="button" onclick="removeDoc(${d.id});renderCartView()" class="text-rose-600 font-bold shrink-0">Remove</button>
-            </div>`;
-        });
-
-        const photoCards = photos.map(p => {
-          const f = p.framing || { zoom: 1, x: 0, y: 0 };
-          return `
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center gap-3 text-xs">
-              <div class="w-14 h-14 rounded-lg border border-slate-300 bg-white overflow-hidden shrink-0 flex items-center justify-center">
-                ${p.previewDataUrl
-                  ? `<img src="${p.previewDataUrl}" alt="Locked photo preview" class="w-full h-full object-cover" style="transform:translate(${Number(f.x || 0)}%, ${Number(f.y || 0)}%) scale(${Number(f.zoom || 1)});" />`
-                  : '<span class="text-[9px] text-slate-400">Photo</span>'}
-              </div>
-              <div class="min-w-0 flex-1">
-                <b class="text-slate-900">${escapeHtml(p.name)}</b>
-                <p class="text-emerald-700 font-bold">LOCKED &middot; ${p.qty} set(s) &middot; &#8377;${p.price * p.qty}</p>
-                <p class="text-red-700 font-semibold text-[11px]">HOLD: Glossy Paper</p>
-                <p class="text-slate-500 truncate text-[10px]">${escapeHtml(p.sourceName || '')}</p>
-              </div>
-              <button type="button" onclick="removePhoto(${p.id});renderCartView()" class="text-rose-600 font-bold shrink-0">Remove</button>
-            </div>`;
-        });
-
-        const items = [...docCards, ...photoCards];
-        document.getElementById('cartItemsList').innerHTML = items.length
-          ? items.join('')
-          : '<p class="text-center text-xs text-slate-400 py-5">Cart khali hai. Files ya Photo add karein.</p>';
-
-        // Strict routing alert badges
-        const routingBadges = [];
-        if (hasBW) routingBadges.push('<span class="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-[10px] font-bold">B&amp;W Printer Only</span>');
-        if (hasColor) routingBadges.push('<span class="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10px] font-bold">Color Printer Only</span>');
-        if (hasPhoto) routingBadges.push('<span class="px-2 py-0.5 rounded-lg bg-red-600 text-white text-[10px] font-bold">HOLD: Glossy Paper</span>');
-        document.getElementById('cartRoutingBadges').innerHTML = routingBadges.join('');
+        const items = [
+          ...docs.map(d => {
+            const c = calcDocItem(d);
+            return `<div class="bg-slate-50 border rounded-2xl p-2.5 flex justify-between items-center text-xs gap-2"><div class="min-w-0"><b class="block truncate">${escapeHtml(d.name)}</b><p class="text-slate-500 text-[11px]">${d.mode === 'bw' ? 'B&W' : 'Color'} &bull; ${c.count}pg &times; ${d.copies} = \u20b9${c.subtotal}</p></div><div class="flex items-center gap-2 shrink-0"><button onclick="reopenDocConfig(${d.id})" class="text-slate-700 font-bold underline">Edit</button><button onclick="removeDoc(${d.id});renderCartView()" class="text-rose-600 font-bold">Remove</button></div></div>`;
+          }),
+          ...photos.map(p => {
+            const fx = Number(p.framing?.x || 0);
+            const fy = Number(p.framing?.y || 0);
+            const fz = Number(p.framing?.zoom || 1);
+            return `<div class="bg-slate-50 border rounded-2xl p-2.5 flex items-center gap-2.5 text-xs"><div class="w-12 h-12 rounded-lg border bg-white overflow-hidden shrink-0 flex items-center justify-center">${p.previewDataUrl ? `<img src="${p.previewDataUrl}" alt="Locked photo preview" class="w-full h-full object-cover" style="transform:translate(${fx}%,${fy}%) scale(${fz});" />` : '<span class="text-[9px] text-slate-400">Photo</span>'}</div><div class="min-w-0 flex-1"><b class="block truncate">${escapeHtml(p.name)}</b><p class="text-emerald-700 font-bold text-[11px]">🔒 LOCKED · ${p.qty} set(s) · \u20b9${p.price * p.qty}</p><p class="text-red-700 font-semibold text-[10px]">HOLD: Glossy Paper</p></div><button onclick="removePhoto(${p.id});renderCartView()" class="text-rose-600 font-bold shrink-0">Remove</button></div>`;
+          })
+        ];
+        document.getElementById('cartItemsList').innerHTML = items.length ? items.join('') : '<p class="text-center text-xs text-slate-400 py-4">Cart khali hai.</p>';
         document.getElementById('cartRoutingAlert').classList.toggle('hidden', items.length === 0);
-        document.getElementById('cartPhotoHoldNotice').classList.toggle('hidden', !hasPhoto);
+        document.getElementById('cartPhotoHoldNotice').classList.toggle('hidden', photos.length === 0);
       }
 
       function renderAll() {
         const mode = activeTab === 'color' ? 'auto_color' : 'bw';
         document.getElementById('docList').innerHTML = docs.filter(d => d.mode === mode).map(d => {
           const c = calcDocItem(d);
-          const meta = d.mode === 'auto_color'
-            ? `${c.count} pg (${c.lightCount}L/${c.heavyCount}H) &times; ${d.copies}`
-            : `${c.count} pg &times; ${d.copies}`;
-          return `
-            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex justify-between items-center gap-2 text-xs shadow-sm">
-              <div class="min-w-0">
-                <b class="block truncate text-slate-900">${escapeHtml(d.name)}</b>
-                <p class="text-slate-500 mt-0.5">${meta} &bull; <strong class="text-slate-900">&#8377;${c.subtotal}</strong></p>
-              </div>
-              <button type="button" onclick="removeDoc(${d.id})" class="text-rose-600 font-bold shrink-0">Remove</button>
-            </div>`;
+          return `<div class="bg-white border rounded-2xl p-3 flex justify-between items-center text-xs gap-2"><div class="min-w-0"><b class="block truncate">${escapeHtml(d.name)}</b><p class="text-slate-500 text-[11px]">${c.count}/${d.totalPages} pg &times; ${d.copies} copy &bull; \u20b9${c.subtotal}</p></div><div class="flex items-center gap-2 shrink-0"><button onclick="reopenDocConfig(${d.id})" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-800 font-bold">Edit</button><button onclick="removeDoc(${d.id})" class="text-rose-600 font-bold">Remove</button></div></div>`;
         }).join('');
-
-        document.getElementById('photoList').innerHTML = photos.map(p => `
-          <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-2 text-xs shadow-sm">
-            <span class="text-emerald-700 font-bold">&#128274;</span>
-            <div class="min-w-0 flex-1">
-              <b class="text-slate-900">${escapeHtml(p.name)}</b>
-              <p class="text-emerald-700 font-bold">LOCKED &middot; ${p.qty} set(s) &middot; &#8377;${p.price * p.qty}</p>
-            </div>
-            <button type="button" onclick="removePhoto(${p.id})" class="text-rose-600 font-bold shrink-0">&#10005; Remove</button>
-          </div>`).join('');
-
+        document.getElementById('photoList').innerHTML = photos.map(p => `<div class="bg-white border rounded-2xl p-2.5 flex items-center gap-2 text-xs"><span class="text-emerald-700 font-bold">🔒</span><div class="min-w-0 flex-1"><b>${escapeHtml(p.name)}</b><p class="text-emerald-700 font-bold text-[11px]">LOCKED · ${p.qty} set(s) · \u20b9${p.price * p.qty}</p></div><button onclick="removePhoto(${p.id})" class="text-rose-600 font-bold">&#10005; Remove</button></div>`).join('');
         updateTotalsOnly();
+        updateSavedRecordsCount();
         if (activeTab === 'cart') renderCartView();
+        updateActiveGuides(false);
       }
 
-      // ==========================================
-      // Orders Persistence & CSV Export
-      // ==========================================
-      const ORDER_STATUS_OPTIONS = [
-        'Pending Verification',
-        'Hold: Glossy Paper',
-        'Printing',
-        'Ready for Pickup',
-        'Completed'
-      ];
-
-      function getStatusBadgeClass(status) {
-        const s = String(status || '').toLowerCase();
-        if (s.includes('hold')) return 'bg-red-100 text-red-800 border border-red-200';
-        if (s.includes('printing')) return 'bg-sky-100 text-sky-800 border border-sky-200';
-        if (s.includes('ready')) return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
-        if (s.includes('completed')) return 'bg-slate-200 text-slate-700 border border-slate-300';
-        return 'bg-amber-100 text-amber-900 border border-amber-200';
-      }
-
+      // Orders History & Status
       function getSavedUpiId() { return safeStorageGet(UPI_STORAGE_KEY, DEFAULT_SHOP_UPI); }
       function getOrderRecords() { try { return JSON.parse(safeStorageGet(ORDERS_STORAGE_KEY, '[]')); } catch (e) { return []; } }
       function saveOrderRecord(r) {
@@ -1295,6 +1335,15 @@
         safeStorageSet(ORDERS_STORAGE_KEY, JSON.stringify(list.slice(0, 500)));
         updateSavedRecordsCount();
       }
+      function updateOrderStatus(ref, status) {
+        const list = getOrderRecords();
+        const idx = list.findIndex(item => item.ref === ref);
+        if (idx === -1) return;
+        list[idx].status = status;
+        safeStorageSet(ORDERS_STORAGE_KEY, JSON.stringify(list));
+        renderOrdersList();
+        showToast(`Status updated: ${status}`);
+      }
       function updateSavedRecordsCount() {
         const count = getOrderRecords().length;
         const el = document.getElementById('savedRecordsCount');
@@ -1302,125 +1351,54 @@
         const badge = document.getElementById('ordersTabBadge');
         if (badge) badge.textContent = String(count);
       }
-
-      function updateOrderStatus(ref, newStatus) {
-        const list = getOrderRecords();
-        const idx = list.findIndex(r => r.ref === ref);
-        if (idx === -1) return;
-        list[idx].status = newStatus;
-        safeStorageSet(ORDERS_STORAGE_KEY, JSON.stringify(list));
-        if (lastOrderPayload && lastOrderPayload.ref === ref) {
-          lastOrderPayload.status = newStatus;
-          const tb = document.getElementById('trackingStatusBadge');
-          if (tb) {
-            tb.textContent = newStatus;
-            tb.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${getStatusBadgeClass(newStatus)}`;
-          }
-        }
-        renderOrdersList();
-        showToast(`Status updated: ${newStatus}`);
-      }
-
-      function openOrderReceipt(ref) {
-        const list = getOrderRecords();
-        const r = list.find(item => item.ref === ref);
-        if (!r) return;
-        lastOrderPayload = r;
-        const summary = String(r.itemsSummary || '');
-        const hasBW = typeof r.hasBW === 'boolean' ? r.hasBW : summary.includes('B&W');
-        const hasColor = typeof r.hasColor === 'boolean' ? r.hasColor : summary.includes('Color');
-        const hasPhoto = typeof r.hasPhoto === 'boolean' ? r.hasPhoto : summary.includes('HOLD');
-
-        const badges = [];
-        if (hasBW) badges.push('<span class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">STRICT: B&amp;W Printer</span>');
-        if (hasColor) badges.push('<span class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">STRICT: Color Printer</span>');
-        if (hasPhoto) badges.push('<span class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">HOLD: Glossy Paper</span>');
-
-        const statusText = r.status || (hasPhoto ? 'Hold: Glossy Paper' : 'Pending Verification');
-        const tb = document.getElementById('trackingStatusBadge');
-        if (tb) {
-          tb.textContent = statusText;
-          tb.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${getStatusBadgeClass(statusText)}`;
-        }
-        document.getElementById('routingBadges').innerHTML = badges.join('');
-        document.getElementById('photoHoldNotification').classList.toggle('hidden', !hasPhoto);
-        document.getElementById('trackingSummaryList').innerHTML = `
-          <div class="flex justify-between gap-2"><span>Date</span><b class="text-right">${escapeHtml(r.date || '')}</b></div>
-          <div class="flex justify-between gap-2"><span>Customer</span><b class="text-right">${escapeHtml(r.name || '')} (${escapeHtml(r.phone || '')})</b></div>
-          <div class="flex justify-between gap-2"><span>Items</span><b class="text-right">${escapeHtml(summary)}</b></div>`;
-        document.getElementById('paidAmountDisplay').textContent = `\u20b9${r.amount}`;
-        document.getElementById('tokenDisplay').textContent = r.token;
-        document.getElementById('utrDisplay').textContent = r.utr ? `UTR: ${r.utr}` : `Ref: ${r.ref}`;
-        document.getElementById('orderView').classList.add('hidden');
-        document.getElementById('topCartBar').classList.add('hidden');
-        document.getElementById('trackingView').classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      function viewOrdersFromTracking() {
-        document.getElementById('trackingView').classList.add('hidden');
-        document.getElementById('orderView').classList.remove('hidden');
-        switchTab('orders');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
       function renderOrdersList() {
-        const container = document.getElementById('ordersListContainer');
+        const container = document.getElementById('ordersHistoryList');
         if (!container) return;
-        const query = (document.getElementById('ordersSearchInput')?.value || '').trim().toLowerCase();
-        const all = getOrderRecords();
-        const filtered = query
-          ? all.filter(r =>
-              String(r.token || '').toLowerCase().includes(query) ||
-              String(r.name || '').toLowerCase().includes(query) ||
-              String(r.phone || '').toLowerCase().includes(query) ||
-              String(r.ref || '').toLowerCase().includes(query))
-          : all;
-
-        if (!filtered.length) {
-          container.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">${all.length ? 'Koi matching order nahi mila.' : 'Abhi koi saved order nahi hai.'}</p>`;
+        const q = (document.getElementById('ordersSearchInput')?.value || '').trim().toLowerCase();
+        const list = getOrderRecords().filter(r => {
+          if (!q) return true;
+          return [r.token, r.name, r.phone, r.ref, r.utr].some(v => String(v || '').toLowerCase().includes(q));
+        });
+        if (!list.length) {
+          container.innerHTML = '<p class="text-center text-xs text-slate-400 py-5">Koi saved order nahi mila.</p>';
           return;
         }
-
-        container.innerHTML = filtered.map(r => {
-          const summary = String(r.itemsSummary || '');
-          const hasPhoto = typeof r.hasPhoto === 'boolean' ? r.hasPhoto : summary.includes('HOLD');
-          const status = r.status || (hasPhoto ? 'Hold: Glossy Paper' : 'Pending Verification');
-          const safeRef = escapeHtml(r.ref || '');
-          const optionsHtml = ORDER_STATUS_OPTIONS.map(opt =>
-            `<option value="${escapeHtml(opt)}" ${opt === status ? 'selected' : ''}>${escapeHtml(opt)}</option>`
-          ).join('');
-
+        container.innerHTML = list.map(r => {
+          const st = r.status || 'Pending Verification';
+          const opts = ORDER_STATUS_OPTIONS.map(o => `<option value="${escapeHtml(o)}" ${o === st ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('');
           return `
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5 text-xs">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="text-base font-extrabold text-slate-900">${escapeHtml(r.token || '#')}</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${getStatusBadgeClass(status)}">${escapeHtml(status)}</span>
-                  </div>
-                  <p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(r.date || '')}</p>
-                </div>
-                <span class="text-base font-extrabold text-emerald-700">&#8377;${escapeHtml(r.amount)}</span>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(r.token)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">${escapeHtml(st)}</span>
               </div>
-
-              <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1 text-[11px]">
-                <div class="flex justify-between gap-2"><span class="text-slate-500">Customer</span><b class="text-slate-900 text-right">${escapeHtml(r.name || '')} (${escapeHtml(r.phone || '')})</b></div>
-                <div class="flex justify-between gap-2"><span class="text-slate-500">UTR / Ref</span><b class="text-slate-900 text-right">${escapeHtml(r.utr || r.ref || 'Soundbox')}</b></div>
-                <div class="pt-1 border-t border-slate-100 text-slate-700"><b>Items:</b> ${escapeHtml(summary)}</div>
+              <div class="text-[11px] text-slate-600 space-y-0.5">
+                <p><b>${escapeHtml(r.name)}</b> &bull; ${escapeHtml(r.phone)}</p>
+                <p>${escapeHtml(r.date)} &bull; <b>&#8377;${escapeHtml(r.amount)}</b></p>
+                <p class="truncate">${escapeHtml(r.itemsSummary)}</p>
               </div>
-
-              <div class="flex items-center gap-2">
-                <select onchange="updateOrderStatus('${safeRef}', this.value)"
-                  class="flex-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-[11px] font-bold text-slate-800 focus:outline-none focus:border-slate-900">
-                  ${optionsHtml}
-                </select>
-                <button type="button" onclick="openOrderReceipt('${safeRef}')"
-                  class="btn-glow px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold shrink-0">Show Receipt</button>
+              <div class="flex items-center gap-2 pt-1">
+                <select onchange="updateOrderStatus('${escapeHtml(r.ref)}', this.value)" class="flex-1 px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-[11px] font-bold">${opts}</select>
+                <button type="button" onclick="openOrderReceipt('${escapeHtml(r.ref)}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold shrink-0">Show Receipt</button>
               </div>
             </div>`;
         }).join('');
       }
+      function openOrderReceipt(ref) {
+        const r = getOrderRecords().find(item => item.ref === ref);
+        if (!r) return;
+        lastOrderPayload = r;
+        document.getElementById('tokenDisplay').textContent = r.token;
+        document.getElementById('paidAmountDisplay').textContent = `\u20b9${r.amount}`;
+        document.getElementById('utrDisplay').textContent = r.utr ? `UTR: ${r.utr}` : `Ref: ${r.ref}`;
+        document.getElementById('trackingStatusPill').textContent = r.status || 'Pending Verification';
+        document.getElementById('trackingSummaryList').innerHTML = `<div class="flex justify-between gap-2"><span>Customer</span><b class="text-right">${escapeHtml(r.name)} (${escapeHtml(r.phone)})</b></div><div class="flex justify-between gap-2"><span>Items</span><b class="text-right">${escapeHtml(r.itemsSummary)}</b></div>`;
+        document.getElementById('photoHoldNotification').classList.toggle('hidden', !String(r.itemsSummary || '').includes('HOLD'));
+        document.getElementById('orderView').classList.add('hidden');
+        document.getElementById('trackingView').classList.remove('hidden');
+        updateActiveGuides(false);
+      }
+
       function exportOrdersCsv() {
         const list = getOrderRecords();
         if (!list.length) { showToast('Koi record nahi hai'); return; }
@@ -1434,20 +1412,18 @@
         URL.revokeObjectURL(a.href);
       }
 
-      // ==========================================
-      // Dynamic UPI Payment Modal
-      // ==========================================
+      // Branded Android Intent UPI URL Builder
       function buildUpiIntentUrl(upiId, amount, refCode, scheme) {
         const query = `pa=${encodeURIComponent(String(upiId || '').trim())}&pn=${encodeURIComponent(SHOP_NAME)}&am=${encodeURIComponent(Number(amount || 0).toFixed(2))}&cu=INR&tn=${encodeURIComponent('Print ' + String(refCode || 'ORDER').replace(/[^a-zA-Z0-9_-]/g, ''))}`;
-        const isAndroid = /android/i.test(navigator.userAgent || '');
-        const appPackages = {
+        const isAndroid = /Android/i.test(navigator.userAgent || '');
+        const pkgMap = {
           gpay: 'com.google.android.apps.nbu.paisa.user',
           phonepe: 'com.phonepe.app',
           paytm: 'net.one97.paytm',
           bhim: 'in.org.npci.upiapp'
         };
-        if (isAndroid && appPackages[scheme]) {
-          return `intent://pay?${query}#Intent;scheme=upi;package=${appPackages[scheme]};end;`;
+        if (isAndroid && pkgMap[scheme]) {
+          return `intent://pay?${query}#Intent;scheme=upi;package=${pkgMap[scheme]};end`;
         }
         if (scheme === 'gpay') return `tez://upi/pay?${query}`;
         if (scheme === 'phonepe') return `phonepe://pay?${query}`;
@@ -1460,35 +1436,32 @@
         const upiId = (document.getElementById('shopUpiIdInput').value || '').trim();
         const valid = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+$/.test(upiId);
         document.getElementById('upiWarningText').classList.toggle('hidden', valid);
-        const safeUpi = valid ? upiId : 'shop@upi';
+        const safeId = valid ? upiId : 'shop@upi';
+        const genericUrl = buildUpiIntentUrl(safeId, currentPaymentTotal, currentOrderRef, 'generic');
+        safeQrRender(document.getElementById('dynamicUpiQrBox'), genericUrl, 116);
 
-        const genericUrl = buildUpiIntentUrl(safeUpi, currentPaymentTotal, currentOrderRef, 'generic');
-        const linkMap = {
-          upiLinkGpay: buildUpiIntentUrl(safeUpi, currentPaymentTotal, currentOrderRef, 'gpay'),
-          upiLinkPhonepe: buildUpiIntentUrl(safeUpi, currentPaymentTotal, currentOrderRef, 'phonepe'),
-          upiLinkPaytm: buildUpiIntentUrl(safeUpi, currentPaymentTotal, currentOrderRef, 'paytm'),
-          upiLinkBhim: buildUpiIntentUrl(safeUpi, currentPaymentTotal, currentOrderRef, 'bhim')
-        };
-
-        Object.entries(linkMap).forEach(([id, url]) => {
+        const linkMap = [
+          ['upiLinkGpay', 'gpay'],
+          ['upiLinkPhonepe', 'phonepe'],
+          ['upiLinkPaytm', 'paytm'],
+          ['upiLinkBhim', 'bhim']
+        ];
+        linkMap.forEach(([id, scheme]) => {
           const el = document.getElementById(id);
           if (!el) return;
-          el.href = url;
+          el.href = buildUpiIntentUrl(safeId, currentPaymentTotal, currentOrderRef, scheme);
           el.classList.toggle('opacity-50', !valid);
           el.classList.toggle('pointer-events-none', !valid);
         });
-
-        safeQrRender(document.getElementById('dynamicUpiQrBox'), genericUrl, 144);
       }
 
       function saveAndRefreshUpi() {
         safeStorageSet(UPI_STORAGE_KEY, (document.getElementById('shopUpiIdInput').value || '').trim());
         renderDynamicUpiQr();
       }
-
       function copyUpiId() {
         const v = (document.getElementById('shopUpiIdInput').value || '').trim();
-        copyTextReliable(v, 'UPI ID copy ho gaya');
+        copyTextSafe(v, 'UPI ID copy ho gaya');
       }
 
       function openPaymentModal() {
@@ -1507,11 +1480,6 @@
           }
           return;
         }
-        const modal = document.getElementById('paymentModal');
-        if (!modal) {
-          showToast('Payment window load nahi hui. Page refresh karke dobara try karein.');
-          return;
-        }
         currentPaymentTotal = total;
         currentOrderRef = `VSDW-${tokenCounter + 1}-${Date.now().toString().slice(-4)}`;
         document.getElementById('modalTotalAmount').textContent = `₹${total}`;
@@ -1520,10 +1488,14 @@
         if (!input.value) input.value = getSavedUpiId();
         document.getElementById('upiUtrInput').value = '';
         renderDynamicUpiQr();
+        const modal = document.getElementById('paymentModal');
         modal.classList.remove('hidden');
         modal.style.display = 'flex';
         modal.setAttribute('aria-modal', 'true');
-        modal.scrollTop = 0;
+        const upiCard = document.getElementById('paymentUpiAppsCard');
+        if (upiCard) {
+          setTimeout(() => upiCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120);
+        }
       }
 
       function closePaymentModal() {
@@ -1532,12 +1504,80 @@
         modal.style.display = '';
       }
 
+
+      async function sendOrderToPocketBase(order) {
+        const form = new FormData();
+        form.append('customer_name', order.name);
+        form.append('phone', order.phone);
+        form.append('utr', order.utr || '');
+        form.append('payment_status', 'pending');
+        form.append('order_status', 'pending');
+        form.append('print_status', 'queued');
+        form.append('total_amount', String(order.amount));
+
+        const items = [
+          ...docs.map(d => ({
+            type: 'document',
+            name: d.name,
+            mimeType: d.mimeType,
+            size: d.size,
+            totalPages: d.totalPages,
+            selectedPages: [...d.selectedPages],
+            copies: d.copies || 1,
+            mode: d.mode,
+            customRange: d.customRange || '',
+            pageDetails: d.selectedPages.map(pageNum => {
+              const page = d.pages.find(p => p.pageNum === pageNum);
+              return {
+                pageNum,
+                colorClass: page?.colorClass || '',
+                rate: d.mode === 'bw' ? 5 : (page?.colorClass === 'heavy' ? 20 : 10)
+              };
+            })
+          })),
+          ...photos.map(p => ({
+            type: 'photo',
+            name: p.name,
+            sourceName: p.sourceName,
+            packageKey: p.packageKey,
+            quantity: p.qty,
+            unitPrice: p.price,
+            framing: p.framing || {},
+            status: 'hold_glossy'
+          }))
+        ];
+        form.append('order_items', JSON.stringify({
+          token: order.token,
+          ref: order.ref,
+          itemsSummary: order.itemsSummary,
+          items
+        }));
+
+        // PocketBase File field "files" accepts repeated file entries.
+        docs.forEach(d => {
+          if (d.file) form.append('files', d.file, d.name);
+        });
+        photos.forEach(p => {
+          if (p.sourceFile) form.append('files', p.sourceFile, p.sourceName || p.name);
+        });
+
+        const response = await fetch(`${POCKETBASE_URL}/api/collections/order/records`, {
+          method: 'POST',
+          body: form
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const message = result?.message || `HTTP ${response.status}`;
+          throw new Error(message);
+        }
+        return result;
+      }
+
       function confirmDynamicUpiPayment() {
         const total = currentPaymentTotal || updateTotalsOnly();
         const utr = (document.getElementById('upiUtrInput').value || '').trim();
-        const cust = validateCustomerInputs(false);
+        const cust = validateCustomerInputs(false, true);
         closePaymentModal();
-
         const hasBW = docs.some(d => d.mode === 'bw');
         const hasColor = docs.some(d => d.mode === 'auto_color');
         const hasPhoto = photos.length > 0;
@@ -1546,30 +1586,17 @@
         if (hasColor) badges.push('<span class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">STRICT: Color Printer</span>');
         if (hasPhoto) badges.push('<span class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">HOLD: Glossy Paper</span>');
 
-        // Persist incremented token counter across reloads
         tokenCounter += 1;
         safeStorageSet(TOKEN_STORAGE_KEY, String(tokenCounter));
         const tokenStr = `#${tokenCounter}`;
-
-        const itemsSummary = [
-          ...docs.map(d => {
-            const c = calcDocItem(d);
-            return d.mode === 'auto_color'
-              ? `${d.name} (Color ${c.lightCount}L/${c.heavyCount}H x${d.copies})`
-              : `${d.name} (B&W ${c.count}pg x${d.copies})`;
-          }),
-          ...photos.map(p => `${p.name} x${p.qty} (HOLD)`)
-        ].join(' | ');
-
+        const itemsSummary = [...docs.map(d => `${d.name} (${d.mode === 'bw' ? 'B&W' : 'Color'})`), ...photos.map(p => `${p.name} (HOLD)`)].join(' | ');
         const initialStatus = hasPhoto ? 'Hold: Glossy Paper' : 'Pending Verification';
+
         lastOrderPayload = {
           date: new Date().toLocaleString('en-IN'),
           token: tokenStr,
           ref: currentOrderRef,
           status: initialStatus,
-          hasBW,
-          hasColor,
-          hasPhoto,
           name: cust.name,
           phone: cust.phone,
           amount: total,
@@ -1578,29 +1605,30 @@
         };
         saveOrderRecord(lastOrderPayload);
 
-        const tb = document.getElementById('trackingStatusBadge');
-        if (tb) {
-          tb.textContent = initialStatus;
-          tb.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${getStatusBadgeClass(initialStatus)}`;
-        }
+        // Sync this confirmed customer order and its original files to PocketBase.
+        sendOrderToPocketBase(lastOrderPayload)
+          .then(() => showToast('Order Shop Admin Panel par bhej diya gaya'))
+          .catch(err => {
+            console.error('PocketBase order sync failed:', err);
+            showToast('Order phone mein save hai, lekin Shop Server par nahi pahucha. Internet/Tunnel check karein.');
+          });
+
         document.getElementById('routingBadges').innerHTML = badges.join('');
         document.getElementById('photoHoldNotification').classList.toggle('hidden', !hasPhoto);
-        document.getElementById('trackingSummaryList').innerHTML = `
-          <div class="flex justify-between gap-2"><span>Customer</span><b class="text-right">${escapeHtml(cust.name)} (${escapeHtml(cust.phone)})</b></div>
-          <div class="flex justify-between gap-2"><span>Items</span><b class="text-right">${escapeHtml(itemsSummary)}</b></div>`;
+        document.getElementById('trackingSummaryList').innerHTML = `<div class="flex justify-between gap-2"><span>Customer</span><b class="text-right">${escapeHtml(cust.name)} (${escapeHtml(cust.phone)})</b></div><div class="flex justify-between gap-2"><span>Items</span><b class="text-right">${escapeHtml(itemsSummary)}</b></div>`;
         document.getElementById('paidAmountDisplay').textContent = `\u20b9${total}`;
         document.getElementById('tokenDisplay').textContent = tokenStr;
         document.getElementById('utrDisplay').textContent = utr ? `UTR: ${utr}` : `Ref: ${currentOrderRef}`;
+        document.getElementById('trackingStatusPill').textContent = initialStatus;
         document.getElementById('orderView').classList.add('hidden');
-        document.getElementById('topCartBar').classList.add('hidden');
         document.getElementById('trackingView').classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        updateActiveGuides(false);
       }
 
       function sendOrderToWhatsApp() {
         if (!lastOrderPayload) return;
         const r = lastOrderPayload;
-        const text = `*${SHOP_NAME}*\nToken: *${r.token}*\nStatus: ${r.status || 'Pending Verification'}\nRef: ${r.ref}\nName: ${r.name}\nPhone: ${r.phone}\nAmount: Rs.${r.amount}\nUTR: ${r.utr || 'Soundbox'}\nItems: ${r.itemsSummary}`;
+        const text = `*${SHOP_NAME}*\nToken: *${r.token}*\nStatus: ${r.status || 'Pending Verification'}\nName: ${r.name}\nPhone: ${r.phone}\nAmount: Rs.${r.amount}\nUTR: ${r.utr || 'Soundbox'}\nItems: ${r.itemsSummary}`;
         window.open(`https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
       }
 
@@ -1613,36 +1641,20 @@
         switchTab('bw');
       }
 
-      function sendOrderToWhatsApp() {
-        if (!lastOrderPayload) return;
-        const r = lastOrderPayload;
-        const text = `*${SHOP_NAME}*\nToken: *${r.token}*\nRef: ${r.ref}\nName: ${r.name}\nPhone: ${r.phone}\nAmount: Rs.${r.amount}\nUTR: ${r.utr || 'Soundbox'}\nItems: ${r.itemsSummary}`;
-        window.open(`https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
-      }
-
-      function resetNewOrder() {
-        docs = [];
-        photos = [];
-        document.getElementById('trackingView').classList.add('hidden');
-        document.getElementById('orderView').classList.remove('hidden');
-        switchTab('bw');
-        renderAll();
-      }
-
-      // Counter QR Modal
       function openQrModal() {
         document.getElementById('qrUrlText').textContent = LIVE_PORTAL_URL;
         safeQrRender(document.getElementById('qrCodeCanvas'), LIVE_PORTAL_URL, 176);
         document.getElementById('qrModal').classList.remove('hidden');
       }
       function closeQrModal() { document.getElementById('qrModal').classList.add('hidden'); }
-      function copyPortalUrl() { copyTextReliable(LIVE_PORTAL_URL, 'Link copy ho gaya'); }
+      function copyPortalUrl() { copyTextSafe(LIVE_PORTAL_URL, 'Link copy ho gaya'); }
 
       // Initialize App
       selectPhotoPackage('passport');
       switchTab('bw');
       renderPhotoSheetPreview();
       updateSavedRecordsCount();
+      updateActiveGuides(false);
     </script>
   </div>
 </body>
