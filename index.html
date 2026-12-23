@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VS Digital Works &amp; Stationarry — Self-Service Print Portal</title>
+  <title>VS Digital Works &amp; Stationery — Self-Service Print Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- PDF.js for client-side PDF rendering & ink-coverage analysis -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://unpkg.com/docx-preview@0.3.6/dist/docx-preview.min.js"></script>
+  <!-- QRCode.js for Counter QR & Dynamic UPI QR -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     tailwind.config = {
@@ -45,12 +46,14 @@
 </head>
 <body class="text-slate-900 min-h-screen flex flex-col">
 
+  <!-- Main Mobile-First Container -->
   <div class="w-full max-w-md mx-auto bg-white/95 backdrop-blur-sm min-h-screen shadow-2xl flex flex-col relative pb-10 border-x border-slate-200/60">
 
+    <!-- Header & Branding -->
     <header class="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white px-4 pt-5 pb-5 rounded-b-[2rem] shadow-lg relative overflow-hidden">
       <div class="relative z-10 text-center mb-3 pb-2.5 border-b border-white/15">
         <h1 class="text-xl sm:text-2xl font-extrabold tracking-wider bg-gradient-to-r from-amber-200 via-amber-300 to-orange-300 bg-clip-text text-transparent leading-tight uppercase">
-          VS DIGITAL WORKS &amp; STATIONARRY
+          VS DIGITAL WORKS &amp; STATIONERY
         </h1>
       </div>
 
@@ -74,42 +77,53 @@
         </div>
       </div>
 
+      <!-- Rate Chips -->
       <div class="relative z-10 mt-4 flex flex-wrap gap-2">
         <span class="glass-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold">B&amp;W: <span class="text-amber-300 font-extrabold">&#8377;5/pg</span></span>
         <span class="glass-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold">Color Light: <span class="text-amber-300 font-extrabold">&#8377;10/pg</span></span>
         <span class="glass-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold">Color Heavy: <span class="text-amber-300 font-extrabold">&#8377;20/pg</span></span>
       </div>
 
+      <!-- Photo Notice -->
       <div class="relative z-10 mt-3.5 flex items-center gap-2 bg-emerald-50/95 border border-emerald-300 rounded-xl px-3 py-2 text-[11px] text-rose-700 font-bold shadow-sm">
         <span>Photo / Glossy print ka alag counter option hai.</span>
       </div>
     </header>
 
-    <div id="topCartBar" class="hidden mx-4 mt-3.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between gap-3 border border-slate-700/60">
+    <!-- Sticky/Top Cart Summary Bar (auto-shown when totalItems > 0) -->
+    <div id="topCartBar" onclick="openCartView()" class="hidden cursor-pointer mx-4 mt-3.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between gap-3 border border-slate-700/60 btn-glow">
       <div class="min-w-0">
         <div class="flex items-baseline gap-2">
           <span id="barTotal" class="text-lg font-extrabold text-amber-300">&#8377;0</span>
           <span id="barMeta" class="text-[11px] font-semibold text-slate-300 truncate">0 pg(s) &bull; 0 photo(s)</span>
         </div>
       </div>
-      <span id="cartBadgeCount" class="px-2.5 py-1 rounded-full bg-emerald-400 text-slate-950 text-[11px] font-extrabold">0 items</span>
+      <span id="cartBadgeCount" class="px-2.5 py-1 rounded-full bg-emerald-400 text-slate-950 text-[11px] font-extrabold shrink-0">0 items</span>
     </div>
 
+    <!-- Live Error Banner -->
     <div id="liveErrorBanner" class="hidden mx-4 mt-2 rounded-2xl border-2 border-red-500 bg-red-50 p-3 text-[11px] text-red-900 font-bold break-words"></div>
 
+    <!-- Main Order View -->
     <main id="orderView" class="flex-1 px-4 pt-4">
-      <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl mb-4">
-        <button id="tabBwBtn" onclick="switchTab('bw')" class="py-3 px-1.5 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex flex-col items-center justify-center gap-0.5">
-          <span>B/W</span><span class="text-[10px] font-semibold text-slate-500">&#8377;5/pg</span>
+      <!-- Category Tabs -->
+      <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1.5 rounded-2xl mb-4">
+        <button id="tabBwBtn" onclick="switchTab('bw')" class="py-2.5 px-1 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex flex-col items-center justify-center gap-0.5">
+          <span>B/W</span><span class="text-[9px] font-semibold text-slate-500">&#8377;5/pg</span>
         </button>
-        <button id="tabColorBtn" onclick="switchTab('color')" class="py-3 px-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
-          <span>Color</span><span class="text-[10px] font-semibold text-slate-500">Auto &#8377;10/&#8377;20</span>
+        <button id="tabColorBtn" onclick="switchTab('color')" class="py-2.5 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
+          <span>Color</span><span class="text-[9px] font-semibold text-slate-500">Auto &#8377;10/20</span>
         </button>
-        <button id="tabPhotoBtn" onclick="switchTab('photo')" class="py-3 px-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
-          <span>Photo</span><span class="text-[10px] font-semibold text-slate-500">Passport/Stamp</span>
+        <button id="tabPhotoBtn" onclick="switchTab('photo')" class="py-2.5 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
+          <span>Photo</span><span class="text-[9px] font-semibold text-slate-500">PP/Stamp</span>
+        </button>
+        <button id="tabOrdersBtn" onclick="switchTab('orders')" class="py-2.5 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5">
+          <span class="inline-flex items-center gap-1">Orders <span id="ordersTabBadge" class="px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[9px] font-extrabold leading-none">0</span></span>
+          <span class="text-[9px] font-semibold text-slate-500">Status/Slip</span>
         </button>
       </div>
 
+      <!-- B/W & Color Documents Section -->
       <section id="docSection">
         <div id="docRateCard" class="mb-3 bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
           <div id="bwRateCard" class="space-y-1.5">
@@ -136,34 +150,38 @@
             </div>
             <div class="grid grid-cols-2 gap-2 text-center">
               <div class="bg-white border border-sky-200 rounded-xl p-2">
-                <p class="text-[10px] font-bold text-sky-700">Auto Light</p>
+                <p class="text-[10px] font-bold text-sky-700">Auto Light (&lt;25% ink)</p>
                 <p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;10</p>
               </div>
               <div class="bg-amber-50 border border-amber-300 rounded-xl p-2">
-                <p class="text-[10px] font-bold text-amber-900">Auto Heavy</p>
+                <p class="text-[10px] font-bold text-amber-900">Auto Heavy (&ge;25% ink)</p>
                 <p class="text-sm font-extrabold text-slate-900 mt-0.5">&#8377;20</p>
               </div>
             </div>
           </div>
         </div>
 
+        <!-- File Upload Dropzone -->
         <div class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50 rounded-2xl p-4 text-center transition-colors">
-          <input id="docFileInput" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" class="hidden" onchange="handleDocUpload(event)" />
+          <input id="docFileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="hidden" onchange="handleDocUpload(event)" />
           <label for="docFileInput" class="cursor-pointer block">
-            <p id="docUploadTitle" class="text-sm font-bold text-slate-900">Upload B&amp;W Files (PDF, DOC, DOCX, JPG, PNG)</p>
-            <p id="docUploadSubtitle" class="text-xs text-slate-500 mt-0.5">Multiple files add karein &mdash; pehle Cart me jayenge</p>
+            <p id="docUploadTitle" class="text-sm font-bold text-slate-900">Upload B&amp;W Files (PDF, JPG, PNG)</p>
+            <p id="docUploadSubtitle" class="text-xs text-slate-500 mt-0.5">Multiple files add karein &mdash; upload ke baad pages &amp; copies set karein</p>
             <span class="mt-3 inline-block px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-sm">+ Choose Files from Phone</span>
           </label>
         </div>
 
+        <!-- Loading Indicator -->
         <div id="docLoading" class="hidden mt-3 text-center text-xs font-semibold text-brand-600 bg-brand-50 rounded-xl py-2.5 px-3 border border-brand-200">
-          PDF/Word pages render aur preview ban raha hai...
+          PDF/Image pages render &amp; auto ink-coverage analyze ho raha hai...
         </div>
 
+        <!-- Uploaded Documents List for Active Tab -->
         <div id="docList" class="mt-4 space-y-3"></div>
 
+        <!-- Action Buttons (Direct File Trigger instead of dummy placeholder job) -->
         <div class="mt-3 space-y-2">
-          <button id="docAddToCartBtn" type="button" onclick="addDocTabToCart()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm">+ Add to Cart (B/W)</button>
+          <button id="docUploadTriggerBtn" type="button" onclick="triggerDocFilePicker()" class="btn-glow w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm">+ Upload B/W File to Add</button>
           <button id="openCartBtnDoc" type="button" onclick="openCartView()" class="btn-glow w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-2">
             <span>View Cart</span>
             <span class="cart-count-pill px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-extrabold">0</span>
@@ -171,6 +189,7 @@
         </div>
       </section>
 
+      <!-- Photo Print Section -->
       <section id="photoSection" class="hidden space-y-3">
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
@@ -185,7 +204,7 @@
           </div>
 
           <div class="border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl p-3.5 text-center">
-            <input id="photoSourceInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoSourceUpload(event)" />
+            <input id="photoSourceInput" type="file" accept="image/jpeg,image/png" class="hidden" onchange="handlePhotoSourceUpload(event)" />
             <label for="photoSourceInput" class="cursor-pointer block">
               <p class="text-xs font-extrabold text-slate-900">Apni Photo Upload Karein (JPG / PNG)</p>
               <span class="mt-2 inline-block px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Select Photo</span>
@@ -223,7 +242,7 @@
             </div>
           </div>
 
-          <button type="button" onclick="addSelectedPhotoItem()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm">+ Add to Cart</button>
+          <button type="button" onclick="addSelectedPhotoItem()" class="btn-glow w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm">+ Lock &amp; Add to Cart</button>
           <button type="button" onclick="openCartView()" class="btn-glow w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-2">
             <span>View Cart</span>
             <span class="cart-count-pill px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-extrabold">0</span>
@@ -232,6 +251,7 @@
         <div id="photoList" class="space-y-2.5"></div>
       </section>
 
+      <!-- Cart & Checkout Section -->
       <section id="cartSection" class="hidden space-y-3">
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
@@ -242,11 +262,13 @@
             <button type="button" onclick="switchTab('bw')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">+ Add More</button>
           </div>
 
-          <div id="cartRoutingAlert" class="hidden rounded-2xl border-2 border-amber-400 bg-amber-50 p-3 text-[11px] text-slate-900 font-bold space-y-1">
+          <!-- Strict Routing Alert -->
+          <div id="cartRoutingAlert" class="hidden rounded-2xl border-2 border-amber-400 bg-amber-50 p-3 text-[11px] text-slate-900 font-bold space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-amber-900 uppercase tracking-wide text-[10px]">Strict Routing Active</span>
               <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[10px]">Locked</span>
             </div>
+            <div id="cartRoutingBadges" class="flex flex-wrap gap-1.5"></div>
             <p id="cartPhotoHoldNotice" class="hidden text-red-700 font-extrabold">Photo Hold Alert: Shop owner ko boliye glossy paper dalne ko.</p>
           </div>
 
@@ -291,7 +313,7 @@
           </div>
 
           <button id="cartPayBtn" type="button" onclick="openPaymentModal()" disabled
-            class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-extrabold shadow-md">
+            class="btn-glow w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-extrabold shadow-md">
             Proceed to Dynamic UPI &rarr;
           </button>
           <p class="text-[10px] text-slate-500 text-center">Cart me item add karein, phir Full Name aur 10-digit Mobile Number bhar kar payment par jaayein.</p>
@@ -300,6 +322,26 @@
             <span id="savedRecordsCount" class="font-semibold text-slate-500">Saved Records: 0</span>
             <button type="button" onclick="exportOrdersCsv()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">Export CSV</button>
           </div>
+        </div>
+      </section>
+
+      <!-- Orders History & Status Section -->
+      <section id="ordersSection" class="hidden space-y-3">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">My Orders &amp; Status</h3>
+              <p class="text-[11px] text-slate-500">Apna Token &amp; Status dekhein ya shop owner ko dikhayein</p>
+            </div>
+            <button type="button" onclick="exportOrdersCsv()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold shrink-0">Export CSV</button>
+          </div>
+
+          <div class="relative">
+            <input id="ordersSearchInput" type="text" oninput="renderOrdersList()" placeholder="Search Token (#105), Name, or Mobile..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-slate-900" />
+          </div>
+
+          <div id="ordersListContainer" class="space-y-3"></div>
         </div>
       </section>
     </main>
@@ -312,7 +354,7 @@
             <span id="cfgStepBadge" class="inline-block px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">Document 1 of 1</span>
             <h3 id="cfgDocTitle" class="text-sm font-extrabold text-slate-900 truncate mt-1">Document</h3>
           </div>
-          <button type="button" onclick="cancelDocConfigModal()" class="w-8 h-8 rounded-full bg-slate-200 text-slate-800 font-bold">&#10005;</button>
+          <button type="button" onclick="cancelDocConfigModal()" title="Keep defaults" class="w-8 h-8 rounded-full bg-slate-200 text-slate-800 font-bold">&#10005;</button>
         </div>
         <div class="p-4 overflow-y-auto space-y-3 flex-1">
           <div id="cfgModeBanner" class="px-3 py-2 rounded-xl text-xs font-bold border bg-slate-100 text-slate-900 border-slate-300"></div>
@@ -329,16 +371,14 @@
             </div>
           </div>
           <input id="cfgRangeInput" type="text" oninput="cfgRangeChanged(this.value)" placeholder="1-3, 5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
-          <p class="text-[11px] text-slate-500 font-semibold">Neeche har page ka preview hai. Page par tap karke select/deselect karein.</p>
-          <div id="cfgPreviewStatus" class="text-[11px] text-slate-500"></div>
-          <div id="cfgThumbGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          <div id="cfgThumbGrid" class="grid grid-cols-3 gap-2"></div>
           <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5">
             <span id="cfgRangeInfo" class="text-[11px] font-semibold text-emerald-700">0 page selected</span>
             <span id="cfgSubtotal" class="text-base font-extrabold text-slate-900">&#8377;0</span>
           </div>
         </div>
         <div class="px-4 py-3 border-t border-slate-200 bg-white flex gap-2">
-          <button type="button" onclick="cancelDocConfigModal()" class="px-4 py-3 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Skip</button>
+          <button type="button" onclick="cancelDocConfigModal()" class="px-3.5 py-3 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Keep Defaults</button>
           <button type="button" id="cfgConfirmBtn" onclick="confirmDocConfigModal()" class="flex-1 py-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Save &amp; Done &#10003;</button>
         </div>
       </div>
@@ -347,7 +387,10 @@
     <!-- TRACKING VIEW -->
     <section id="trackingView" class="hidden flex-1 px-4 pt-5 space-y-4">
       <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-4 text-center">
-        <p class="text-xs font-bold text-emerald-800">Dynamic UPI Logged (Verify Soundbox/UTR)</p>
+        <div class="flex items-center justify-center gap-2 mb-1">
+          <p class="text-xs font-bold text-emerald-800">Dynamic UPI Logged (Verify Soundbox/UTR)</p>
+          <span id="trackingStatusBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">Pending Verification</span>
+        </div>
         <div class="flex items-center justify-center gap-3 mt-1">
           <span class="text-xs text-slate-600">Token: <strong id="tokenDisplay" class="text-slate-900 text-base">#104</strong></span>
           <span class="text-xs text-slate-600">Amount: <strong id="paidAmountDisplay" class="text-slate-900 text-base">&#8377;0</strong></span>
@@ -357,13 +400,16 @@
       <div id="photoHoldNotification" class="hidden rounded-2xl border-2 border-red-400 bg-red-50 p-3 text-xs text-red-800 font-extrabold">ACTION REQUIRED: Shop owner ko boliye glossy paper dalne ko.</div>
       <div id="routingBadges" class="flex flex-wrap gap-1.5"></div>
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4"><div id="trackingSummaryList" class="space-y-1.5 text-xs text-slate-700"></div></div>
-      <button type="button" onclick="sendOrderToWhatsApp()" class="w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">Send Order to Shop WhatsApp &#8599;</button>
-      <button type="button" onclick="resetNewOrder()" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white text-sm font-extrabold">+ Start New Print Order</button>
+      <button type="button" onclick="sendOrderToWhatsApp()" class="btn-glow w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">Send Order to Shop WhatsApp &#8599;</button>
+      <button type="button" onclick="viewOrdersFromTracking()" class="btn-glow w-full py-3 rounded-2xl bg-amber-100 text-amber-900 text-xs font-extrabold">View All My Orders</button>
+      <button type="button" onclick="exportOrdersCsv()" class="btn-glow w-full py-3 rounded-2xl bg-slate-100 text-slate-800 text-xs font-extrabold">Export Saved Records (CSV)</button>
+      <button type="button" onclick="resetNewOrder()" class="btn-glow w-full py-3.5 rounded-2xl bg-slate-900 text-white text-sm font-extrabold">+ Start New Print Order</button>
     </section>
 
-    <div id="toastMsg" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl"></div>
+    <!-- Toast Notification -->
+    <div id="toastMsg" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl text-center max-w-[90vw]"></div>
 
-    <!-- QR MODAL -->
+    <!-- COUNTER QR MODAL -->
     <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeQrModal()">
       <div class="bg-white w-full max-w-sm rounded-3xl p-5 text-center space-y-3">
         <div class="flex items-center justify-between">
@@ -412,21 +458,29 @@
           <button type="button" onclick="launchUpiApp('bhim')" class="py-2 rounded-xl bg-slate-100 text-slate-900 text-[10px] font-extrabold">BHIM</button>
         </div>
         <input id="upiUtrInput" type="text" placeholder="UTR / Ref No. (Optional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
-        <button type="button" onclick="confirmDynamicUpiPayment()" class="w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">I Have Paid &mdash; Generate Token &#10003;</button>
+        <button type="button" onclick="confirmDynamicUpiPayment()" class="btn-glow w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">I Have Paid &mdash; Generate Token &#10003;</button>
       </div>
     </div>
 
     <script>
+      // Configure PDF.js worker
       if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
-      const HEAVY_COLOR_THRESHOLD = 25;
-      const SHOP_NAME = 'VS DIGITAL WORKS STATIONARRY';
+
+      // Constants & Configuration
+      const HEAVY_COLOR_THRESHOLD = 25; // >= 25% ink coverage => Heavy Color (₹20/pg)
+      const RATE_BW = 5;
+      const RATE_COLOR_LIGHT = 10;
+      const RATE_COLOR_HEAVY = 20;
+      const SHOP_NAME = 'VS DIGITAL WORKS & STATIONERY';
       const LIVE_PORTAL_URL = 'https://krarun-1508.github.io/vsdigitalworks/';
       const UPI_STORAGE_KEY = 'vsdw_shop_upi_id';
       const ORDERS_STORAGE_KEY = 'vsdw_order_records_v1';
+      const TOKEN_STORAGE_KEY = 'vsdw_token_counter_v1';
       const DEFAULT_SHOP_UPI = 'mr.krarun@ptyes';
       const SHOP_WHATSAPP_NUMBER = '917261012219';
+
       const PHOTO_SHEET_INTERNAL = {
         borders: { photoSlot: 'border border-slate-300' },
         passport: { label: 'Passport Size Photo', price: 50, cols: 4, rows: 2, count: 8, gutterClass: 'gap-x-3 gap-y-4', frameClass: 'bg-[#cbd5e1] border-2 border-slate-900 p-2.5 mx-auto w-full max-w-[300px] aspect-[6/4] shadow-sm', paperClass: 'w-full h-full bg-white border border-slate-800 p-2' },
@@ -434,62 +488,133 @@
         combo: { label: 'Combo Photo Set', price: 60, passportCount: 6, stampCount: 4, count: 10, frameClass: 'bg-[#cbd5e1] border-2 border-slate-900 p-2.5 mx-auto w-full max-w-[230px] aspect-[4/6] shadow-sm', paperClass: 'w-full h-full bg-white border border-slate-800 p-2' }
       };
 
-      let docs = [], photos = [], nextId = 1, activeTab = 'bw', tokenCounter = 104;
+      // Storage helpers
+      function safeStorageGet(k, f) { try { return localStorage.getItem(k) || f; } catch (e) { return f; } }
+      function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+      // App State
+      let docs = [], photos = [], nextId = 1, activeTab = 'bw';
+      let tokenCounter = Math.max(104, parseInt(safeStorageGet(TOKEN_STORAGE_KEY, '104'), 10) || 104);
       let currentOrderRef = '', currentPaymentTotal = 0, lastOrderPayload = null;
       let newPhotoQty = 1, selectedPhotoPkg = 'passport', uploadedPhotoDataUrl = '', uploadedPhotoName = 'Customer Photo';
       let photoZoom = 1, photoPosX = 0, photoPosY = 0;
       let photoDragState = null;
-      let configQueue = [], configQueueTotal = 0, configCurrent = null, configEditId = null;
+      let configQueue = [], configQueueTotal = 0, configCurrent = null;
 
-      function safeStorageGet(k, f) { try { return localStorage.getItem(k) || f; } catch (e) { return f; } }
-      function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-      function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
-      function showToast(msg) {
-        const el = document.getElementById('toastMsg'); el.textContent = msg; el.classList.remove('hidden');
-        clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+      // Utility Functions
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
+
+      function showToast(msg) {
+        const el = document.getElementById('toastMsg');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      // Reliable clipboard copy with execCommand fallback (works in WebViews / non-HTTPS / iFrames)
+      function copyTextReliable(text, successMsg) {
+        const str = String(text || '').trim();
+        if (!str) return;
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(str)
+            .then(() => showToast(successMsg))
+            .catch(() => fallbackCopy(str, successMsg));
+        } else {
+          fallbackCopy(str, successMsg);
+        }
+      }
+
+      function fallbackCopy(str, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Copy nahi ho saka, manually select karein.');
+        }
+      }
+
       function safeQrRender(box, text, size) {
         box.innerHTML = '';
         if (typeof QRCode === 'undefined') { box.textContent = text; return; }
-        try { new QRCode(box, { text: String(text), width: size, height: size, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
-        catch (e) { box.textContent = text; }
+        try {
+          new QRCode(box, { text: String(text), width: size, height: size, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        } catch (e) {
+          box.textContent = text;
+        }
       }
 
+      // Navigation Tabs
       function switchTab(tab) {
         activeTab = tab;
-        const activeClass = 'py-3 px-1.5 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex flex-col items-center justify-center gap-0.5';
-        const inactiveClass = 'py-3 px-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5';
+        const activeClass = 'py-2.5 px-1 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex flex-col items-center justify-center gap-0.5';
+        const inactiveClass = 'py-2.5 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5';
         document.getElementById('tabBwBtn').className = tab === 'bw' ? activeClass : inactiveClass;
         document.getElementById('tabColorBtn').className = tab === 'color' ? activeClass : inactiveClass;
         document.getElementById('tabPhotoBtn').className = tab === 'photo' ? activeClass : inactiveClass;
-        document.getElementById('docSection').classList.toggle('hidden', tab === 'photo' || tab === 'cart');
+        document.getElementById('tabOrdersBtn').className = tab === 'orders' ? activeClass : inactiveClass;
+        document.getElementById('docSection').classList.toggle('hidden', tab === 'photo' || tab === 'cart' || tab === 'orders');
         document.getElementById('photoSection').classList.toggle('hidden', tab !== 'photo');
         document.getElementById('cartSection').classList.toggle('hidden', tab !== 'cart');
-        if (tab !== 'photo' && tab !== 'cart') {
-          document.getElementById('bwRateCard').classList.toggle('hidden', tab === 'color');
-          document.getElementById('colorRateCard').classList.toggle('hidden', tab !== 'color');
-          document.getElementById('docUploadTitle').textContent = tab === 'color' ? 'Upload Color Files (PDF, JPG, PNG)' : 'Upload B&W Files (PDF, JPG, PNG)';
-          document.getElementById('docAddToCartBtn').textContent = tab === 'color' ? '+ Add to Cart (Color)' : '+ Add to Cart (B/W)';
+        document.getElementById('ordersSection').classList.toggle('hidden', tab !== 'orders');
+
+        if (tab !== 'photo' && tab !== 'cart' && tab !== 'orders') {
+          const isColor = tab === 'color';
+          document.getElementById('bwRateCard').classList.toggle('hidden', isColor);
+          document.getElementById('colorRateCard').classList.toggle('hidden', !isColor);
+          document.getElementById('docUploadTitle').textContent = isColor ? 'Upload Color Files (PDF, JPG, PNG)' : 'Upload B&W Files (PDF, JPG, PNG)';
+          document.getElementById('docUploadTriggerBtn').textContent = isColor ? '+ Upload Color File to Add' : '+ Upload B/W File to Add';
         }
         if (tab === 'photo') renderPhotoSheetPreview();
+        if (tab === 'orders') renderOrdersList();
         renderAll();
       }
-      function openCartView() { switchTab('cart'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      function addDocTabToCart() {
-        const isColor = activeTab === 'color';
-        docs.push({ id: nextId++, name: isColor ? 'Color_Print_Job.pdf' : 'BW_Print_Job.pdf', totalPages: 1, pages: [{ pageNum: 1, dataUrl: '', inkCoverage: 10, colorClass: 'light' }], selectedPages: [1], customRange: '1', mode: isColor ? 'auto_color' : 'bw', copies: 1 });
-        renderAll(); showToast('Cart me add ho gaya');
+
+      function openCartView() {
+        switchTab('cart');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      function triggerDocFilePicker() {
+        const input = document.getElementById('docFileInput');
+        if (input) input.click();
+      }
+
+      // ==========================================
+      // Photo Print Framing & Locked Snapshot
+      // ==========================================
       function selectPhotoPackage(pkg) {
         selectedPhotoPkg = pkg;
+        const cfg = PHOTO_SHEET_INTERNAL[pkg];
         ['passport', 'stamp', 'combo'].forEach(k => {
           const b = document.getElementById('photoPkg' + k[0].toUpperCase() + k.slice(1));
-          b.className = k === pkg ? 'py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white text-[11px] font-extrabold' : 'py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] font-extrabold';
+          b.className = k === pkg
+            ? 'py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white text-[11px] font-extrabold'
+            : 'py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] font-extrabold';
         });
+        document.getElementById('photoPreviewLabel').textContent = `${cfg.label} Preview`;
+        document.getElementById('photoPreviewCounts').textContent = pkg === 'combo'
+          ? `${cfg.passportCount} PP + ${cfg.stampCount} Stamp`
+          : `${cfg.count} photos`;
         renderPhotoSheetPreview();
       }
-      function stepNewPhotoQty(d) { newPhotoQty = Math.max(1, newPhotoQty + d); document.getElementById('newPhotoQtyDisplay').textContent = String(newPhotoQty); }
+
+      function stepNewPhotoQty(d) {
+        newPhotoQty = Math.max(1, newPhotoQty + d);
+        document.getElementById('newPhotoQtyDisplay').textContent = String(newPhotoQty);
+      }
+
       function setPhotoFraming(t, v) {
         if (t === 'zoom') {
           photoZoom = Math.max(1, Math.min(1.6, (parseFloat(v) || 100) / 100));
@@ -497,6 +622,7 @@
         }
         renderPhotoSheetPreview();
       }
+
       function resetPhotoFraming() {
         photoZoom = 1; photoPosX = 0; photoPosY = 0;
         document.getElementById('photoZoomRange').value = '100';
@@ -505,6 +631,7 @@
         if (pos) pos.textContent = 'X:0% Y:0%';
         renderPhotoSheetPreview();
       }
+
       function handlePhotoSourceUpload(e) {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
@@ -555,10 +682,15 @@
         box.addEventListener('pointercancel', stopDrag);
         box.addEventListener('lostpointercapture', stopDrag);
       }
+
       function renderPhotoSheetPreview() {
-        const box = document.getElementById('photoSheetPreview'); if (!box) return;
-        const cfg = PHOTO_SHEET_INTERNAL[selectedPhotoPkg]; box.className = cfg.frameClass;
-        const imgTag = uploadedPhotoDataUrl ? `<img src="${uploadedPhotoDataUrl}" style="transform:translate(${photoPosX}%,${photoPosY}%) scale(${photoZoom})" class="w-full h-full object-cover" />` : `<div class="w-full h-full bg-sky-200/80 flex items-center justify-center text-[9px] font-bold text-sky-900">PHOTO</div>`;
+        const box = document.getElementById('photoSheetPreview');
+        if (!box) return;
+        const cfg = PHOTO_SHEET_INTERNAL[selectedPhotoPkg];
+        box.className = cfg.frameClass;
+        const imgTag = uploadedPhotoDataUrl
+          ? `<img src="${uploadedPhotoDataUrl}" style="transform:translate(${photoPosX}%,${photoPosY}%) scale(${photoZoom})" class="w-full h-full object-cover" />`
+          : `<div class="w-full h-full bg-sky-200/80 flex items-center justify-center text-[9px] font-bold text-sky-900">PHOTO</div>`;
         if (selectedPhotoPkg === 'combo') {
           const left = Array.from({ length: 6 }, () => `<div class="border border-slate-300 overflow-hidden bg-slate-50">${imgTag}</div>`).join('');
           const right = Array.from({ length: 4 }, () => `<div class="border border-slate-300 overflow-hidden bg-slate-50 flex-1">${imgTag}</div>`).join('');
@@ -576,8 +708,7 @@
           showToast('Pehle apni JPG/PNG photo upload karein');
           return;
         }
-        // Freeze a complete snapshot: later touches, zoom, package changes or a new upload
-        // cannot alter the already-added cart item.
+        // Freeze complete framing snapshot
         photos.push({
           id: nextId++,
           name: cfg.label,
@@ -597,9 +728,112 @@
         window.vsdwUploadedPhotoFile = null;
         resetPhotoFraming();
         renderAll();
-        showToast('Photo Cart me LOCK ho gayi. Remove karne tak framing nahi badlegi.');
+        showToast('Photo Cart me LOCK ho gayi. Exact framing saved.');
       }
-      function removePhoto(id) { photos = photos.filter(p => p.id !== id); renderAll(); }
+
+      function removePhoto(id) {
+        photos = photos.filter(p => p.id !== id);
+        renderAll();
+      }
+
+      // ==========================================
+      // Document Upload & Auto Ink-Coverage Analysis
+      // ==========================================
+      function analyzeCanvasInkCoverage(canvas) {
+        try {
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          const { width, height } = canvas;
+          const imgData = ctx.getImageData(0, 0, width, height).data;
+          let totalPixels = 0;
+          let nonWhitePixels = 0;
+          // Sample every 4th pixel for speed on mobile devices
+          for (let i = 0; i < imgData.length; i += 16) {
+            const r = imgData[i];
+            const g = imgData[i + 1];
+            const b = imgData[i + 2];
+            const a = imgData[i + 3];
+            if (a < 20) continue; // Ignore transparent background
+            totalPixels++;
+            // Check if pixel is meaningfully non-white (has ink or color)
+            const brightness = 0.299 * r + 0.587 * g + 0.114 * b;
+            const saturation = Math.max(r, g, b) - Math.min(r, g, b);
+            if (brightness < 235 || saturation > 22) {
+              nonWhitePixels++;
+            }
+          }
+          if (totalPixels === 0) return { inkCoverage: 0, colorClass: 'light' };
+          const pct = Math.round((nonWhitePixels / totalPixels) * 100);
+          return {
+            inkCoverage: pct,
+            colorClass: pct >= HEAVY_COLOR_THRESHOLD ? 'heavy' : 'light'
+          };
+        } catch (e) {
+          return { inkCoverage: 10, colorClass: 'light' };
+        }
+      }
+
+      async function renderImageToThumbAndAnalyze(file) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const img = new Image();
+            img.onload = () => {
+              const maxSide = 240;
+              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const stats = analyzeCanvasInkCoverage(canvas);
+              resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.7), ...stats });
+            };
+            img.onerror = () => resolve({ dataUrl: '', inkCoverage: 10, colorClass: 'light' });
+            img.src = ev.target.result;
+          };
+          reader.onerror = () => resolve({ dataUrl: '', inkCoverage: 10, colorClass: 'light' });
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function renderPdfPagesAndAnalyze(pdf, isColor) {
+        const pages = [];
+        const numPages = pdf.numPages || 1;
+        for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+          let dataUrl = '';
+          let inkCoverage = 10;
+          let colorClass = 'light';
+          try {
+            const page = await pdf.getPage(pageNum);
+            const vp = page.getViewport({ scale: 1 });
+            // Render small thumbnail (~220px wide) for fast mobile analysis
+            const targetWidth = 220;
+            const scale = Math.min(1, targetWidth / Math.max(1, vp.width));
+            const scaledVp = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(scaledVp.width));
+            canvas.height = Math.max(1, Math.round(scaledVp.height));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport: scaledVp }).promise;
+            dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+            if (isColor) {
+              const stats = analyzeCanvasInkCoverage(canvas);
+              inkCoverage = stats.inkCoverage;
+              colorClass = stats.colorClass;
+            }
+          } catch (e) {
+            // Keep safe defaults if a page fails to render
+          }
+          pages.push({ pageNum, dataUrl, inkCoverage, colorClass });
+        }
+        return pages;
+      }
 
       async function handleDocUpload(event) {
         const files = Array.from(event.target.files || []);
@@ -607,70 +841,37 @@
         const loading = document.getElementById('docLoading');
         loading.classList.remove('hidden');
         const mode = activeTab === 'color' ? 'auto_color' : 'bw';
+        const isColor = mode === 'auto_color';
         const added = [];
         try {
           for (const file of files) {
-            const ext = (file.name.split('.').pop() || '').toLowerCase();
-            const isPdf = ext === 'pdf' || file.type === 'application/pdf';
-            const isDocx = ext === 'docx' || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-            const isDoc = ext === 'doc' || file.type === 'application/msword';
-            const isImage = ['jpg','jpeg','png'].includes(ext) || ['image/jpeg','image/png'].includes(file.type);
-            if ((!isPdf && !isDocx && !isDoc && !isImage) || file.size > 20 * 1024 * 1024) {
-              showToast(`${file.name}: PDF/DOC/DOCX/JPG/PNG aur 20 MB se chhoti file chahiye`);
+            const allowed = ['application/pdf', 'image/jpeg', 'image/png'];
+            if (!allowed.includes(file.type) || file.size > 20 * 1024 * 1024) {
+              showToast(`${file.name}: PDF/JPG/PNG aur 20 MB se chhoti file chahiye`);
               continue;
             }
-            // Legacy .doc requires server-side conversion; browser libraries cannot reliably paginate it.
-            if (isDoc) {
-              showToast(`${file.name}: .DOC (purana Word format) ke preview ke liye laptop par conversion setup chahiye. Abhi DOCX ya PDF upload karein.`);
-              continue;
-            }
-            let totalPages = 1;
-            let pagePreviews = [];
-            if (isPdf) {
+            let pages = [];
+            if (file.type === 'application/pdf') {
               if (!window.pdfjsLib) throw new Error('PDF reader load nahi hua. Internet check karein.');
               const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-              totalPages = pdf.numPages || 1;
-              for (let n = 1; n <= totalPages; n++) {
-                const page = await pdf.getPage(n);
-                const viewport = page.getViewport({ scale: 0.42 });
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.ceil(viewport.width);
-                canvas.height = Math.ceil(viewport.height);
-                await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-                pagePreviews.push(canvas.toDataURL('image/jpeg', 0.72));
-              }
-            } else if (isDocx) {
-              if (!window.docx || !window.docx.renderAsync) throw new Error('Word preview library load nahi hui. Internet check karein.');
-              const host = document.createElement('div');
-              host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:white;';
-              document.body.appendChild(host);
-              try {
-                await window.docx.renderAsync(file, host, null, { breakPages: true, ignoreLastRenderedPageBreak: false });
-                const renderedPages = Array.from(host.querySelectorAll('section.docx'));
-                totalPages = Math.max(1, renderedPages.length);
-                pagePreviews = renderedPages.map((section, i) => {
-                  const clone = section.cloneNode(true);
-                  clone.style.cssText += ';width:100%;height:auto;max-height:320px;overflow:hidden;transform-origin:top left;';
-                  const wrapper = document.createElement('div');
-                  wrapper.style.cssText = 'width:100%;max-height:320px;overflow:hidden;background:white;';
-                  wrapper.appendChild(clone);
-                  return { html: wrapper.innerHTML };
-                });
-              } finally { host.remove(); }
+              pages = await renderPdfPagesAndAnalyze(pdf, isColor);
             } else {
-              pagePreviews = [];
+              const result = await renderImageToThumbAndAnalyze(file);
+              pages = [{ pageNum: 1, dataUrl: result.dataUrl, inkCoverage: result.inkCoverage, colorClass: result.colorClass }];
             }
-            const pages = Array.from({ length: totalPages }, (_, i) => ({
-              pageNum: i + 1,
-              dataUrl: typeof pagePreviews[i] === 'string' ? pagePreviews[i] : '',
-              previewHtml: pagePreviews[i] && pagePreviews[i].html ? pagePreviews[i].html : '',
-              inkCoverage: 10, colorClass: 'light'
-            }));
+            const totalPages = pages.length || 1;
             const doc = {
-              id: nextId++, name: file.name, file, mimeType: file.type || (isDocx ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf'),
-              size: file.size, format: isDocx ? 'docx' : (isPdf ? 'pdf' : 'image'),
-              totalPages, pages, selectedPages: pages.map(p => p.pageNum),
-              customRange: `1-${totalPages}`, mode, copies: 1
+              id: nextId++,
+              name: file.name,
+              file,
+              mimeType: file.type,
+              size: file.size,
+              totalPages,
+              pages,
+              selectedPages: pages.map(p => p.pageNum),
+              customRange: totalPages === 1 ? '1' : `1-${totalPages}`,
+              mode,
+              copies: 1
             };
             docs.push(doc);
             added.push(doc.id);
@@ -687,6 +888,37 @@
         }
       }
 
+      // Per-page pricing calculation (B/W ₹5, Color Light ₹10, Color Heavy ₹20)
+      function getPageRate(doc, pageNum) {
+        if (doc.mode === 'bw') return RATE_BW;
+        const pageObj = (doc.pages || []).find(p => p.pageNum === pageNum);
+        return pageObj && pageObj.colorClass === 'heavy' ? RATE_COLOR_HEAVY : RATE_COLOR_LIGHT;
+      }
+
+      function calcDocItem(doc, overridePages, overrideCopies) {
+        const selected = Array.isArray(overridePages) ? overridePages : (doc.selectedPages || []);
+        const copies = typeof overrideCopies === 'number' ? overrideCopies : (doc.copies || 1);
+        let singleCopyTotal = 0;
+        let lightCount = 0;
+        let heavyCount = 0;
+        selected.forEach(pageNum => {
+          const rate = getPageRate(doc, pageNum);
+          singleCopyTotal += rate;
+          if (doc.mode === 'auto_color') {
+            if (rate === RATE_COLOR_HEAVY) heavyCount++;
+            else lightCount++;
+          }
+        });
+        return {
+          count: selected.length,
+          lightCount,
+          heavyCount,
+          singleCopyTotal,
+          subtotal: singleCopyTotal * copies
+        };
+      }
+
+      // Document Config Modal
       function openNextDocConfig() {
         if (!configQueue.length) {
           configCurrent = null;
@@ -697,16 +929,20 @@
         const id = configQueue.shift();
         configCurrent = docs.find(d => d.id === id) || null;
         if (!configCurrent) return openNextDocConfig();
-        configEditId = configCurrent.id;
         configCurrent._workingPages = [...configCurrent.selectedPages];
         configCurrent._workingCopies = configCurrent.copies || 1;
-        document.getElementById('cfgStepBadge').textContent =
-          `Document ${configQueueTotal - configQueue.length} of ${configQueueTotal}`;
+        document.getElementById('cfgStepBadge').textContent = `Document ${configQueueTotal - configQueue.length} of ${configQueueTotal}`;
         document.getElementById('cfgDocTitle').textContent = configCurrent.name;
-        document.getElementById('cfgModeBanner').textContent =
-          configCurrent.mode === 'bw' ? 'STRICT B/W PRINTER · ₹5 per selected page' : 'COLOR PRINTER · ₹10 per selected page';
+        const isColor = configCurrent.mode === 'auto_color';
+        const banner = document.getElementById('cfgModeBanner');
+        banner.textContent = isColor
+          ? 'COLOR PRINTER · Auto Light ₹10 (<25% ink) / Heavy ₹20 (≥25% ink)'
+          : 'STRICT B/W PRINTER · ₹5 per selected page';
+        banner.className = isColor
+          ? 'px-3 py-2 rounded-xl text-xs font-bold border bg-sky-50 text-sky-900 border-sky-200'
+          : 'px-3 py-2 rounded-xl text-xs font-bold border bg-slate-100 text-slate-900 border-slate-300';
         document.getElementById('cfgCopiesVal').textContent = String(configCurrent._workingCopies);
-        document.getElementById('cfgRangeInput').value = configCurrent.customRange || `1-${configCurrent.totalPages}`;
+        document.getElementById('cfgRangeInput').value = configCurrent.customRange || (configCurrent.totalPages === 1 ? '1' : `1-${configCurrent.totalPages}`);
         document.getElementById('docConfigModal').classList.remove('hidden');
         renderConfigPages();
         updateConfigSummary();
@@ -715,43 +951,39 @@
       function renderConfigPages() {
         if (!configCurrent) return;
         const grid = document.getElementById('cfgThumbGrid');
-        const status = document.getElementById('cfgPreviewStatus');
         grid.innerHTML = '';
-        status.textContent = `${configCurrent.totalPages} page(s) · ${configCurrent.format === 'docx' ? 'Word DOCX preview' : configCurrent.format === 'pdf' ? 'PDF preview' : 'Image preview'}`;
-        for (const page of configCurrent.pages) {
-          const pageNum = page.pageNum;
+        const isColor = configCurrent.mode === 'auto_color';
+        for (let pageNum = 1; pageNum <= configCurrent.totalPages; pageNum++) {
+          const pageObj = (configCurrent.pages || []).find(p => p.pageNum === pageNum) || { dataUrl: '', inkCoverage: 10, colorClass: 'light' };
           const selected = configCurrent._workingPages.includes(pageNum);
+          const isHeavy = pageObj.colorClass === 'heavy';
+          const rate = isColor ? (isHeavy ? RATE_COLOR_HEAVY : RATE_COLOR_LIGHT) : RATE_BW;
+
           const tile = document.createElement('button');
           tile.type = 'button';
-          tile.className = `border-2 rounded-xl p-2 text-xs font-bold text-left ${selected ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-500'}`;
-          const label = document.createElement('div');
-          label.className = 'flex items-center justify-between mb-1';
-          label.innerHTML = `<span>Page ${pageNum}</span><span>${selected ? '✓ Selected' : 'Tap to select'}</span>`;
-          tile.appendChild(label);
-          if (page.dataUrl) {
-            const img = document.createElement('img');
-            img.src = page.dataUrl;
-            img.alt = `Page ${pageNum} preview`;
-            img.className = 'w-full rounded border border-slate-200 bg-white';
-            img.style.maxHeight = '230px';
-            img.style.objectFit = 'contain';
-            tile.appendChild(img);
-          } else if (page.previewHtml) {
-            const preview = document.createElement('div');
-            preview.className = 'w-full rounded border border-slate-200 bg-white overflow-hidden pointer-events-none';
-            preview.style.maxHeight = '230px';
-            preview.innerHTML = page.previewHtml;
-            tile.appendChild(preview);
-          } else {
-            const placeholder = document.createElement('div');
-            placeholder.className = 'h-28 flex items-center justify-center bg-white border rounded text-slate-400';
-            placeholder.textContent = 'Preview unavailable';
-            tile.appendChild(placeholder);
-          }
+          tile.className = `relative border-2 rounded-xl p-1.5 text-left transition-all flex flex-col gap-1 ${selected ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white opacity-70'}`;
+
+          const thumbHtml = pageObj.dataUrl
+            ? `<div class="w-full aspect-[3/4] bg-white rounded-lg overflow-hidden border border-slate-200"><img src="${pageObj.dataUrl}" alt="Page ${pageNum}" class="w-full h-full object-contain ${!isColor ? 'grayscale' : ''}" /></div>`
+            : `<div class="w-full aspect-[3/4] bg-slate-100 rounded-lg flex items-center justify-center text-[10px] font-bold text-slate-400">Pg ${pageNum}</div>`;
+
+          const badgeHtml = isColor
+            ? `<span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold ${isHeavy ? 'bg-amber-200 text-amber-950' : 'bg-sky-100 text-sky-900'}">${isHeavy ? 'Heavy' : 'Light'} ₹${rate}</span>`
+            : `<span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-slate-200 text-slate-800">₹${rate}</span>`;
+
+          tile.innerHTML = `
+            ${thumbHtml}
+            <div class="flex items-center justify-between w-full px-0.5">
+              <span class="text-[10px] font-extrabold text-slate-800">P${pageNum} ${selected ? '✓' : ''}</span>
+              ${badgeHtml}
+            </div>
+            ${isColor ? `<span class="text-[9px] font-semibold text-slate-500 px-0.5">${pageObj.inkCoverage}% ink</span>` : ''}
+          `;
+
           tile.onclick = () => {
             configCurrent._workingPages = selected
               ? configCurrent._workingPages.filter(n => n !== pageNum)
-              : [...configCurrent._workingPages, pageNum].sort((a,b) => a-b);
+              : [...configCurrent._workingPages, pageNum].sort((a, b) => a - b);
             document.getElementById('cfgRangeInput').value = configCurrent._workingPages.join(',');
             renderConfigPages();
             updateConfigSummary();
@@ -762,31 +994,39 @@
 
       function updateConfigSummary() {
         if (!configCurrent) return;
-        const count = configCurrent._workingPages.length;
+        const calc = calcDocItem(configCurrent, configCurrent._workingPages, configCurrent._workingCopies);
         const copies = configCurrent._workingCopies;
-        const rate = configCurrent.mode === 'bw' ? 5 : 10;
-        document.getElementById('cfgRangeInfo').textContent = `${count} page selected × ${copies} copies`;
-        document.getElementById('cfgSubtotal').textContent = `₹${count * copies * rate}`;
+        if (configCurrent.mode === 'auto_color') {
+          document.getElementById('cfgRangeInfo').textContent = `${calc.count} pg (${calc.lightCount}L/${calc.heavyCount}H) × ${copies}`;
+        } else {
+          document.getElementById('cfgRangeInfo').textContent = `${calc.count} page selected × ${copies} copies`;
+        }
+        document.getElementById('cfgSubtotal').textContent = `₹${calc.subtotal}`;
       }
 
       function cfgSelectAll() {
         if (!configCurrent) return;
-        configCurrent._workingPages = Array.from({length: configCurrent.totalPages}, (_,i) => i + 1);
-        document.getElementById('cfgRangeInput').value = `1-${configCurrent.totalPages}`;
-        renderConfigPages(); updateConfigSummary();
+        configCurrent._workingPages = Array.from({ length: configCurrent.totalPages }, (_, i) => i + 1);
+        document.getElementById('cfgRangeInput').value = configCurrent.totalPages === 1 ? '1' : `1-${configCurrent.totalPages}`;
+        renderConfigPages();
+        updateConfigSummary();
       }
+
       function cfgClearAll() {
         if (!configCurrent) return;
         configCurrent._workingPages = [];
         document.getElementById('cfgRangeInput').value = '';
-        renderConfigPages(); updateConfigSummary();
+        renderConfigPages();
+        updateConfigSummary();
       }
+
       function cfgChangeCopies(delta) {
         if (!configCurrent) return;
         configCurrent._workingCopies = Math.max(1, Math.min(99, configCurrent._workingCopies + delta));
         document.getElementById('cfgCopiesVal').textContent = String(configCurrent._workingCopies);
         updateConfigSummary();
       }
+
       function cfgRangeChanged(value) {
         if (!configCurrent) return;
         const picked = new Set();
@@ -795,12 +1035,14 @@
           const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
           if (!match) continue;
           let a = Number(match[1]), b = Number(match[2] || match[1]);
-          if (a > b) [a,b] = [b,a];
+          if (a > b) [a, b] = [b, a];
           for (let n = a; n <= b; n++) if (n >= 1 && n <= configCurrent.totalPages) picked.add(n);
         }
-        configCurrent._workingPages = [...picked].sort((a,b) => a-b);
-        renderConfigPages(); updateConfigSummary();
+        configCurrent._workingPages = [...picked].sort((a, b) => a - b);
+        renderConfigPages();
+        updateConfigSummary();
       }
+
       function finishCurrentDocConfig(save) {
         if (configCurrent && save) {
           configCurrent.selectedPages = [...configCurrent._workingPages];
@@ -810,6 +1052,7 @@
         configCurrent = null;
         openNextDocConfig();
       }
+
       function confirmDocConfigModal() {
         if (!configCurrent) return;
         if (!configCurrent._workingPages.length) {
@@ -818,28 +1061,44 @@
         }
         finishCurrentDocConfig(true);
       }
+
       function cancelDocConfigModal() {
         if (!configCurrent) {
           document.getElementById('docConfigModal').classList.add('hidden');
           return;
         }
-        // Skip keeps the document's original all-pages, one-copy defaults.
+        // Keeps the document's original all-pages, 1-copy defaults
         finishCurrentDocConfig(false);
       }
-      function calcDocItem(d) {
-        const unit = d.mode === 'bw' ? 5 : 10;
-        return { count: d.selectedPages.length, subtotal: d.selectedPages.length * unit * d.copies };
-      }
-      function removeDoc(id) { docs = docs.filter(d => d.id !== id); renderAll(); }
 
+      function removeDoc(id) {
+        docs = docs.filter(d => d.id !== id);
+        renderAll();
+      }
+
+      // ==========================================
+      // Totals, Top Cart Bar & Rendering
+      // ==========================================
       function updateTotalsOnly() {
         let totalAmount = 0, totalPages = 0, totalPhotoSets = 0;
-        docs.forEach(d => { const c = calcDocItem(d); totalPages += c.count * d.copies; totalAmount += c.subtotal; });
-        photos.forEach(p => { totalPhotoSets += p.qty; totalAmount += p.price * p.qty; });
+        docs.forEach(d => {
+          const c = calcDocItem(d);
+          totalPages += c.count * d.copies;
+          totalAmount += c.subtotal;
+        });
+        photos.forEach(p => {
+          totalPhotoSets += p.qty;
+          totalAmount += p.price * p.qty;
+        });
         const totalItems = docs.length + photos.length;
+        const onTracking = !document.getElementById('trackingView').classList.contains('hidden');
+
+        // Auto show/hide Top Cart Bar (hidden when empty, on tracking view, or on orders view)
+        document.getElementById('topCartBar').classList.toggle('hidden', totalItems === 0 || onTracking || activeTab === 'orders');
+
         document.getElementById('barTotal').textContent = `\u20b9${totalAmount}`;
         document.getElementById('barMeta').textContent = `${totalPages} pg(s) \u2022 ${totalPhotoSets} photo(s)`;
-        document.getElementById('cartBadgeCount').textContent = `${totalItems} items`;
+        document.getElementById('cartBadgeCount').textContent = `${totalItems} item${totalItems === 1 ? '' : 's'}`;
         document.querySelectorAll('.cart-count-pill').forEach(el => { el.textContent = String(totalItems); });
         document.getElementById('cartPayBtn').disabled = totalItems === 0 || totalAmount <= 0;
         document.getElementById('cartGrandTotal').textContent = `\u20b9${totalAmount}`;
@@ -855,42 +1114,274 @@
         const ok = name.length >= 2 && phone.length === 10;
         const badge = document.getElementById('custStatusBadge');
         badge.textContent = ok ? 'Ready' : 'Incomplete';
-        badge.className = ok ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800' : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+        badge.className = ok
+          ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+          : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
         document.getElementById('custErrorText').classList.toggle('hidden', ok || !showError);
         return { valid: ok, name, phone };
       }
-      function clearCustomerInputs() { document.getElementById('custNameInput').value = ''; document.getElementById('custPhoneInput').value = ''; validateCustomerInputs(false); }
+
+      function clearCustomerInputs() {
+        document.getElementById('custNameInput').value = '';
+        document.getElementById('custPhoneInput').value = '';
+        validateCustomerInputs(false);
+      }
 
       function renderCartView() {
-        const items = [
-          ...docs.map(d => `<div class="bg-slate-50 border rounded-2xl p-3 flex justify-between items-center text-xs"><div><b>${escapeHtml(d.name)}</b><p class="text-slate-500">${d.mode === 'bw' ? 'B&W' : 'Color'} &bull; ${calcDocItem(d).subtotal} Rs</p></div><button onclick="removeDoc(${d.id});renderCartView()" class="text-rose-600 font-bold">Remove</button></div>`),
-          ...photos.map(p => `<div class="bg-slate-50 border rounded-2xl p-3 flex items-center gap-3 text-xs"><div class="w-14 h-14 rounded-lg border bg-white overflow-hidden shrink-0 flex items-center justify-center">${p.previewDataUrl ? `<img src="${p.previewDataUrl}" alt="Locked photo preview" class="w-full h-full object-cover" style="transform:scale(${Number(p.framing?.zoom || 1)});object-position:center;" />` : '<span class="text-[9px] text-slate-400">Photo</span>'}</div><div class="min-w-0 flex-1"><b>${escapeHtml(p.name)}</b><p class="text-emerald-700 font-bold">🔒 LOCKED · ${p.qty} set(s)</p><p class="text-red-700 font-semibold">HOLD: Glossy Paper</p><p class="text-slate-500 truncate">${escapeHtml(p.sourceName || '')}</p></div><button onclick="removePhoto(${p.id});renderCartView()" class="text-rose-600 font-bold shrink-0">Remove</button></div>`)
-        ];
-        document.getElementById('cartItemsList').innerHTML = items.length ? items.join('') : '<p class="text-center text-xs text-slate-400 py-5">Cart khali hai.</p>';
+        const hasBW = docs.some(d => d.mode === 'bw');
+        const hasColor = docs.some(d => d.mode === 'auto_color');
+        const hasPhoto = photos.length > 0;
+
+        const docCards = docs.map(d => {
+          const c = calcDocItem(d);
+          const breakdown = d.mode === 'auto_color'
+            ? `Color (${c.lightCount} Light / ${c.heavyCount} Heavy) &bull; ${d.copies} copy`
+            : `B&amp;W (${c.count} pg) &bull; ${d.copies} copy`;
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex justify-between items-center gap-2 text-xs">
+              <div class="min-w-0">
+                <b class="block truncate text-slate-900">${escapeHtml(d.name)}</b>
+                <p class="text-slate-500 mt-0.5">${breakdown} &bull; <strong class="text-slate-900">&#8377;${c.subtotal}</strong></p>
+              </div>
+              <button type="button" onclick="removeDoc(${d.id});renderCartView()" class="text-rose-600 font-bold shrink-0">Remove</button>
+            </div>`;
+        });
+
+        const photoCards = photos.map(p => {
+          const f = p.framing || { zoom: 1, x: 0, y: 0 };
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center gap-3 text-xs">
+              <div class="w-14 h-14 rounded-lg border border-slate-300 bg-white overflow-hidden shrink-0 flex items-center justify-center">
+                ${p.previewDataUrl
+                  ? `<img src="${p.previewDataUrl}" alt="Locked photo preview" class="w-full h-full object-cover" style="transform:translate(${Number(f.x || 0)}%, ${Number(f.y || 0)}%) scale(${Number(f.zoom || 1)});" />`
+                  : '<span class="text-[9px] text-slate-400">Photo</span>'}
+              </div>
+              <div class="min-w-0 flex-1">
+                <b class="text-slate-900">${escapeHtml(p.name)}</b>
+                <p class="text-emerald-700 font-bold">LOCKED &middot; ${p.qty} set(s) &middot; &#8377;${p.price * p.qty}</p>
+                <p class="text-red-700 font-semibold text-[11px]">HOLD: Glossy Paper</p>
+                <p class="text-slate-500 truncate text-[10px]">${escapeHtml(p.sourceName || '')}</p>
+              </div>
+              <button type="button" onclick="removePhoto(${p.id});renderCartView()" class="text-rose-600 font-bold shrink-0">Remove</button>
+            </div>`;
+        });
+
+        const items = [...docCards, ...photoCards];
+        document.getElementById('cartItemsList').innerHTML = items.length
+          ? items.join('')
+          : '<p class="text-center text-xs text-slate-400 py-5">Cart khali hai. Files ya Photo add karein.</p>';
+
+        // Strict routing alert badges
+        const routingBadges = [];
+        if (hasBW) routingBadges.push('<span class="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-[10px] font-bold">B&amp;W Printer Only</span>');
+        if (hasColor) routingBadges.push('<span class="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10px] font-bold">Color Printer Only</span>');
+        if (hasPhoto) routingBadges.push('<span class="px-2 py-0.5 rounded-lg bg-red-600 text-white text-[10px] font-bold">HOLD: Glossy Paper</span>');
+        document.getElementById('cartRoutingBadges').innerHTML = routingBadges.join('');
         document.getElementById('cartRoutingAlert').classList.toggle('hidden', items.length === 0);
-        document.getElementById('cartPhotoHoldNotice').classList.toggle('hidden', photos.length === 0);
+        document.getElementById('cartPhotoHoldNotice').classList.toggle('hidden', !hasPhoto);
       }
+
       function renderAll() {
         const mode = activeTab === 'color' ? 'auto_color' : 'bw';
-        document.getElementById('docList').innerHTML = docs.filter(d => d.mode === mode).map(d => `<div class="bg-white border rounded-2xl p-3.5 flex justify-between items-center text-xs"><div><b>${escapeHtml(d.name)}</b><p class="text-slate-500">${d.totalPages} pg &bull; \u20b9${calcDocItem(d).subtotal}</p></div><button onclick="removeDoc(${d.id})" class="text-rose-600 font-bold">Remove</button></div>`).join('');
-        document.getElementById('photoList').innerHTML = photos.map(p => `<div class="bg-white border rounded-2xl p-3 flex items-center gap-2 text-xs"><span class="text-emerald-700 font-bold">🔒</span><div class="min-w-0 flex-1"><b>${escapeHtml(p.name)}</b><p class="text-emerald-700 font-bold">LOCKED · ${p.qty} set(s)</p></div><button onclick="removePhoto(${p.id})" class="text-rose-600 font-bold">&#10005; Remove</button></div>`).join('');
+        document.getElementById('docList').innerHTML = docs.filter(d => d.mode === mode).map(d => {
+          const c = calcDocItem(d);
+          const meta = d.mode === 'auto_color'
+            ? `${c.count} pg (${c.lightCount}L/${c.heavyCount}H) &times; ${d.copies}`
+            : `${c.count} pg &times; ${d.copies}`;
+          return `
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex justify-between items-center gap-2 text-xs shadow-sm">
+              <div class="min-w-0">
+                <b class="block truncate text-slate-900">${escapeHtml(d.name)}</b>
+                <p class="text-slate-500 mt-0.5">${meta} &bull; <strong class="text-slate-900">&#8377;${c.subtotal}</strong></p>
+              </div>
+              <button type="button" onclick="removeDoc(${d.id})" class="text-rose-600 font-bold shrink-0">Remove</button>
+            </div>`;
+        }).join('');
+
+        document.getElementById('photoList').innerHTML = photos.map(p => `
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-2 text-xs shadow-sm">
+            <span class="text-emerald-700 font-bold">&#128274;</span>
+            <div class="min-w-0 flex-1">
+              <b class="text-slate-900">${escapeHtml(p.name)}</b>
+              <p class="text-emerald-700 font-bold">LOCKED &middot; ${p.qty} set(s) &middot; &#8377;${p.price * p.qty}</p>
+            </div>
+            <button type="button" onclick="removePhoto(${p.id})" class="text-rose-600 font-bold shrink-0">&#10005; Remove</button>
+          </div>`).join('');
+
         updateTotalsOnly();
         if (activeTab === 'cart') renderCartView();
       }
 
+      // ==========================================
+      // Orders Persistence & CSV Export
+      // ==========================================
+      const ORDER_STATUS_OPTIONS = [
+        'Pending Verification',
+        'Hold: Glossy Paper',
+        'Printing',
+        'Ready for Pickup',
+        'Completed'
+      ];
+
+      function getStatusBadgeClass(status) {
+        const s = String(status || '').toLowerCase();
+        if (s.includes('hold')) return 'bg-red-100 text-red-800 border border-red-200';
+        if (s.includes('printing')) return 'bg-sky-100 text-sky-800 border border-sky-200';
+        if (s.includes('ready')) return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+        if (s.includes('completed')) return 'bg-slate-200 text-slate-700 border border-slate-300';
+        return 'bg-amber-100 text-amber-900 border border-amber-200';
+      }
+
       function getSavedUpiId() { return safeStorageGet(UPI_STORAGE_KEY, DEFAULT_SHOP_UPI); }
       function getOrderRecords() { try { return JSON.parse(safeStorageGet(ORDERS_STORAGE_KEY, '[]')); } catch (e) { return []; } }
-      function saveOrderRecord(r) { const list = getOrderRecords(); list.unshift(r); safeStorageSet(ORDERS_STORAGE_KEY, JSON.stringify(list.slice(0, 500))); updateSavedRecordsCount(); }
-      function updateSavedRecordsCount() { const el = document.getElementById('savedRecordsCount'); if (el) el.textContent = `Saved Records: ${getOrderRecords().length}`; }
+      function saveOrderRecord(r) {
+        const list = getOrderRecords();
+        list.unshift(r);
+        safeStorageSet(ORDERS_STORAGE_KEY, JSON.stringify(list.slice(0, 500)));
+        updateSavedRecordsCount();
+      }
+      function updateSavedRecordsCount() {
+        const count = getOrderRecords().length;
+        const el = document.getElementById('savedRecordsCount');
+        if (el) el.textContent = `Saved Records: ${count}`;
+        const badge = document.getElementById('ordersTabBadge');
+        if (badge) badge.textContent = String(count);
+      }
+
+      function updateOrderStatus(ref, newStatus) {
+        const list = getOrderRecords();
+        const idx = list.findIndex(r => r.ref === ref);
+        if (idx === -1) return;
+        list[idx].status = newStatus;
+        safeStorageSet(ORDERS_STORAGE_KEY, JSON.stringify(list));
+        if (lastOrderPayload && lastOrderPayload.ref === ref) {
+          lastOrderPayload.status = newStatus;
+          const tb = document.getElementById('trackingStatusBadge');
+          if (tb) {
+            tb.textContent = newStatus;
+            tb.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${getStatusBadgeClass(newStatus)}`;
+          }
+        }
+        renderOrdersList();
+        showToast(`Status updated: ${newStatus}`);
+      }
+
+      function openOrderReceipt(ref) {
+        const list = getOrderRecords();
+        const r = list.find(item => item.ref === ref);
+        if (!r) return;
+        lastOrderPayload = r;
+        const summary = String(r.itemsSummary || '');
+        const hasBW = typeof r.hasBW === 'boolean' ? r.hasBW : summary.includes('B&W');
+        const hasColor = typeof r.hasColor === 'boolean' ? r.hasColor : summary.includes('Color');
+        const hasPhoto = typeof r.hasPhoto === 'boolean' ? r.hasPhoto : summary.includes('HOLD');
+
+        const badges = [];
+        if (hasBW) badges.push('<span class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">STRICT: B&amp;W Printer</span>');
+        if (hasColor) badges.push('<span class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">STRICT: Color Printer</span>');
+        if (hasPhoto) badges.push('<span class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">HOLD: Glossy Paper</span>');
+
+        const statusText = r.status || (hasPhoto ? 'Hold: Glossy Paper' : 'Pending Verification');
+        const tb = document.getElementById('trackingStatusBadge');
+        if (tb) {
+          tb.textContent = statusText;
+          tb.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${getStatusBadgeClass(statusText)}`;
+        }
+        document.getElementById('routingBadges').innerHTML = badges.join('');
+        document.getElementById('photoHoldNotification').classList.toggle('hidden', !hasPhoto);
+        document.getElementById('trackingSummaryList').innerHTML = `
+          <div class="flex justify-between gap-2"><span>Date</span><b class="text-right">${escapeHtml(r.date || '')}</b></div>
+          <div class="flex justify-between gap-2"><span>Customer</span><b class="text-right">${escapeHtml(r.name || '')} (${escapeHtml(r.phone || '')})</b></div>
+          <div class="flex justify-between gap-2"><span>Items</span><b class="text-right">${escapeHtml(summary)}</b></div>`;
+        document.getElementById('paidAmountDisplay').textContent = `\u20b9${r.amount}`;
+        document.getElementById('tokenDisplay').textContent = r.token;
+        document.getElementById('utrDisplay').textContent = r.utr ? `UTR: ${r.utr}` : `Ref: ${r.ref}`;
+        document.getElementById('orderView').classList.add('hidden');
+        document.getElementById('topCartBar').classList.add('hidden');
+        document.getElementById('trackingView').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function viewOrdersFromTracking() {
+        document.getElementById('trackingView').classList.add('hidden');
+        document.getElementById('orderView').classList.remove('hidden');
+        switchTab('orders');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderOrdersList() {
+        const container = document.getElementById('ordersListContainer');
+        if (!container) return;
+        const query = (document.getElementById('ordersSearchInput')?.value || '').trim().toLowerCase();
+        const all = getOrderRecords();
+        const filtered = query
+          ? all.filter(r =>
+              String(r.token || '').toLowerCase().includes(query) ||
+              String(r.name || '').toLowerCase().includes(query) ||
+              String(r.phone || '').toLowerCase().includes(query) ||
+              String(r.ref || '').toLowerCase().includes(query))
+          : all;
+
+        if (!filtered.length) {
+          container.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">${all.length ? 'Koi matching order nahi mila.' : 'Abhi koi saved order nahi hai.'}</p>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(r => {
+          const summary = String(r.itemsSummary || '');
+          const hasPhoto = typeof r.hasPhoto === 'boolean' ? r.hasPhoto : summary.includes('HOLD');
+          const status = r.status || (hasPhoto ? 'Hold: Glossy Paper' : 'Pending Verification');
+          const safeRef = escapeHtml(r.ref || '');
+          const optionsHtml = ORDER_STATUS_OPTIONS.map(opt =>
+            `<option value="${escapeHtml(opt)}" ${opt === status ? 'selected' : ''}>${escapeHtml(opt)}</option>`
+          ).join('');
+
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5 text-xs">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-base font-extrabold text-slate-900">${escapeHtml(r.token || '#')}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${getStatusBadgeClass(status)}">${escapeHtml(status)}</span>
+                  </div>
+                  <p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(r.date || '')}</p>
+                </div>
+                <span class="text-base font-extrabold text-emerald-700">&#8377;${escapeHtml(r.amount)}</span>
+              </div>
+
+              <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1 text-[11px]">
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Customer</span><b class="text-slate-900 text-right">${escapeHtml(r.name || '')} (${escapeHtml(r.phone || '')})</b></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">UTR / Ref</span><b class="text-slate-900 text-right">${escapeHtml(r.utr || r.ref || 'Soundbox')}</b></div>
+                <div class="pt-1 border-t border-slate-100 text-slate-700"><b>Items:</b> ${escapeHtml(summary)}</div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <select onchange="updateOrderStatus('${safeRef}', this.value)"
+                  class="flex-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-[11px] font-bold text-slate-800 focus:outline-none focus:border-slate-900">
+                  ${optionsHtml}
+                </select>
+                <button type="button" onclick="openOrderReceipt('${safeRef}')"
+                  class="btn-glow px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold shrink-0">Show Receipt</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
       function exportOrdersCsv() {
         const list = getOrderRecords();
         if (!list.length) { showToast('Koi record nahi hai'); return; }
-        const header = ['Date', 'Token', 'Ref', 'Name', 'Mobile', 'Amount', 'UTR', 'Items'];
-        const rows = list.map(r => [r.date, r.token, r.ref, r.name, r.phone, r.amount, r.utr || '', r.itemsSummary].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+        const header = ['Date', 'Token', 'Ref', 'Status', 'Name', 'Mobile', 'Amount', 'UTR', 'Items'];
+        const rows = list.map(r => [r.date, r.token, r.ref, r.status || 'Pending Verification', r.name, r.phone, r.amount, r.utr || '', r.itemsSummary].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
         const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `VSDW_Orders_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `VSDW_Orders_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
       }
 
+      // ==========================================
+      // Dynamic UPI Payment Modal
+      // ==========================================
       function buildUpiIntentUrl(upiId, amount, refCode, scheme) {
         const query = `pa=${encodeURIComponent(String(upiId || '').trim())}&pn=${encodeURIComponent(SHOP_NAME)}&am=${encodeURIComponent(Number(amount || 0).toFixed(2))}&cu=INR&tn=${encodeURIComponent('Print ' + String(refCode || 'ORDER').replace(/[^a-zA-Z0-9_-]/g, ''))}`;
         if (scheme === 'gpay') return `tez://upi/pay?${query}`;
@@ -899,21 +1390,37 @@
         if (scheme === 'bhim') return `bhim://pay?${query}`;
         return `upi://pay?${query}`;
       }
+
       function launchUpiApp(scheme) {
         const upiId = (document.getElementById('shopUpiIdInput').value || '').trim();
-        if (!/^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+$/.test(upiId)) { showToast('Sahi UPI ID daalein'); return; }
+        if (!/^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+$/.test(upiId)) {
+          showToast('Sahi UPI ID daalein');
+          return;
+        }
         window.location.href = buildUpiIntentUrl(upiId, currentPaymentTotal, currentOrderRef, scheme);
       }
+
       function renderDynamicUpiQr() {
         const upiId = (document.getElementById('shopUpiIdInput').value || '').trim();
         const valid = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+$/.test(upiId);
         document.getElementById('upiWarningText').classList.toggle('hidden', valid);
         const url = buildUpiIntentUrl(valid ? upiId : 'shop@upi', currentPaymentTotal, currentOrderRef, 'generic');
-        const link = document.getElementById('upiIntentLink'); link.href = url; link.classList.toggle('opacity-50 pointer-events-none', !valid);
+        const link = document.getElementById('upiIntentLink');
+        link.href = url;
+        link.classList.toggle('opacity-50', !valid);
+        link.classList.toggle('pointer-events-none', !valid);
         safeQrRender(document.getElementById('dynamicUpiQrBox'), url, 144);
       }
-      function saveAndRefreshUpi() { safeStorageSet(UPI_STORAGE_KEY, (document.getElementById('shopUpiIdInput').value || '').trim()); renderDynamicUpiQr(); }
-      function copyUpiId() { const v = (document.getElementById('shopUpiIdInput').value || '').trim(); if (!v) return; navigator.clipboard?.writeText(v); showToast('UPI ID copy ho gaya'); }
+
+      function saveAndRefreshUpi() {
+        safeStorageSet(UPI_STORAGE_KEY, (document.getElementById('shopUpiIdInput').value || '').trim());
+        renderDynamicUpiQr();
+      }
+
+      function copyUpiId() {
+        const v = (document.getElementById('shopUpiIdInput').value || '').trim();
+        copyTextReliable(v, 'UPI ID copy ho gaya');
+      }
 
       function openPaymentModal() {
         const total = updateTotalsOnly();
@@ -949,41 +1456,124 @@
         modal.setAttribute('aria-modal', 'true');
         modal.scrollTop = 0;
       }
-      function closePaymentModal() { const modal = document.getElementById('paymentModal'); modal.classList.add('hidden'); modal.style.display = ''; }
+
+      function closePaymentModal() {
+        const modal = document.getElementById('paymentModal');
+        modal.classList.add('hidden');
+        modal.style.display = '';
+      }
+
       function confirmDynamicUpiPayment() {
         const total = currentPaymentTotal || updateTotalsOnly();
         const utr = (document.getElementById('upiUtrInput').value || '').trim();
         const cust = validateCustomerInputs(false);
         closePaymentModal();
-        const hasBW = docs.some(d => d.mode === 'bw'), hasColor = docs.some(d => d.mode === 'auto_color'), hasPhoto = photos.length > 0;
+
+        const hasBW = docs.some(d => d.mode === 'bw');
+        const hasColor = docs.some(d => d.mode === 'auto_color');
+        const hasPhoto = photos.length > 0;
         const badges = [];
         if (hasBW) badges.push('<span class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">STRICT: B&amp;W Printer</span>');
         if (hasColor) badges.push('<span class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">STRICT: Color Printer</span>');
         if (hasPhoto) badges.push('<span class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">HOLD: Glossy Paper</span>');
-        const tokenStr = `#${++tokenCounter}`;
-        const itemsSummary = [...docs.map(d => `${d.name} (${d.mode})`), ...photos.map(p => `${p.name} (HOLD)`)].join(' | ');
-        lastOrderPayload = { date: new Date().toLocaleString('en-IN'), token: tokenStr, ref: currentOrderRef, name: cust.name, phone: cust.phone, amount: total, utr, itemsSummary };
+
+        // Persist incremented token counter across reloads
+        tokenCounter += 1;
+        safeStorageSet(TOKEN_STORAGE_KEY, String(tokenCounter));
+        const tokenStr = `#${tokenCounter}`;
+
+        const itemsSummary = [
+          ...docs.map(d => {
+            const c = calcDocItem(d);
+            return d.mode === 'auto_color'
+              ? `${d.name} (Color ${c.lightCount}L/${c.heavyCount}H x${d.copies})`
+              : `${d.name} (B&W ${c.count}pg x${d.copies})`;
+          }),
+          ...photos.map(p => `${p.name} x${p.qty} (HOLD)`)
+        ].join(' | ');
+
+        const initialStatus = hasPhoto ? 'Hold: Glossy Paper' : 'Pending Verification';
+        lastOrderPayload = {
+          date: new Date().toLocaleString('en-IN'),
+          token: tokenStr,
+          ref: currentOrderRef,
+          status: initialStatus,
+          hasBW,
+          hasColor,
+          hasPhoto,
+          name: cust.name,
+          phone: cust.phone,
+          amount: total,
+          utr,
+          itemsSummary
+        };
         saveOrderRecord(lastOrderPayload);
+
+        const tb = document.getElementById('trackingStatusBadge');
+        if (tb) {
+          tb.textContent = initialStatus;
+          tb.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${getStatusBadgeClass(initialStatus)}`;
+        }
         document.getElementById('routingBadges').innerHTML = badges.join('');
         document.getElementById('photoHoldNotification').classList.toggle('hidden', !hasPhoto);
-        document.getElementById('trackingSummaryList').innerHTML = `<div class="flex justify-between"><span>Customer</span><b>${escapeHtml(cust.name)} (${escapeHtml(cust.phone)})</b></div><div class="flex justify-between"><span>Items</span><b>${escapeHtml(itemsSummary)}</b></div>`;
+        document.getElementById('trackingSummaryList').innerHTML = `
+          <div class="flex justify-between gap-2"><span>Customer</span><b class="text-right">${escapeHtml(cust.name)} (${escapeHtml(cust.phone)})</b></div>
+          <div class="flex justify-between gap-2"><span>Items</span><b class="text-right">${escapeHtml(itemsSummary)}</b></div>`;
         document.getElementById('paidAmountDisplay').textContent = `\u20b9${total}`;
         document.getElementById('tokenDisplay').textContent = tokenStr;
         document.getElementById('utrDisplay').textContent = utr ? `UTR: ${utr}` : `Ref: ${currentOrderRef}`;
-        document.getElementById('orderView').classList.add('hidden'); document.getElementById('topCartBar').classList.add('hidden'); document.getElementById('trackingView').classList.remove('hidden');
+        document.getElementById('orderView').classList.add('hidden');
+        document.getElementById('topCartBar').classList.add('hidden');
+        document.getElementById('trackingView').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+
       function sendOrderToWhatsApp() {
         if (!lastOrderPayload) return;
         const r = lastOrderPayload;
-        const text = `*${SHOP_NAME}*\nToken: *${r.token}*\nName: ${r.name}\nPhone: ${r.phone}\nAmount: Rs.${r.amount}\nUTR: ${r.utr || 'Soundbox'}\nItems: ${r.itemsSummary}`;
+        const text = `*${SHOP_NAME}*\nToken: *${r.token}*\nStatus: ${r.status || 'Pending Verification'}\nRef: ${r.ref}\nName: ${r.name}\nPhone: ${r.phone}\nAmount: Rs.${r.amount}\nUTR: ${r.utr || 'Soundbox'}\nItems: ${r.itemsSummary}`;
         window.open(`https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
       }
-      function resetNewOrder() { docs = []; photos = []; document.getElementById('trackingView').classList.add('hidden'); document.getElementById('orderView').classList.remove('hidden'); document.getElementById('topCartBar').classList.remove('hidden'); switchTab('bw'); renderAll(); }
-      function openQrModal() { document.getElementById('qrUrlText').textContent = LIVE_PORTAL_URL; safeQrRender(document.getElementById('qrCodeCanvas'), LIVE_PORTAL_URL, 176); document.getElementById('qrModal').classList.remove('hidden'); }
-      function closeQrModal() { document.getElementById('qrModal').classList.add('hidden'); }
-      function copyPortalUrl() { navigator.clipboard?.writeText(LIVE_PORTAL_URL); showToast('Link copy ho gaya'); }
 
-      selectPhotoPackage('passport'); switchTab('bw'); renderPhotoSheetPreview(); updateSavedRecordsCount();
+      function resetNewOrder() {
+        docs = [];
+        photos = [];
+        document.getElementById('trackingView').classList.add('hidden');
+        document.getElementById('orderView').classList.remove('hidden');
+        renderAll();
+        switchTab('bw');
+      }
+
+      function sendOrderToWhatsApp() {
+        if (!lastOrderPayload) return;
+        const r = lastOrderPayload;
+        const text = `*${SHOP_NAME}*\nToken: *${r.token}*\nRef: ${r.ref}\nName: ${r.name}\nPhone: ${r.phone}\nAmount: Rs.${r.amount}\nUTR: ${r.utr || 'Soundbox'}\nItems: ${r.itemsSummary}`;
+        window.open(`https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
+      }
+
+      function resetNewOrder() {
+        docs = [];
+        photos = [];
+        document.getElementById('trackingView').classList.add('hidden');
+        document.getElementById('orderView').classList.remove('hidden');
+        switchTab('bw');
+        renderAll();
+      }
+
+      // Counter QR Modal
+      function openQrModal() {
+        document.getElementById('qrUrlText').textContent = LIVE_PORTAL_URL;
+        safeQrRender(document.getElementById('qrCodeCanvas'), LIVE_PORTAL_URL, 176);
+        document.getElementById('qrModal').classList.remove('hidden');
+      }
+      function closeQrModal() { document.getElementById('qrModal').classList.add('hidden'); }
+      function copyPortalUrl() { copyTextReliable(LIVE_PORTAL_URL, 'Link copy ho gaya'); }
+
+      // Initialize App
+      selectPhotoPackage('passport');
+      switchTab('bw');
+      renderPhotoSheetPreview();
+      updateSavedRecordsCount();
     </script>
   </div>
 </body>
