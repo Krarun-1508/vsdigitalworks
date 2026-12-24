@@ -565,14 +565,14 @@
 
       const HEAVY_COLOR_THRESHOLD = 25;
       const SHOP_NAME = 'VS DIGITAL WORKS & STATIONERY';
+      const POCKETBASE_URL = 'https://usual-comments-divisions-condos.trycloudflare.com';
+      const POCKETBASE_COLLECTION = 'order';
+
       const LIVE_PORTAL_URL = 'https://krarun-1508.github.io/vsdigitalworks/';
       const UPI_STORAGE_KEY = 'vsdw_shop_upi_id';
       const ORDERS_STORAGE_KEY = 'vsdw_order_records_v1';
-      // PocketBase connection (Cloudflare Quick Tunnel URL; update if the tunnel URL changes)
-      const POCKETBASE_URL = 'https://versions-present-nano-dramatically.trycloudflare.com';
-
       const TOKEN_STORAGE_KEY = 'vsdw_token_counter_v1';
-      const DEFAULT_SHOP_UPI = 'mr.krarun@ptyes';
+      const DEFAULT_SHOP_UPI = 'paytmqr6jpvvr@ptys';
       const SHOP_WHATSAPP_NUMBER = '917261012219';
 
       const PHOTO_SHEET_INTERNAL = {
@@ -1327,8 +1327,75 @@
       }
 
       // Orders History & Status
-      function getSavedUpiId() { return safeStorageGet(UPI_STORAGE_KEY, DEFAULT_SHOP_UPI); }
+      function getSavedUpiId() {
+        const saved = safeStorageGet(UPI_STORAGE_KEY, '');
+        if (!saved || saved === 'mr.krarun@ptyes') {
+          safeStorageSet(UPI_STORAGE_KEY, DEFAULT_SHOP_UPI);
+          return DEFAULT_SHOP_UPI;
+        }
+        return saved;
+      }
       function getOrderRecords() { try { return JSON.parse(safeStorageGet(ORDERS_STORAGE_KEY, '[]')); } catch (e) { return []; } }
+      async function sendOrderToPocketBase(order) {
+        const uploadFiles = [
+          ...docs.map(d => ({ file: d.file, name: d.name })),
+          ...photos.map(p => ({ file: p.sourceFile, name: p.sourceName || p.name }))
+        ];
+
+        if (uploadFiles.length > 10) {
+          throw new Error('Ek order me maximum 10 files upload ho sakti hain. Files ko 10 ya usse kam rakhein.');
+        }
+
+        const items = {
+          token: order.token,
+          ref: order.ref,
+          customer_status: order.status,
+          items_summary: order.itemsSummary,
+          documents: docs.map(d => ({
+            name: d.name,
+            mode: d.mode,
+            total_pages: d.totalPages,
+            selected_pages: d.selectedPages,
+            copies: d.copies,
+            page_count: calcDocItem(d).count,
+            subtotal: calcDocItem(d).subtotal
+          })),
+          photos: photos.map(p => ({
+            name: p.name,
+            source_name: p.sourceName,
+            package: p.packageKey,
+            quantity: p.qty,
+            unit_price: p.price,
+            framing: p.framing
+          }))
+        };
+
+        const formData = new FormData();
+        formData.append('customer_name', order.name);
+        formData.append('phone', order.phone);
+        formData.append('utr', order.utr || '');
+        formData.append('payment_status', 'pending');
+        formData.append('order_status', 'pending');
+        formData.append('print_status', 'queued');
+        formData.append('total_amount', String(order.amount));
+        formData.append('order_items', JSON.stringify(items));
+
+        uploadFiles.forEach(item => {
+          if (item.file instanceof File) formData.append('files', item.file, item.file.name || item.name);
+        });
+
+        const response = await fetch(`${POCKETBASE_URL}/api/collections/${POCKETBASE_COLLECTION}/records`, {
+          method: 'POST',
+          body: formData
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const detail = result?.data ? Object.values(result.data).map(x => x.message).filter(Boolean).join(', ') : '';
+          throw new Error(detail || result?.message || `PocketBase error (${response.status})`);
+        }
+        return result;
+      }
+
       function saveOrderRecord(r) {
         const list = getOrderRecords();
         list.unshift(r);
@@ -1504,76 +1571,12 @@
         modal.style.display = '';
       }
 
-
-      async function sendOrderToPocketBase(order) {
-        const form = new FormData();
-        form.append('customer_name', order.name);
-        form.append('phone', order.phone);
-        form.append('utr', order.utr || '');
-        form.append('payment_status', 'pending');
-        form.append('order_status', 'pending');
-        form.append('print_status', 'queued');
-        form.append('total_amount', String(order.amount));
-
-        const items = [
-          ...docs.map(d => ({
-            type: 'document',
-            name: d.name,
-            mimeType: d.mimeType,
-            size: d.size,
-            totalPages: d.totalPages,
-            selectedPages: [...d.selectedPages],
-            copies: d.copies || 1,
-            mode: d.mode,
-            customRange: d.customRange || '',
-            pageDetails: d.selectedPages.map(pageNum => {
-              const page = d.pages.find(p => p.pageNum === pageNum);
-              return {
-                pageNum,
-                colorClass: page?.colorClass || '',
-                rate: d.mode === 'bw' ? 5 : (page?.colorClass === 'heavy' ? 20 : 10)
-              };
-            })
-          })),
-          ...photos.map(p => ({
-            type: 'photo',
-            name: p.name,
-            sourceName: p.sourceName,
-            packageKey: p.packageKey,
-            quantity: p.qty,
-            unitPrice: p.price,
-            framing: p.framing || {},
-            status: 'hold_glossy'
-          }))
-        ];
-        form.append('order_items', JSON.stringify({
-          token: order.token,
-          ref: order.ref,
-          itemsSummary: order.itemsSummary,
-          items
-        }));
-
-        // PocketBase File field "files" accepts repeated file entries.
-        docs.forEach(d => {
-          if (d.file) form.append('files', d.file, d.name);
-        });
-        photos.forEach(p => {
-          if (p.sourceFile) form.append('files', p.sourceFile, p.sourceName || p.name);
-        });
-
-        const response = await fetch(`${POCKETBASE_URL}/api/collections/order/records`, {
-          method: 'POST',
-          body: form
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          const message = result?.message || `HTTP ${response.status}`;
-          throw new Error(message);
-        }
-        return result;
-      }
-
-      function confirmDynamicUpiPayment() {
+      let orderSubmissionInProgress = false;
+      async function confirmDynamicUpiPayment() {
+        if (orderSubmissionInProgress) return;
+        orderSubmissionInProgress = true;
+        const submitButton = document.querySelector('#paymentModal button[onclick="confirmDynamicUpiPayment()"]');
+        if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Sending Order...'; }
         const total = currentPaymentTotal || updateTotalsOnly();
         const utr = (document.getElementById('upiUtrInput').value || '').trim();
         const cust = validateCustomerInputs(false, true);
@@ -1603,15 +1606,18 @@
           utr,
           itemsSummary
         };
+        try {
+          const pbRecord = await sendOrderToPocketBase(lastOrderPayload);
+          lastOrderPayload.pocketbaseId = pbRecord.id;
+          showToast('Order Shop Server par successfully bhej diya gaya.');
+        } catch (error) {
+          console.error('PocketBase order upload failed:', error);
+          showToast('Server par order nahi bheja gaya: ' + (error.message || 'Connection error') + '. Kripya shop se sampark karein.');
+        } finally {
+          orderSubmissionInProgress = false;
+          if (submitButton) { submitButton.disabled = false; submitButton.textContent = 'I Have Paid — Generate Token ✓'; }
+        }
         saveOrderRecord(lastOrderPayload);
-
-        // Sync this confirmed customer order and its original files to PocketBase.
-        sendOrderToPocketBase(lastOrderPayload)
-          .then(() => showToast('Order Shop Admin Panel par bhej diya gaya'))
-          .catch(err => {
-            console.error('PocketBase order sync failed:', err);
-            showToast('Order phone mein save hai, lekin Shop Server par nahi pahucha. Internet/Tunnel check karein.');
-          });
 
         document.getElementById('routingBadges').innerHTML = badges.join('');
         document.getElementById('photoHoldNotification').classList.toggle('hidden', !hasPhoto);
