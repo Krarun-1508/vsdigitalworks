@@ -490,12 +490,15 @@
           <button type="button" onclick="closePaymentModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">&#10005;</button>
         </div>
         <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-2.5 space-y-2.5">
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2 flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600">Total Payable</span>
-            <span id="modalTotalAmount" class="text-lg font-extrabold text-emerald-700">&#8377;0</span>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2">
+            <div>
+              <span class="block text-[10px] font-bold text-slate-500">Total Payable (Manual Entry)</span>
+              <span id="modalTotalAmount" class="text-lg font-extrabold text-emerald-700">&#8377;0</span>
+            </div>
+            <button type="button" onclick="copyPaymentAmount()" class="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[11px] font-bold shrink-0">Copy Amount</button>
           </div>
           <div class="space-y-1">
-            <label for="shopUpiIdInput" class="block text-[10px] font-bold text-slate-700">Shop UPI ID</label>
+            <label for="shopUpiIdInput" class="block text-[10px] font-bold text-slate-700">Shop UPI ID (Merchant)</label>
             <div class="flex gap-2">
               <input id="shopUpiIdInput" type="text" oninput="saveAndRefreshUpi()" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold" />
               <button type="button" onclick="copyUpiId()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-[11px] font-bold">Copy ID</button>
@@ -504,6 +507,7 @@
           </div>
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2 flex flex-col items-center">
             <div id="dynamicUpiQrBox" class="w-32 h-32 rounded-xl bg-white p-1.5 border border-slate-200 flex items-center justify-center"></div>
+            <p class="mt-1 text-[10px] font-semibold text-slate-600 text-center">Original Merchant QR scan karein aur app me amount manually daalein.</p>
           </div>
 
           <!-- Highlighted 2x2 Branded UPI App Links (Direct Android intent:// targeting) -->
@@ -565,10 +569,8 @@
 
       const HEAVY_COLOR_THRESHOLD = 25;
       const SHOP_NAME = 'VS DIGITAL WORKS & STATIONERY';
-      const POCKETBASE_URL = 'https://usual-comments-divisions-condos.trycloudflare.com';
-      const POCKETBASE_COLLECTION = 'order';
-
       const LIVE_PORTAL_URL = 'https://krarun-1508.github.io/vsdigitalworks/';
+      const POCKETBASE_URL = 'https://usual-comments-divisions-condos.trycloudflare.com';
       const UPI_STORAGE_KEY = 'vsdw_shop_upi_id';
       const ORDERS_STORAGE_KEY = 'vsdw_order_records_v1';
       const TOKEN_STORAGE_KEY = 'vsdw_token_counter_v1';
@@ -1336,66 +1338,6 @@
         return saved;
       }
       function getOrderRecords() { try { return JSON.parse(safeStorageGet(ORDERS_STORAGE_KEY, '[]')); } catch (e) { return []; } }
-      async function sendOrderToPocketBase(order) {
-        const uploadFiles = [
-          ...docs.map(d => ({ file: d.file, name: d.name })),
-          ...photos.map(p => ({ file: p.sourceFile, name: p.sourceName || p.name }))
-        ];
-
-        if (uploadFiles.length > 10) {
-          throw new Error('Ek order me maximum 10 files upload ho sakti hain. Files ko 10 ya usse kam rakhein.');
-        }
-
-        const items = {
-          token: order.token,
-          ref: order.ref,
-          customer_status: order.status,
-          items_summary: order.itemsSummary,
-          documents: docs.map(d => ({
-            name: d.name,
-            mode: d.mode,
-            total_pages: d.totalPages,
-            selected_pages: d.selectedPages,
-            copies: d.copies,
-            page_count: calcDocItem(d).count,
-            subtotal: calcDocItem(d).subtotal
-          })),
-          photos: photos.map(p => ({
-            name: p.name,
-            source_name: p.sourceName,
-            package: p.packageKey,
-            quantity: p.qty,
-            unit_price: p.price,
-            framing: p.framing
-          }))
-        };
-
-        const formData = new FormData();
-        formData.append('customer_name', order.name);
-        formData.append('phone', order.phone);
-        formData.append('utr', order.utr || '');
-        formData.append('payment_status', 'pending');
-        formData.append('order_status', 'pending');
-        formData.append('print_status', 'queued');
-        formData.append('total_amount', String(order.amount));
-        formData.append('order_items', JSON.stringify(items));
-
-        uploadFiles.forEach(item => {
-          if (item.file instanceof File) formData.append('files', item.file, item.file.name || item.name);
-        });
-
-        const response = await fetch(`${POCKETBASE_URL}/api/collections/${POCKETBASE_COLLECTION}/records`, {
-          method: 'POST',
-          body: formData
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          const detail = result?.data ? Object.values(result.data).map(x => x.message).filter(Boolean).join(', ') : '';
-          throw new Error(detail || result?.message || `PocketBase error (${response.status})`);
-        }
-        return result;
-      }
-
       function saveOrderRecord(r) {
         const list = getOrderRecords();
         list.unshift(r);
@@ -1481,7 +1423,8 @@
 
       // Branded Android Intent UPI URL Builder
       function buildUpiIntentUrl(upiId, amount, refCode, scheme) {
-        const query = `pa=${encodeURIComponent(String(upiId || '').trim())}&pn=${encodeURIComponent(SHOP_NAME)}&am=${encodeURIComponent(Number(amount || 0).toFixed(2))}&cu=INR&tn=${encodeURIComponent('Print ' + String(refCode || 'ORDER').replace(/[^a-zA-Z0-9_-]/g, ''))}`;
+        // Static Merchant UPI query without prefilled am=/tn= to prevent "UPI risk policy" failures
+        const query = `pa=${encodeURIComponent(String(upiId || '').trim())}&pn=${encodeURIComponent(SHOP_NAME)}&cu=INR`;
         const isAndroid = /Android/i.test(navigator.userAgent || '');
         const pkgMap = {
           gpay: 'com.google.android.apps.nbu.paisa.user',
@@ -1530,6 +1473,14 @@
         const v = (document.getElementById('shopUpiIdInput').value || '').trim();
         copyTextSafe(v, 'UPI ID copy ho gaya');
       }
+      function copyPaymentAmount() {
+        const amt = Number(currentPaymentTotal || updateTotalsOnly() || 0);
+        if (amt <= 0) {
+          showToast('Pehle Cart me item add karein');
+          return;
+        }
+        copyTextSafe(String(amt), `Amount ₹${amt} copy ho gaya`);
+      }
 
       function openPaymentModal() {
         const total = updateTotalsOnly();
@@ -1571,12 +1522,7 @@
         modal.style.display = '';
       }
 
-      let orderSubmissionInProgress = false;
-      async function confirmDynamicUpiPayment() {
-        if (orderSubmissionInProgress) return;
-        orderSubmissionInProgress = true;
-        const submitButton = document.querySelector('#paymentModal button[onclick="confirmDynamicUpiPayment()"]');
-        if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Sending Order...'; }
+      function confirmDynamicUpiPayment() {
         const total = currentPaymentTotal || updateTotalsOnly();
         const utr = (document.getElementById('upiUtrInput').value || '').trim();
         const cust = validateCustomerInputs(false, true);
@@ -1606,17 +1552,6 @@
           utr,
           itemsSummary
         };
-        try {
-          const pbRecord = await sendOrderToPocketBase(lastOrderPayload);
-          lastOrderPayload.pocketbaseId = pbRecord.id;
-          showToast('Order Shop Server par successfully bhej diya gaya.');
-        } catch (error) {
-          console.error('PocketBase order upload failed:', error);
-          showToast('Server par order nahi bheja gaya: ' + (error.message || 'Connection error') + '. Kripya shop se sampark karein.');
-        } finally {
-          orderSubmissionInProgress = false;
-          if (submitButton) { submitButton.disabled = false; submitButton.textContent = 'I Have Paid — Generate Token ✓'; }
-        }
         saveOrderRecord(lastOrderPayload);
 
         document.getElementById('routingBadges').innerHTML = badges.join('');
