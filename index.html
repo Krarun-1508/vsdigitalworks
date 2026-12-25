@@ -300,7 +300,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <h3 class="text-sm font-extrabold text-slate-900">Your Print Cart</h3>
-                <p class="text-[11px] text-slate-500">Sabhi items check karein, fir Dynamic UPI pay karein</p>
+                <p class="text-[11px] text-slate-500">Sabhi items check karein, phir order submit karein. Payment counter par hoga.</p>
               </div>
               <div class="relative">
                 <span id="guideBadgeCartAddMore" class="hidden active-guide-badge absolute -top-2.5 -right-1">Step 1</span>
@@ -357,7 +357,7 @@
               <p id="custErrorText" class="hidden text-[10px] font-bold text-red-600">Payment se pehle sahi Naam aur 10-digit Mobile Number daalein.</p>
             </div>
 
-            <button id="cartPayBtn" type="button" onclick="openPaymentModal()" disabled class="hidden">Proceed to Dynamic UPI &rarr;</button>
+            <button id="cartPayBtn" type="button" onclick="openPaymentModal()" disabled class="hidden">Submit Order &rarr;</button>
 
             <div class="pt-1 flex items-center justify-between text-[11px]">
               <span id="savedRecordsCount" class="font-semibold text-slate-500">Saved Records: 0</span>
@@ -444,7 +444,7 @@
     <!-- TRACKING VIEW / DIGITAL SLIP -->
     <section id="trackingView" class="hidden flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-4 pb-6 space-y-3.5">
       <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-4 text-center">
-        <p class="text-xs font-bold text-emerald-800">Dynamic UPI Logged (Verify Soundbox/UTR)</p>
+        <p class="text-xs font-bold text-emerald-800">Order Submitted — Payment Counter par Verify Hoga</p>
         <div class="flex items-center justify-center gap-3 mt-1">
           <span class="text-xs text-slate-600">Token: <strong id="tokenDisplay" class="text-slate-900 text-base">#104</strong></span>
           <span class="text-xs text-slate-600">Amount: <strong id="paidAmountDisplay" class="text-slate-900 text-base">&#8377;0</strong></span>
@@ -479,81 +479,28 @@
       </div>
     </div>
 
-    <!-- PAYMENT MODAL -->
+    <!-- ORDER SUBMISSION MODAL: payment is collected and verified at the shop counter -->
     <div id="paymentModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="bg-white w-full max-w-md max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden">
-        <div class="shrink-0 px-4 pt-3.5 pb-2.5 border-b border-slate-100 flex items-center justify-between">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden">
+        <div class="px-4 pt-3.5 pb-2.5 border-b border-slate-100 flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-extrabold text-slate-900">Dynamic UPI Payment (&#8377;0 Fee)</h3>
-            <p id="modalUpiRef" class="text-[10px] text-slate-500">Ref: VSDW-...</p>
+            <h3 class="text-sm font-extrabold text-slate-900">Submit Print Order</h3>
+            <p id="modalUpiRef" class="text-[10px] text-slate-500">VS Digital Works</p>
           </div>
           <button type="button" onclick="closePaymentModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">&#10005;</button>
         </div>
-        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-2.5 space-y-2.5">
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2 flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600">Total Payable</span>
+        <div class="px-4 py-4 space-y-3">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-600">Order Total</span>
             <span id="modalTotalAmount" class="text-lg font-extrabold text-emerald-700">&#8377;0</span>
           </div>
-          <div class="space-y-1">
-            <label for="shopUpiIdInput" class="block text-[10px] font-bold text-slate-700">Shop UPI ID</label>
-            <div class="flex gap-2">
-              <input id="shopUpiIdInput" type="text" readonly oninput="saveAndRefreshUpi()" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold" />
-              <button type="button" onclick="copyUpiId()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-[11px] font-bold">Copy ID</button>
-            </div>
-            <p id="upiWarningText" class="hidden text-[10px] font-bold text-red-600">Apni real UPI ID daalein.</p>
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
+            <b>Payment counter par karein:</b> Order submit hone ke baad dukaan par apne mobile internet se hamara original merchant QR scan karke payment karein. Shop owner payment verify karke order confirm karega.
           </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2 flex flex-col items-center">
-            <div class="w-40 h-40 rounded-xl bg-white p-1.5 border border-slate-200 flex items-center justify-center"><img id="merchantStaticUpiQr" alt="VS Digital Works Merchant UPI QR" src="data:image/webp;base64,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" class="w-full h-full object-contain" /></div><p class="text-[10px] text-slate-600 text-center mt-2">QR scan karke UPI app mein amount manually enter karein.</p><button type="button" onclick="copyPaymentAmount()" class="mt-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Copy Amount ₹<span id="copyPaymentAmountValue">0</span></button>
-          </div>
-
-          <!-- Highlighted 2x2 Branded UPI App Links (Direct Android intent:// targeting) -->
-          <div id="paymentUpiAppsCard" style="display:none" class="relative rounded-2xl p-2 border-2 border-emerald-400 bg-emerald-50/40 active-guide-ring-emerald space-y-1.5">
-            <div class="flex items-center justify-between px-0.5">
-              <span class="text-xs font-extrabold text-slate-900">Choose Your UPI App to Pay</span>
-              <span class="active-guide-badge active-guide-badge-emerald">Choose App</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <a id="upiLinkGpay" href="#" class="btn-glow flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-                <span class="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                    <path d="M21.35 11.1H12v3.2h5.35c-.23 1.4-1.6 4.1-5.35 4.1-3.22 0-5.85-2.66-5.85-5.9s2.63-5.9 5.85-5.9c1.83 0 3.06.78 3.76 1.45l2.56-2.46C16.68 4.05 14.55 3.1 12 3.1 7.03 3.1 3 7.13 3 12.1s4.03 9 9 9c5.19 0 8.63-3.65 8.63-8.8 0-.59-.06-1.04-.13-1.2z" fill="#4285F4"/>
-                    <path d="M3.15 7.45l2.63 1.93C6.5 7.6 8.99 6.2 12 6.2c1.83 0 3.06.78 3.76 1.45l2.56-2.46C16.68 4.05 14.55 3.1 12 3.1c-3.5 0-6.52 2.02-8.85 4.35z" fill="#EA4335"/>
-                    <path d="M12 21.1c2.48 0 4.56-.82 6.08-2.22l-2.81-2.31c-.76.53-1.78.9-3.27.9-3.73 0-5.11-2.67-5.34-4.05l-2.65 2.04C5.42 18.88 8.46 21.1 12 21.1z" fill="#34A853"/>
-                  </svg>
-                </span>
-                <span class="min-w-0 leading-tight">
-                  <span class="block text-xs font-extrabold text-slate-900">GPay</span>
-                  <span class="block text-[9px] font-semibold text-emerald-700">Tap to Pay</span>
-                </span>
-              </a>
-              <a id="upiLinkPhonepe" href="#" class="btn-glow flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-                <span class="w-8 h-8 rounded-lg bg-[#5f259f] text-white flex items-center justify-center shrink-0 font-extrabold text-sm">Pe</span>
-                <span class="min-w-0 leading-tight">
-                  <span class="block text-xs font-extrabold text-slate-900">PhonePe</span>
-                  <span class="block text-[9px] font-semibold text-emerald-700">Tap to Pay</span>
-                </span>
-              </a>
-              <a id="upiLinkPaytm" href="#" class="btn-glow flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-                <span class="w-8 h-8 rounded-lg bg-[#00baf2] text-white flex items-center justify-center shrink-0 font-extrabold text-[10px]">Paytm</span>
-                <span class="min-w-0 leading-tight">
-                  <span class="block text-xs font-extrabold text-slate-900">Paytm</span>
-                  <span class="block text-[9px] font-semibold text-emerald-700">Tap to Pay</span>
-                </span>
-              </a>
-              <a id="upiLinkBhim" href="#" class="btn-glow flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-                <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-emerald-600 text-white flex items-center justify-center shrink-0 font-extrabold text-[10px]">BHIM</span>
-                <span class="min-w-0 leading-tight">
-                  <span class="block text-xs font-extrabold text-slate-900">BHIM UPI</span>
-                  <span class="block text-[9px] font-semibold text-emerald-700">Tap to Pay</span>
-                </span>
-              </a>
-            </div>
-          </div>
-
-          <input id="upiUtrInput" type="text" placeholder="UTR / Ref No. (Optional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          <p class="text-[11px] text-slate-500">Abhi online payment ya UTR dene ki zarurat nahi hai. Order payment verification tak Pending rahega.</p>
         </div>
-        <div class="shrink-0 px-4 py-2.5 border-t border-slate-200 bg-white">
-          <button type="button" onclick="confirmDynamicUpiPayment()" class="btn-glow w-full py-3 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">I Have Paid &mdash; Generate Token &#10003;</button>
+        <div class="px-4 py-3 border-t border-slate-200 bg-white">
+          <button id="submitOrderBtn" type="button" onclick="confirmDynamicUpiPayment()" class="btn-glow w-full py-3 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">Submit Order &amp; Generate Token</button>
         </div>
       </div>
     </div>
@@ -565,7 +512,7 @@
 
       const HEAVY_COLOR_THRESHOLD = 25;
       const SHOP_NAME = 'VS DIGITAL WORKS & STATIONERY';
-      const POCKETBASE_URL = 'https://usual-comments-divisions-condos.trycloudflare.com';
+      const POCKETBASE_URL = 'https://postcard-steering-seeker-computed.trycloudflare.com';
       const POCKETBASE_COLLECTION = 'order';
       const LIVE_PORTAL_URL = 'https://krarun-1508.github.io/vsdigitalworks/';
       const UPI_STORAGE_KEY = 'vsdw_shop_upi_id';
@@ -802,7 +749,7 @@
           }
         } else if (activeTab === 'cart') {
           if (dockBtn) {
-            dockBtn.textContent = 'Proceed to Dynamic UPI →';
+            dockBtn.textContent = 'Submit Order →';
             dockBtn.disabled = totalItems === 0;
             dockBtn.className = totalItems > 0 && cust.valid
               ? 'btn-glow px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md whitespace-nowrap active-guide-ring-emerald'
@@ -1519,7 +1466,7 @@
         }
         const cust = validateCustomerInputs(true);
         if (!cust.valid) {
-          showToast('Payment se pehle Full Name aur 10-digit Mobile Number bharein');
+          showToast('Order submit karne se pehle Full Name aur 10-digit Mobile Number bharein');
           const target = document.getElementById(cust.name.length < 2 ? 'custNameInput' : 'custPhoneInput');
           if (target) {
             target.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1528,21 +1475,13 @@
           return;
         }
         currentPaymentTotal = total;
-        currentOrderRef = `VSDW-${tokenCounter + 1}-${Date.now().toString().slice(-4)}`;
+        currentOrderRef = `VSDW-${Date.now().toString(36).toUpperCase()}`;
         document.getElementById('modalTotalAmount').textContent = `₹${total}`;
-        document.getElementById('modalUpiRef').textContent = `Ref: ${currentOrderRef} • ${cust.name}`;
-        const input = document.getElementById('shopUpiIdInput');
-        if (!input.value) input.value = getSavedUpiId();
-        document.getElementById('upiUtrInput').value = '';
-        renderDynamicUpiQr();
+        document.getElementById('modalUpiRef').textContent = `Order: ${currentOrderRef} • ${cust.name}`;
         const modal = document.getElementById('paymentModal');
         modal.classList.remove('hidden');
         modal.style.display = 'flex';
         modal.setAttribute('aria-modal', 'true');
-        const upiCard = document.getElementById('paymentUpiAppsCard');
-        if (upiCard) {
-          setTimeout(() => upiCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120);
-        }
       }
 
       function closePaymentModal() {
@@ -1551,11 +1490,21 @@
         modal.style.display = '';
       }
 
-      function confirmDynamicUpiPayment() {
+      async function confirmDynamicUpiPayment() {
         const total = currentPaymentTotal || updateTotalsOnly();
-        const utr = (document.getElementById('upiUtrInput').value || '').trim();
         const cust = validateCustomerInputs(false, true);
-        closePaymentModal();
+        if (!cust.valid) {
+          showToast('Sahi naam aur 10-digit mobile number bharein');
+          return;
+        }
+
+        const submitBtn = document.getElementById('submitOrderBtn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Submitting Order...';
+          submitBtn.classList.add('opacity-60');
+        }
+
         const hasBW = docs.some(d => d.mode === 'bw');
         const hasColor = docs.some(d => d.mode === 'auto_color');
         const hasPhoto = photos.length > 0;
@@ -1564,47 +1513,61 @@
         if (hasColor) badges.push('<span class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">STRICT: Color Printer</span>');
         if (hasPhoto) badges.push('<span class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">HOLD: Glossy Paper</span>');
 
-        tokenCounter += 1;
-        safeStorageSet(TOKEN_STORAGE_KEY, String(tokenCounter));
-        const tokenStr = `#${tokenCounter}`;
         const itemsSummary = [...docs.map(d => `${d.name} (${d.mode === 'bw' ? 'B&W' : 'Color'})`), ...photos.map(p => `${p.name} (HOLD)`)].join(' | ');
         const initialStatus = hasPhoto ? 'Hold: Glossy Paper' : 'Pending Verification';
-
-        lastOrderPayload = {
+        const pendingOrder = {
           date: new Date().toLocaleString('en-IN'),
-          token: tokenStr,
+          token: '',
           ref: currentOrderRef,
           status: initialStatus,
           name: cust.name,
           phone: cust.phone,
           amount: total,
-          utr,
+          utr: '',
           itemsSummary
         };
-        saveOrderRecord(lastOrderPayload);
-        sendOrderToPocketBase(lastOrderPayload)
-          .then(() => showToast('Order Admin Panel par sync ho gaya'))
-          .catch(err => {
-            console.error('PocketBase order sync failed:', err);
-            showToast('Order portal mein save hai, lekin Admin Panel sync fail hua: ' + (err.message || 'Connection error'));
-          });
 
-        document.getElementById('routingBadges').innerHTML = badges.join('');
-        document.getElementById('photoHoldNotification').classList.toggle('hidden', !hasPhoto);
-        document.getElementById('trackingSummaryList').innerHTML = `<div class="flex justify-between gap-2"><span>Customer</span><b class="text-right">${escapeHtml(cust.name)} (${escapeHtml(cust.phone)})</b></div><div class="flex justify-between gap-2"><span>Items</span><b class="text-right">${escapeHtml(itemsSummary)}</b></div>`;
-        document.getElementById('paidAmountDisplay').textContent = `\u20b9${total}`;
-        document.getElementById('tokenDisplay').textContent = tokenStr;
-        document.getElementById('utrDisplay').textContent = utr ? `UTR: ${utr}` : `Ref: ${currentOrderRef}`;
-        document.getElementById('trackingStatusPill').textContent = initialStatus;
-        document.getElementById('orderView').classList.add('hidden');
-        document.getElementById('trackingView').classList.remove('hidden');
-        updateActiveGuides(false);
+        try {
+          // PocketBase hook generates the official daily token on the server.
+          const savedRecord = await sendOrderToPocketBase(pendingOrder);
+          const serverToken = String(savedRecord.customer_token || '').trim();
+          if (!/^VSDW&S\d{4}$/.test(serverToken)) {
+            throw new Error('PocketBase se official order token nahi mila. Admin Panel record check karein; dobara submit na karein.');
+          }
+
+          pendingOrder.token = serverToken;
+          pendingOrder.token_date = savedRecord.token_date || '';
+          saveOrderRecord(pendingOrder);
+          lastOrderPayload = pendingOrder;
+          closePaymentModal();
+
+          document.getElementById('routingBadges').innerHTML = badges.join('');
+          document.getElementById('photoHoldNotification').classList.toggle('hidden', !hasPhoto);
+          document.getElementById('trackingSummaryList').innerHTML = `<div class="flex justify-between gap-2"><span>Customer</span><b class="text-right">${escapeHtml(cust.name)} (${escapeHtml(cust.phone)})</b></div><div class="flex justify-between gap-2"><span>Items</span><b class="text-right">${escapeHtml(itemsSummary)}</b></div><div class="flex justify-between gap-2"><span>Payment</span><b class="text-right">Counter par verify hoga</b></div>`;
+          document.getElementById('paidAmountDisplay').textContent = `₹${total}`;
+          document.getElementById('tokenDisplay').textContent = serverToken;
+          document.getElementById('utrDisplay').textContent = 'Payment: Shop counter par original QR se';
+          document.getElementById('trackingStatusPill').textContent = 'Pending Verification';
+          document.getElementById('orderView').classList.add('hidden');
+          document.getElementById('trackingView').classList.remove('hidden');
+          updateActiveGuides(false);
+          showToast('Order Admin Panel par submit ho gaya. Payment counter par verify hoga.');
+        } catch (err) {
+          console.error('PocketBase order submission failed:', err);
+          showToast('Order submit nahi hua: ' + (err.message || 'Connection error'));
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Order & Generate Token';
+            submitBtn.classList.remove('opacity-60');
+          }
+        }
       }
 
       function sendOrderToWhatsApp() {
         if (!lastOrderPayload) return;
         const r = lastOrderPayload;
-        const text = `*${SHOP_NAME}*\nToken: *${r.token}*\nStatus: ${r.status || 'Pending Verification'}\nName: ${r.name}\nPhone: ${r.phone}\nAmount: Rs.${r.amount}\nUTR: ${r.utr || 'Soundbox'}\nItems: ${r.itemsSummary}`;
+        const text = `*${SHOP_NAME}*\nToken: *${r.token}*\nStatus: ${r.status || 'Pending Verification'}\nName: ${r.name}\nPhone: ${r.phone}\nAmount: Rs.${r.amount}\nPayment: Shop counter par verify hoga\nItems: ${r.itemsSummary}`;
         window.open(`https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
       }
 
