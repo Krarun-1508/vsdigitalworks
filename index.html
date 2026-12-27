@@ -1460,7 +1460,9 @@
         openNextDocConfig();
       }
 
+      let singleURL='';
       function openNextDocConfig() {
+        if(singleURL){URL.revokeObjectURL(singleURL);singleURL=''}
         if (!configQueue.length) {
           configCurrent = null;
           document.getElementById('docConfigModal').classList.add('hidden');
@@ -1473,6 +1475,10 @@
         if (!configCurrent) return openNextDocConfig();
         configCurrent._colors=new Set(configCurrent.colorPages??(configCurrent.mode==='bw'?[]:configCurrent.pages.map(p=>p.pageNum)));
         byId('docConfigModal').classList.toggle('isPDF',!!configCurrent.pdfMix);
+        const singleImage=!configCurrent.pdfMix&&!configCurrent.word;
+        if(singleImage)singleURL=URL.createObjectURL(configCurrent.file);
+        byId('docConfigModal').classList.toggle('oneImage',singleImage);
+        byId('docConfigModal').querySelector('.overflow-y-auto').scrollTop=0;
         thumbStart=0;
         byId('cfgConfirmBtn').textContent=configQueue.length?'Next file →':activeTab==='cart'?'Save changes ✓':'Add to cart →';
         configCurrent._workingPages = [...configCurrent.selectedPages];
@@ -1644,6 +1650,7 @@ function renderConfigPages() {
             renderConfigPages();
             updateConfigSummary();
           };
+          if(singleURL&&tile.querySelector('img')){tile.querySelector('img').src=singleURL;tile.onclick=null;tile.tabIndex=-1;tile.setAttribute('aria-label','Image preview')}
           tile.setAttribute('aria-pressed',String(selected));grid.appendChild(tile);
         });thumbPage();
       }
@@ -1806,9 +1813,25 @@ function renderConfigPages() {
         const size=innerHeight>=790?4:innerHeight>=660?3:innerHeight>=550?2:1;
         cartStart=pageView('cartItemsList','cartNav',cartStart+dir*size,size)
       }
+      function fitSingle(){
+        const g=byId('cfgThumbGrid');
+        if(!g.clientHeight||g.dataset.single!=='true')return;
+        const b=Array.from(g.children).find(b=>b.style.display!=='none'),im=b?.querySelector('img');
+        if(!im?.naturalWidth)return;
+        const ratio=im.naturalWidth/im.naturalHeight;
+        const w=Math.min(g.clientWidth,Math.max(120,(g.clientHeight-44)*ratio+16));
+        b.style.setProperty('--tw',Math.round(w)+'px');
+        b.style.setProperty('--th',Math.min(g.clientHeight,Math.round((w-16)/ratio+44))+'px');
+      }
+      new ResizeObserver(fitSingle).observe(document.getElementById('cfgThumbGrid'));
       function thumbPage(dir=0){
         const size=innerHeight>=680?6:3;
-        thumbStart=pageView('cfgThumbGrid','thumbNav',thumbStart+dir*size,size)
+        thumbStart=pageView('cfgThumbGrid','thumbNav',thumbStart+dir*size,size);
+        const grid=byId('cfgThumbGrid'),n=Math.min(size,grid.children.length-thumbStart);
+        grid.style.gridTemplateColumns='repeat('+Math.max(1,Math.min(3,n))+',minmax(0,1fr))';
+        grid.dataset.single=String(n===1);
+        grid.querySelectorAll('img').forEach(im=>im.onload=fitSingle);
+        fitSingle();requestAnimationFrame(fitSingle)
       }
       window.addEventListener('resize',()=>{if(configCurrent)thumbPage();if(activeTab==='cart')cartPage()});
       function renderCartView() {
@@ -2951,5 +2974,12 @@ header{display:none}
 #photoSection>div:first-child>div:nth-child(4)>div:first-child button{font-size:10px}
 #docConfigModal .overflow-y-auto{gap:4px}
 }
+</style><style>/* VSDW preview 1.4.5 */
+#cfgThumbGrid[data-single=true] button{align-self:center;justify-self:center;width:var(--tw,100%);height:var(--th,100%);max-height:100%;max-width:100%;box-sizing:border-box}
+#cfgThumbGrid[data-single=true] button img{object-fit:contain!important;object-position:center;height:calc(100% - 27px);width:100%}
+#docConfigModal.oneImage #cfgRangeInput,#docConfigModal.oneImage #cfgModeBanner+div>div:first-child{display:none}
+#docConfigModal.oneImage #cfgModeBanner+div{justify-content:center}
+#docConfigModal.oneImage #cfgThumbGrid button{cursor:default}
+@media(max-height:480px){#docConfigModal.oneImage #cfgThumbGrid{grid-row:1/5}}
 </style></body>
 </html>
