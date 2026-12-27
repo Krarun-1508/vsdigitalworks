@@ -1794,10 +1794,19 @@
         switchTab('bw');
       }
 
-      // Same-origin PocketBase server. When hosting the two HTML files elsewhere,
-      // replace API_ORIGIN with your authorized stable HTTPS server URL. No secret belongs in HTML.
-      const API_ORIGIN='https://produced-plaza-distance-sparc.trycloudflare.com';
-      const API_BASE=API_ORIGIN.replace(/\/$/,'')+'/api/vsdw';
+      // The backend is pinned for one visit. Reload after a tunnel change.
+      const bridgeOrigin = fetch('./vsdw-url.json?ts='+Date.now(), {cache:'no-store',redirect:'error',credentials:'omit'})
+        .then(async response => {
+          if (!response.ok) return '';
+          const {origin} = await response.json();
+          if(typeof origin!=='string'||!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin)) return '';
+          return origin+'/api/vsdw';
+        }).catch(()=>'');
+      async function shopEndpoint(){
+        const base=await bridgeOrigin;
+        if(!base) throw Error('Shop offline. Reload the page.');
+        return base;
+      }
       let serverReady=false,draftPromise=null,draftKey='';
       const stages=new Map();
       let idCards=[],idSides={front:null,back:null},idBusy={front:false,back:false},idEpoch={front:0,back:0};
@@ -1806,6 +1815,7 @@
       const cap=(v,min,max)=>Math.max(min,Math.min(max,v));
       const hex=(n)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
       async function api(path,data){
+        const API_BASE=await shopEndpoint();
         const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
         try{
           const response=await fetch(API_BASE+path,{method:data===undefined?'GET':'POST',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',signal:controller.signal});
@@ -1827,7 +1837,8 @@
         }).catch(e=>{draftPromise=null;throw e;});
         return draftPromise;
       }
-      function uploadFile(state){
+      async function uploadFile(state){
+        const API_BASE=await shopEndpoint();
         return new Promise((resolve,reject)=>{
           const xhr=new XMLHttpRequest(),form=new FormData();form.append('key',draftKey);form.append('client_file_id',state.clientId);form.append('source',state.file,state.file.name);
           xhr.open('POST',API_BASE+'/upload');xhr.timeout=180000;
