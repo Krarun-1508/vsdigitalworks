@@ -388,9 +388,9 @@
           </div>
           <div class="min-w-0">
             <h1 class="text-xs sm:text-sm font-extrabold tracking-wide bg-gradient-to-r from-amber-200 via-amber-300 to-orange-300 bg-clip-text text-transparent leading-tight uppercase truncate">
-              VS DIGITAL WORKS &amp; STATIONERY
+              VS DIGITAL WORKS <small>&amp; STATIONERY</small>
             </h1>
-            <p class="text-[9px] text-slate-300 font-medium truncate">Self-Service Print Portal &bull; Pay at Counter</p>
+            <p class="text-[9px] text-slate-300 font-medium truncate">Pay at counter</p>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -495,7 +495,7 @@
             <label for="docFileInput" class="cursor-pointer block">
               <p id="docUploadTitle" class="text-sm font-bold text-slate-900">Upload B&amp;W Files (PDF, Word, JPG, PNG)</p>
               <p id="docUploadSubtitle" class="text-[11px] text-slate-500 mt-0.5">PDF/Word/JPG/PNG • Max 20 MB/file • PDF up to 300 pages</p>
-              <span class="mt-2.5 inline-block px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-sm">+ Choose Files from Phone</span>
+              <span class="mt-2.5 inline-block px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-sm">+ Choose files</span>
             </label>
           </div>
 
@@ -578,73 +578,55 @@
         </section>
 
         <!-- ID Card: two sides on a single A4 sheet -->
-        <section id="idSection" class="hidden space-y-2.5">
-          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-extrabold text-slate-900">ID Card Print</h3><p class="text-[11px] text-slate-500">Front &amp; back • Single-sided A4 sheet</p></div>
-              <span class="px-2 py-1 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">A4 • 2 sides</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div class="border-2 border-dashed border-slate-300 bg-slate-50 rounded-xl p-2 text-center">
-                <input id="idFrontInput" class="hidden" type="file" accept=".jpg,.jpeg,.png,.pdf" onchange="loadIdSide('front',this)">
-                <label for="idFrontInput" class="cursor-pointer block"><span class="text-xs font-bold">Front Side</span><span id="idFrontThumb" class="id-thumb">Choose front</span><span class="inline-block mt-1 px-2 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">+ Select Front</span></label>
-                <p id="idFrontName" class="text-[10px] text-slate-500 truncate mt-1">JPG, PNG, PDF</p>
-                <button type="button" onclick="rotateId('front')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold mt-1">↻ Rotate</button>
-                <button type="button" onclick="clearIdSide('front')" class="px-2 py-1 text-rose-600 text-[10px] font-bold">Remove</button>
-              </div>
-              <div class="border-2 border-dashed border-slate-300 bg-slate-50 rounded-xl p-2 text-center">
-                <input id="idBackInput" class="hidden" type="file" accept=".jpg,.jpeg,.png,.pdf" onchange="loadIdSide('back',this)">
-                <label for="idBackInput" class="cursor-pointer block"><span class="text-xs font-bold">Back Side</span><span id="idBackThumb" class="id-thumb">Choose back</span><span class="inline-block mt-1 px-2 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">+ Select Back</span></label>
-                <p id="idBackName" class="text-[10px] text-slate-500 truncate mt-1">JPG, PNG, PDF</p>
-                <button type="button" onclick="rotateId('back')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold mt-1">↻ Rotate</button>
-                <button type="button" onclick="clearIdSide('back')" class="px-2 py-1 text-rose-600 text-[10px] font-bold">Remove</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <label class="text-[11px] font-bold text-slate-700">Print Type
-                <select id="idMode" onchange="renderIdPreview()" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-2 text-xs"><option value="bw">Black &amp; White</option><option value="color">Color</option></select>
-              </label>
-              <label class="text-[11px] font-bold text-slate-700">Copies (A4 sheets)
-                <input id="idCopies" type="number" min="1" max="99" value="1" oninput="renderIdPreview()" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-2 text-xs">
-              </label>
-              <label class="text-[11px] font-bold text-slate-700">Card width (mm)
-                <input id="idWidth" type="number" min="30" max="90" step="0.1" value="85.6" oninput="renderIdPreview()" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-2 text-xs">
-              </label>
-              <label class="text-[11px] font-bold text-slate-700">Card height (mm)
-                <input id="idHeight" type="number" min="20" max="130" step="0.1" value="54" oninput="renderIdPreview()" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-2 text-xs">
-              </label>
-            </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 space-y-2">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-[11px] font-extrabold text-slate-800">A4 Print Preview</span>
-                <span class="text-[10px] text-slate-500 font-bold">210 × 297 mm</span>
-              </div>
-              <div id="idA4Preview" class="id-paper">
-                <div id="idA4Front" class="id-card-box">FRONT</div>
-                <div id="idA4Back" class="id-card-box">BACK</div>
-              </div>
-              <p class="text-[10px] text-slate-500">Dono sides ek hi A4 page par original card size ke hisaab se fit hongi. Upload ki hui image mein extra background ho to crop karke upload karein.</p>
-            </div>
-            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-              <div><span class="text-xs font-bold">Estimated total</span><p class="text-[10px] text-slate-500">B/W ya Color: ₹5 / A4 sheet</p></div><strong id="idSubtotal" class="text-lg text-emerald-700">₹5</strong>
-            </div>
-            <button id="idAddBtn" type="button" onclick="addIdCard()" disabled class="btn-glow w-full py-2.5 rounded-xl bg-brand-600 disabled:bg-slate-300 text-white text-xs font-extrabold">+ Add ID Card to Cart</button>
-  
-          </div>
-          <div id="idList" class="space-y-2"></div>
-        </section>
-
-        <!-- Cart & Checkout Section -->
+        <section id="idSection" class="hidden" data-step="1">
+<div class="itop"><strong id="ititle"></strong><span id="istep"></span></div>
+<div id="sides"><div class="ipair"><article id="sidefront">
+<label for="idFrontInput"><strong>Front side</strong><span id="idFrontThumb" class="id-thumb"></span><span class="pick"></span></label>
+<input hidden type="file" accept=".jpg,.jpeg,.png,.pdf" id="idFrontInput" onchange="loadIdSide('front',this)">
+<input hidden type="file" capture="environment" accept="image/*" id="camfront" onchange="loadIdSide('front',this)">
+<button class="cam" onclick="byId('camfront').click()">Camera</button>
+<p id="idFrontName"></p>
+<div class="tools"><button onclick="rotateId('front')">↻ Rotate</button><button onclick="cropStart('front')">Crop</button><button onclick="clearIdSide('front')">Remove</button></div></article><article id="sideback">
+<label for="idBackInput"><strong>Back side</strong><span id="idBackThumb" class="id-thumb"></span><span class="pick"></span></label>
+<input hidden type="file" accept=".jpg,.jpeg,.png,.pdf" id="idBackInput" onchange="loadIdSide('back',this)">
+<input hidden type="file" capture="environment" accept="image/*" id="camback" onchange="loadIdSide('back',this)">
+<button class="cam" onclick="byId('camback').click()">Camera</button>
+<p id="idBackName"></p>
+<div class="tools"><button onclick="rotateId('back')">↻ Rotate</button><button onclick="cropStart('back')">Crop</button><button onclick="clearIdSide('back')">Remove</button></div></article></div>
+<button id="same" onclick="cropStart(idSides.front?'back':'front',true)"></button><button id="swap" onclick="swapId()">⇄ &nbsp; Swap front &amp; back</button>
+<p class="hint" id="ihint" aria-live="polite"></p></div>
+<div id="paperStep">
+<div class="pgrid"><button id="paperBtn" onclick="largeSheet()"><div id="idA4Preview" class="id-paper"><div id="idA4Front" class="id-card-box"></div><div id="idA4Back" class="id-card-box"></div></div>View full A4 ↗</button>
+<div class="iset"><b>Print type</b>
+<select hidden id="idMode"><option value="bw">B/W</option><option value="color">Color</option></select>
+<div class="duo"><button onclick="idType('bw')">B/W</button><button onclick="idType('color')">Color</button></div>
+<b>Copies</b><div class="qty"><button aria-label="One less copy" onclick="stepID(-1)">−</button><input id="idCopies" aria-label="ID copies" type="number" min="1" max="99" value="1" inputmode="numeric" oninput="renderIdPreview()"><button aria-label="One more copy" onclick="stepID(1)">+</button></div>
+<button id="sizeBtn" onclick="sizeEdit()"></button></div></div>
+<div class="icost"><span>₹5 per A4 sheet</span><strong id="idSubtotal"></strong></div>
+<button onclick="idStep(1)">‹ Edit photos</button>
+<p class="hint">Front aur back ek hi A4 sheet par print honge.</p></div>
+<button id="idAddBtn" hidden></button><div hidden id="idList"></div></section>
+<dialog id="sizeDialog" class="idDialog"><h3>Card size in mm</h3>
+<label>Width (30–90)<input id="idWidth" type="number" min="30" max="90" step=".1" value="85.6" required></label>
+<label>Height (20–130)<input id="idHeight" type="number" min="20" max="130" step=".1" value="54" required></label>
+<button onclick="byId('idWidth').value=85.6;byId('idHeight').value=54">Reset to standard size</button>
+<div class="duo"><button onclick="byId('sizeDialog').close()">Cancel</button><button class="go" onclick="sizeSave()">Apply</button></div></dialog>
+<dialog class="idDialog" id="sheetDialog"><h3>A4 • 210 × 297 mm</h3><div id="bigPaper"></div><button class="go" onclick="byId('sheetDialog').close()">Done</button></dialog>
+<dialog id="cropBox" class="idDialog"><h3 id="cropHead">Crop ID</h3><p>Tap the sheet to locate your ID. Drag below to adjust.</p><div class="imap"><canvas id="mapID"></canvas><div><button onclick="crop.rotation=(crop.rotation+90)%360;crop.x=crop.y=0;cropDraw()">↻ Rotate</button><button onclick="crop.x=crop.y=0;zoomID(100)">Reset</button></div></div>
+<canvas id="cropView"></canvas><label>Zoom<input id="cropZoom" type="range" min="100" max="2000" value="100" oninput="zoomID(this.value)"><span id="zoomRead"></span></label>
+<div class="duo"><button onclick="byId('cropBox').close()">Cancel</button><button id="cropGo" class="go" onclick="cropSave()">Use crop</button></div></dialog>
+<!-- Cart & Checkout Section -->
         <section id="cartSection" class="hidden space-y-2.5">
+          <div id="checkoutSteps"><button onclick="checkoutStep('review')">‹ Cart</button><strong>1 &nbsp; Print cart</strong><span>→</span><strong>2 &nbsp; Your details</strong></div>
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-sm font-extrabold text-slate-900">Your Print Cart</h3>
-                <p class="text-[11px] text-slate-500">Sabhi items check karein, phir order submit karein. Payment counter par hoga.</p>
+                <h3 class="text-sm font-extrabold text-slate-900">Review your files</h3>
+                <p class="text-[11px] text-slate-500">Payment at shop counter</p>
               </div>
               <div class="relative">
                 <span id="guideBadgeCartAddMore" class="hidden active-guide-badge absolute -top-2.5 -right-1">Step 1</span>
-                <button id="cartAddMoreBtn" type="button" onclick="switchTab('bw')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">+ Add More</button>
+                <button id="cartAddMoreBtn" type="button" onclick="switchTab(docs.at(-1)?.mode==='auto_color'?'color':'bw')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">+ Add More</button>
               </div>
             </div>
 
@@ -656,7 +638,7 @@
               <p id="cartPhotoHoldNotice" class="hidden text-red-700 font-extrabold">Photo Hold Alert: Shop owner ko boliye glossy paper dalne ko.</p>
             </div>
 
-            <div id="cartItemsList" class="space-y-2"></div>
+            <div id="cartItemsList" class="space-y-2"></div><nav id="cartNav" class="vsNav" hidden><button onclick="cartPage(-1)">‹ Prev</button><span aria-live="polite"></span><button onclick="cartPage(1)">Next ›</button></nav>
 
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1 text-xs">
               <div class="flex justify-between text-slate-600"><span>Documents</span><span id="cartDocsSummary" class="font-bold text-slate-900">0 pg</span></div>
@@ -680,7 +662,7 @@
                   <label for="custNameInput" class="text-[11px] font-bold text-slate-700">Full Name *</label>
                   <span class="text-[10px] font-semibold text-slate-400">Min 2 letters</span>
                 </div>
-                <input id="custNameInput" type="text" placeholder="Apna naam likhein (e.g., Rahul Kumar)" oninput="validateCustomerInputs(false)"
+                <input id="custNameInput" type="text" placeholder="Full name" oninput="validateCustomerInputs(false)"
                   class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600" />
               </div>
               <div>
@@ -756,7 +738,7 @@
           <button type="button" onclick="cancelDocConfigModal()" class="w-8 h-8 rounded-full bg-slate-200 text-slate-800 font-bold">&#10005;</button>
         </div>
         <div class="p-4 overflow-y-auto space-y-3 flex-1 min-h-0">
-          <div id="cfgModeBanner" class="px-3 py-2 rounded-xl text-xs font-bold border bg-slate-100 text-slate-900 border-slate-300"></div>
+          <div id="cfgModeBanner"  class="px-3 py-2 rounded-xl text-xs font-bold border bg-slate-100 text-slate-900 border-slate-300"></div>
           <div class="flex items-center justify-between gap-2">
             <div class="flex gap-1.5">
               <button type="button" onclick="cfgSelectAll()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Select All</button>
@@ -769,7 +751,8 @@
               <button type="button" onclick="cfgChangeCopies(1)" class="w-6 h-6 rounded-lg bg-white font-bold text-sm shadow-sm">+</button>
             </div>
           </div>
-          <input id="cfgRangeInput" type="text" oninput="cfgRangeChanged(this.value)" placeholder="1-3, 5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          <div id="mixBar"><button onclick="mixAll(false)">All B/W</button><button onclick="mixAll(true)">All Color</button><button onclick="mixRanges()">Mixed print</button></div>
+          <input aria-label="Page range"  id="cfgRangeInput" type="text" oninput="cfgRangeChanged(this.value)" placeholder="1-3, 5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
           <div id="wordOptions" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-2">
             <p class="text-[11px] font-bold text-amber-900">Word preview is approximate. Actual layout and page count depend on shop conversion.</p>
             <pre id="wordTextPreview" class="word-preview"></pre>
@@ -778,14 +761,14 @@
               <label id="wordColorLabel" class="text-[11px] font-bold">Estimated color rate<select id="wordColorEstimate" onchange="changeWordEstimate()" class="w-full p-2 border border-slate-300 rounded-lg bg-white mt-1"><option value="heavy">Heavy ₹20</option><option value="light">Light ₹10</option></select></label>
             </div>
           </div>
-          <div id="cfgThumbGrid" class="grid grid-cols-3 gap-2"></div>
+          <div id="cfgThumbGrid" class="grid grid-cols-3 gap-2"></div><nav id="thumbNav" class="vsNav" hidden><button onclick="thumbPage(-1)">‹ Prev</button><span aria-live="polite"></span><button onclick="thumbPage(1)">Next ›</button></nav>
           <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5">
             <span id="cfgRangeInfo" class="text-[11px] font-semibold text-emerald-700">0 page selected</span>
             <span id="cfgSubtotal" class="text-base font-extrabold text-slate-900">&#8377;0</span>
           </div>
         </div>
         <div class="px-4 py-3 border-t border-slate-200 bg-white flex gap-2 shrink-0">
-          <button type="button" onclick="cancelDocConfigModal()" class="px-4 py-3 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Keep All Pages</button>
+          <button type="button" onclick="cancelDocConfigModal()" class="px-4 py-3 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Keep original</button>
           <button type="button" id="cfgConfirmBtn" onclick="confirmDocConfigModal()" class="flex-1 py-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Save &amp; Done &#10003;</button>
         </div>
       </div>
@@ -905,8 +888,16 @@
         if (inp) inp.click();
       }
 
+      let cartStart=0,thumbStart=0;
+      function checkoutStep(step){
+        document.body.dataset.checkout=step;
+        byId('mainScrollPane').scrollTop=0;
+        updateActiveGuides(false);
+        if(step==='details')byId('custNameInput').focus({preventScroll:true});
+      }
       function switchTab(tab) {
         activeTab = tab;
+        document.body.dataset.tab=tab;document.body.dataset.checkout='review';cartStart=0;
         const activeClass = 'py-2 px-1 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex flex-col items-center justify-center gap-0.5';
         const inactiveClass = 'py-2 px-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex flex-col items-center justify-center gap-0.5';
         document.getElementById('tabBwBtn').className = tab === 'bw' ? activeClass : inactiveClass;
@@ -929,6 +920,7 @@
         }
         const pane = document.getElementById('mainScrollPane');
         if (pane) pane.scrollTop = 0;
+        if(tab==='cart'&&idCards.length&&!docs.length&&!photos.length){byId('cartAddMoreBtn').onclick=()=>switchTab('id')}else byId('cartAddMoreBtn').onclick=()=>switchTab(docs.at(-1)?.mode==='auto_color'?'color':'bw');
         if (tab === 'photo') renderPhotoSheetPreview();
         if (tab === 'id') renderIdPreview();
         if (tab === 'orders') renderOrdersList();
@@ -945,7 +937,7 @@
 
       function handleDockPrimaryAction() {
         if (activeTab === 'cart') {
-          openPaymentModal();
+          if(document.body.dataset.checkout==='review')checkoutStep('details');else openPaymentModal();
         } else if (activeTab === 'photo' && uploadedPhotoDataUrl) {
           addSelectedPhotoItem();
         } else if (activeTab === 'orders') {
@@ -1100,12 +1092,22 @@
           }
         }
 
-        if (allowScroll && guideKey && guideKey !== _lastGuideKey && scrollTarget) {
+        if(activeTab==='cart'){
+          const review=document.body.dataset.checkout==='review';
+          dockBtn.disabled=review?false:(!totalItems||!serverReady||!cust.valid);
+          dockBtn.textContent=review?(totalItems?'Your details →':'Choose files'):(!serverReady?'Offline':'Review order →');
+          if(!totalItems)dockBtn.onclick=()=>switchTab('bw');else dockBtn.onclick=handleDockPrimaryAction;
+          hideGuideBadge('guideBadgeDockBtn');hideGuideBadge('guideBadgeCustDetails');
+        }else{
+          dockBtn.onclick=handleDockPrimaryAction;
+          if(!totalItems && ['bw','color'].includes(activeTab)){dockBtn.disabled=true;dockBtn.textContent='Cart empty'}
+        }
+        if (activeTab!=='cart' && allowScroll && guideKey && guideKey !== _lastGuideKey && scrollTarget) {
           setTimeout(() => {
             scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }, 80);
         }
-        _lastGuideKey = guideKey;
+        if(activeTab==='id')idUI();_lastGuideKey = guideKey;
       }
 
       // Photo Framing & Package Controls
@@ -1308,7 +1310,7 @@
           const context = canvas.getContext('2d');
           if (!context) throw new Error('Canvas unavailable');
           await page.render({ canvasContext: context, canvas, viewport: vp }).promise;
-          const inkCoverage = mode === 'auto_color' ? analyzeCanvasInkCoverage(canvas) : 0;
+          const inkCoverage = analyzeCanvasInkCoverage(canvas);
           return {
             pageNum,
             dataUrl: canvas.toDataURL('image/jpeg', 0.65),
@@ -1409,7 +1411,7 @@
               const doc = {
                 id: nextId++,
                 name: file.name,
-                file,
+                pdfMix:kind==="pdf",file,
                 mimeType: file.type,
                 word, wordHeavy:true,
                 size: file.size,
@@ -1465,6 +1467,10 @@
         const id = configQueue.shift();
         configCurrent = docs.find(d => d.id === id) || null;
         if (!configCurrent) return openNextDocConfig();
+        configCurrent._colors=new Set(configCurrent.colorPages??(configCurrent.mode==='bw'?[]:configCurrent.pages.map(p=>p.pageNum)));
+        byId('docConfigModal').classList.toggle('isPDF',!!configCurrent.pdfMix);
+        thumbStart=0;
+        byId('cfgConfirmBtn').textContent=configQueue.length?'Next file →':activeTab==='cart'?'Save changes ✓':'Add to cart →';
         configCurrent._workingPages = [...configCurrent.selectedPages];
         configCurrent._workingCopies = configCurrent.copies || 1;
         byId('wordOptions').classList.toggle('hidden',!configCurrent.word);
@@ -1490,7 +1496,68 @@
         updateConfigSummary();
       }
 
-      function renderConfigPages() {
+      function isColour(d,n){return d.pdfMix&&d.colorPages?d.colorPages.includes(n):d.mode!=='bw'}
+function printGroups(d,fileId){
+ return ['bw','color'].map(mode=>({kind:'document',fileId,mode,copies:d.copies,totalPages:d.totalPages,pages:d.selectedPages.filter(n=>isColour(d,n)===(mode==='color')).map(n=>({number:n,ink:mode==='bw'?'bw':d.pages[n-1].colorClass}))})).filter(g=>g.pages.length)
+}
+function mixLabel(d){
+ const c=d.selectedPages.filter(n=>isColour(d,n)).length;
+ return !c?'B/W':c===d.selectedPages.length?'Color':(d.selectedPages.length-c)+' B/W + '+c+' Color'
+}
+function mixStatus(){
+ const d=configCurrent,sel=d._workingPages,n=sel.filter(x=>d._colors.has(x)).length;
+ byId('cfgModeBanner').textContent=(sel.length-n)+' B/W  ·  '+n+' Color  ·  '+(d.totalPages-sel.length)+' skipped';
+ [...byId('mixBar').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(!sel.length?-1:n===0?0:n===sel.length?1:2))));
+}
+function mixUpdate(){
+ const d=configCurrent;d._workingPages.sort((a,b)=>a-b);
+ byId('cfgRangeInput').value=compressPages(d._workingPages);
+ renderConfigPages();updateConfigSummary()
+}
+function mixAll(col){
+ const d=configCurrent;d._workingPages=d.pages.map(p=>p.pageNum);d._colors=new Set(col?d._workingPages:[]);mixUpdate()
+}
+function mixPick(pg){
+ const d=configCurrent,n=pg.pageNum,dialog=byId('pagePick');
+ byId('pickNo').textContent='Page '+n+' of '+d.totalPages;
+ byId('pickImg').src=pg.dataUrl||'';byId('pickImg').hidden=!pg.dataUrl;
+ [...dialog.querySelectorAll('button[data-pick]')].forEach(b=>{
+ const type=b.dataset.pick;
+ b.setAttribute('aria-pressed',String(type===(!d._workingPages.includes(n)?'skip':d._colors.has(n)?'color':'bw')));
+ if(type==='color'){b.disabled=!!pg.renderFailed;b.textContent=b.disabled?'No preview':'Color ₹'+(pg.colorClass==='heavy'?20:10)}
+ b.onclick=()=>{d._workingPages=d._workingPages.filter(x=>x!==n);if(type!=='skip')d._workingPages.push(n);if(type==='color')d._colors.add(n);else d._colors.delete(n);dialog.close();mixUpdate()}
+ });dialog.showModal()
+}
+function compressPages(arr){
+ const a=[...arr].sort((a,b)=>a-b),out=[];
+ for(let i=0;i<a.length;i++){let n=a[i];while(a[i+1]===a[i]+1)i++;out.push(n===a[i]?n:n+'-'+a[i])}
+ return out.join(', ')
+}
+function mixRanges(){
+ const d=configCurrent;
+ byId('colourNums').value=compressPages(d._workingPages.filter(n=>d._colors.has(n)));
+ byId('skipNums').value=compressPages(d.pages.map(p=>p.pageNum).filter(n=>!d._workingPages.includes(n)));
+ byId('mixErr').textContent='';byId('rangePick').showModal()
+}
+function mixApply(){
+ const d=configCurrent;
+ function parse(id){
+  const text=byId(id).value.trim(),set=new Set();
+  if(text)for(const part of text.split(',')){
+   const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+   if(!m||+m[1]<1||+(m[2]||m[1])>d.totalPages||+(m[2]||m[1])<+m[1])throw Error('Use pages 1 to '+d.totalPages+' only. Example: 1, 3-5');
+   for(let i=+m[1];i<=+(m[2]||m[1]);i++)set.add(i)
+  }return set
+ }
+ try{
+  const colors=parse('colourNums'),skip=parse('skipNums');
+  if([...colors].some(n=>skip.has(n)))throw Error('A page cannot be both Color and Skip.');
+  if(skip.size===d.totalPages)throw Error('Choose at least one page.');
+  d._colors=colors;d._workingPages=d.pages.map(p=>p.pageNum).filter(n=>!skip.has(n));byId('rangePick').close();mixUpdate()
+ }catch(e){byId('mixErr').textContent=e.message}
+}
+
+function renderConfigPages() {
         if (!configCurrent) return;
         const grid = document.getElementById('cfgThumbGrid');
         grid.innerHTML = '';
@@ -1503,7 +1570,13 @@
           tile.type = 'button';
           tile.className = `border rounded-xl p-1.5 text-[10px] font-bold flex flex-col items-center gap-1 ${selected ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-500 opacity-75'}`;
           tile.innerHTML = `${pg.dataUrl ? `<img src="${pg.dataUrl}" class="w-full h-14 object-cover rounded-lg border border-slate-200" />` : `<div class="w-full h-14 rounded-lg bg-slate-100 flex items-center justify-center text-[10px]">P${pageNum}</div>`}<span>P${pageNum} ${selected ? '✓' : ''}</span><span class="px-1.5 py-0.5 rounded-full text-[8px] font-extrabold ${isHeavy ? 'bg-amber-200 text-amber-950' : 'bg-slate-200 text-slate-800'}">${rateLabel}</span>`;
-          tile.onclick = () => {
+          if(configCurrent.pdfMix){
+            const col=configCurrent._colors.has(pageNum);
+            tile.dataset.ink=!selected?'skip':col?'color':'bw';
+            tile.lastElementChild.textContent=!selected?'Skip':col?'Color ₹'+(pg.renderFailed?'?':pg.colorClass==='heavy'?20:10):'B/W ₹5';
+            tile.setAttribute('aria-label','Page '+pageNum+' '+tile.lastElementChild.textContent);
+            tile.onclick=()=>mixPick(pg);
+          }else tile.onclick = () => {
             configCurrent._workingPages = selected
               ? configCurrent._workingPages.filter(n => n !== pageNum)
               : [...configCurrent._workingPages, pageNum].sort((a, b) => a - b);
@@ -1511,15 +1584,15 @@
             renderConfigPages();
             updateConfigSummary();
           };
-          grid.appendChild(tile);
-        });
+          tile.setAttribute('aria-pressed',String(selected));grid.appendChild(tile);
+        });thumbPage();
       }
 
       function calcDocItem(d) {
         const copies = d.copies || 1;
         let perCopy = 0;
         d.selectedPages.forEach(num => {
-          if (d.mode === 'bw') {
+          if (!isColour(d,num)) {
             perCopy += 5;
           } else {
             const pg = d.pages.find(p => p.pageNum === num);
@@ -1533,16 +1606,17 @@
         if (!configCurrent) return;
         const count = configCurrent._workingPages.length;
         const copies = configCurrent._workingCopies;
+        if(configCurrent.pdfMix)mixStatus();
         let perCopy = 0;
         configCurrent._workingPages.forEach(num => {
-          if (configCurrent.mode === 'bw') {
+          if (configCurrent.pdfMix?!configCurrent._colors.has(num):configCurrent.mode==='bw') {
             perCopy += 5;
           } else {
             const pg = cfgPages().find(p => p.pageNum === num);
             perCopy += (pg && pg.colorClass === 'heavy') ? 20 : 10;
           }
         });
-        document.getElementById('cfgRangeInfo').textContent = `${count} page selected × ${copies} copies`;
+        document.getElementById('cfgRangeInfo').textContent = `${count} page${count===1?"":"s"} × ${copies} cop${copies===1?"y":"ies"}`;
         document.getElementById('cfgSubtotal').textContent = `₹${perCopy * copies}`;
       }
 
@@ -1584,6 +1658,7 @@
             configCurrent.pages=cfgPages().slice();configCurrent.totalPages=configCurrent.pages.length;
             configCurrent.wordHeavy=configCurrent._workingWordHeavy;
           }
+          if(configCurrent.pdfMix)configCurrent.colorPages=[...configCurrent._colors].filter(n=>configCurrent._workingPages.includes(n));
           configCurrent.selectedPages = [...configCurrent._workingPages];
           configCurrent.copies = configCurrent._workingCopies;
           configCurrent.customRange = document.getElementById('cfgRangeInput').value;
@@ -1597,7 +1672,8 @@
           showToast('Kam se kam ek page select karein');
           return;
         }
-        finishCurrentDocConfig(true);
+        if(configCurrent.pdfMix&&configCurrent._workingPages.some(n=>configCurrent._colors.has(n)&&configCurrent.pages[n-1].renderFailed)){showToast('Preview missing. Select B/W or skip that page.');return}
+        const last=!configQueue.length;finishCurrentDocConfig(true);if(last&&activeTab!=='cart')switchTab('cart');
       }
       function cancelDocConfigModal() {
         if (!configCurrent) {
@@ -1616,7 +1692,7 @@
         totalAmount+=idCards.reduce((n,c)=>n+c.price*c.copies,0);
         const totalItems = docs.length + photos.length + idCards.length;
         byId('cartIdSummary').textContent=totalIdSheets+' sheet(s)';
-        byId('cartEstimateNote').classList.toggle('hidden',!docs.some(d=>d.word)&&!idCards.length);
+        byId('cartEstimateNote').classList.toggle('hidden',!docs.some(d=>d.word));
         document.getElementById('barTotal').textContent = `\u20b9${totalAmount}`;
         document.getElementById('barMeta').textContent = `${totalPages} pg(s) \u2022 ${totalPhotoSets} photo(s) \u2022 ${totalIdSheets} ID`;
         document.getElementById('cartBadgeCount').textContent = `${totalItems} item${totalItems === 1 ? '' : 's'}`;
@@ -1657,12 +1733,30 @@
         validateCustomerInputs(false);
       }
 
+      function pageView(id,bar,start,size){
+        const list=Array.from(byId(id).children),n=list.length;
+        start=Math.min(Math.max(0,Math.floor(start/size)*size),Math.max(0,Math.floor((n-1)/size)*size));
+        list.forEach((el,i)=>el.style.display=i>=start&&i<start+size?'':'none');
+        const nav=byId(bar);nav.hidden=n<=size;
+        nav.children[0].disabled=start===0;nav.children[2].disabled=start+size>=n;
+        nav.children[1].textContent=(start+1)+'–'+Math.min(n,start+size)+' of '+n;
+        return start;
+      }
+      function cartPage(dir=0){
+        const size=innerHeight>=790?4:innerHeight>=660?3:innerHeight>=550?2:1;
+        cartStart=pageView('cartItemsList','cartNav',cartStart+dir*size,size)
+      }
+      function thumbPage(dir=0){
+        const size=innerHeight>=680?6:3;
+        thumbStart=pageView('cfgThumbGrid','thumbNav',thumbStart+dir*size,size)
+      }
+      window.addEventListener('resize',()=>{if(configCurrent)thumbPage();if(activeTab==='cart')cartPage()});
       function renderCartView() {
         const items = [
           ...idCards.map(idItemHtml),
           ...docs.map(d => {
             const c = calcDocItem(d);
-            return `<div class="bg-slate-50 border rounded-2xl p-2.5 flex justify-between items-center text-xs gap-2"><div class="min-w-0"><b class="block truncate">${escapeHtml(d.name)}</b><p class="text-slate-500 text-[11px]">${d.mode === 'bw' ? 'B&W' : 'Color'} &bull; ${c.count}pg &times; ${d.copies} = \u20b9${c.subtotal}</p></div><div class="flex items-center gap-2 shrink-0"><button onclick="reopenDocConfig(${d.id})" class="text-slate-700 font-bold underline">Edit</button><button onclick="removeDoc(${d.id});renderCartView()" class="text-rose-600 font-bold">Remove</button></div></div>`;
+            return `<div class="bg-slate-50 border rounded-2xl p-2.5 flex justify-between items-center text-xs gap-2"><div class="min-w-0"><b class="block truncate">${escapeHtml(d.name)}</b><p class="text-slate-500 text-[11px]">${mixLabel(d)} &bull; ${c.count}pg &times; ${d.copies} = \u20b9${c.subtotal}</p></div><div class="flex items-center gap-2 shrink-0"><button onclick="reopenDocConfig(${d.id})" class="text-slate-700 font-bold underline">Edit</button><button onclick="removeDoc(${d.id});renderCartView()" class="text-rose-600 font-bold">Remove</button></div></div>`;
           }),
           ...photos.map(p => {
             const fx = Number(p.framing?.x || 0);
@@ -1672,7 +1766,7 @@
           })
         ];
         document.getElementById('cartItemsList').innerHTML = items.length ? items.join('') : '<p class="text-center text-xs text-slate-400 py-4">Cart khali hai.</p>';
-        document.getElementById('cartRoutingAlert').classList.toggle('hidden', items.length === 0);
+        cartPage();document.getElementById('cartRoutingAlert').classList.toggle('hidden', items.length === 0);
         document.getElementById('cartPhotoHoldNotice').classList.toggle('hidden', photos.length === 0);
       }
 
@@ -1771,10 +1865,11 @@
           await stageOrderFiles();
           const idOf=f=>{const v=stages.get(f);if(!v?.serverId)throw Error('File upload incomplete.');return v.serverId;};
           const items=[
-            ...docs.map(d=>({kind:'document',fileId:idOf(d.file),mode:d.mode==='bw'?'bw':'color',copies:d.copies,totalPages:d.totalPages,pages:d.selectedPages.map(n=>({number:n,ink:d.mode==='bw'?'bw':d.pages.find(p=>p.pageNum===n)?.colorClass}))})),
+            ...docs.flatMap(d=>printGroups(d,idOf(d.file))),
             ...photos.map(p=>({kind:'photo',fileId:idOf(p.sourceFile),copies:p.qty,packageKey:p.packageKey,framing:p.framing})),
             ...idCards.map(c=>({kind:'id',front:idOf(c.front.file),back:idOf(c.back.file),mode:c.mode,copies:c.copies,width:c.width,height:c.height,frontRotation:c.front.rotation,backRotation:c.back.rotation}))
           ];
+          if(items.length>40)throw Error('Too many print groups. Split your order.');
           btn.textContent='Submitting order…';
           const r=await api('/submit',{key:draftKey,name:cust.name,phone:cust.phone,items});
           if(!/^VSDW-\d{8}-[A-Z2-9]{12}$/.test(r.token||''))throw Error('Server token not available. Retry with the same order.');
@@ -1811,7 +1906,7 @@
         nextProbe=setTimeout(()=>{if(!document.hidden) refreshConnection()},ms);
       }
       function networkLost(reason){
-        liveBase='';serverReady=false;
+        liveBase='';serverReady=false;if(activeTab==='cart')updateActiveGuides(false);
         const seconds=[2,5,12,30,60][Math.min(failCount++,4)];
         showNetwork('Offline',reason+' • Retry in '+seconds+'s. Local preview available. Submit paused.');
         scheduleProbe(seconds*1000);
@@ -1841,7 +1936,7 @@
           const base=config.origin+'/api/vsdw';
           const data=await getHealth(base+'/rates','Shop API',12000);
           if(data?.version!=='2.0'||typeof data?.rates?.bw!=='number')throw Error('Invalid shop rates');
-          liveBase=base;serverReady=true;failCount=0;showNetwork('Online');scheduleProbe(90000);
+          liveBase=base;serverReady=true;if(activeTab==='cart')updateActiveGuides(false);failCount=0;showNetwork('Online');scheduleProbe(90000);
           return true;
         }catch(e){networkLost(e.message);return false}
       }
@@ -1930,7 +2025,7 @@
       function renderStage(){
         const target=byId('stageProgress');if(!target)return;const all=[...stages.values()],total=all.reduce((n,s)=>n+s.total,0),loaded=all.reduce((n,s)=>n+s.loaded,0);
         const pending=all.filter(s=>['queued','uploading'].includes(s.status)).length,failed=all.filter(s=>s.status==='error').length,pct=total?Math.round(loaded/total*100):0;
-        target.classList.toggle('hidden',!all.length);byId('stageText').textContent=failed?(serverReady?'Upload failed • Tap Retry':'Upload paused • Retry once online'):pending?'Background upload • '+pct+'%':'Upload complete • '+all.length+' file(s)';byId('stageBar').style.width=pct+'%';byId('stageRetry').classList.toggle('hidden',!failed);
+        target.classList.toggle('hidden',!pending&&!failed);byId('stageText').textContent=failed?(serverReady?'Upload failed • Tap Retry':'Upload paused • Retry once online'):pending?'Background upload • '+pct+'%':'Upload complete • '+all.length+' file(s)';byId('stageBar').style.width=pct+'%';byId('stageRetry').classList.toggle('hidden',!failed);
       }
       function pruneStages(){
         if(docPreviewBusy||photoBusy||idBusy.front||idBusy.back)return;
@@ -2038,7 +2133,7 @@
         const file=input.files?.[0];input.value='';
         if(!file)return;
         if(!['image','pdf'].includes(fileKind(file))||!file.size||file.size>20*1024*1024){showToast('JPG/PNG ya single-page PDF (max 20 MB) select karein.');return;}
-        const epoch=++idEpoch[side];idBusy[side]=true;idSides[side]=null;stageFile(file);renderIdPreview();
+        const epoch=++idEpoch[side];idBusy[side]=true;renderIdPreview();
         try{
           const data=await imageForFile(file);
           if(idEpoch[side]===epoch)idSides[side]={file,data,rotation:0};
@@ -2063,28 +2158,122 @@
         if(gray)img.style.filter='grayscale(1)';
         el.appendChild(img);
       }
-      function renderIdPreview(){
+      function idStep(n){byId('idSection').dataset.step=String(n);byId('mainScrollPane').scrollTop=0;renderIdPreview()}
+function idType(v){byId('idMode').value=v;renderIdPreview()}
+function stepID(d){byId('idCopies').value=cap((parseInt(byId('idCopies').value)||0)+d,1,99);renderIdPreview()}
+function swapId(){[idSides.front,idSides.back]=[idSides.back,idSides.front];renderIdPreview()}
+function idUI(){
+ const second=byId('idSection').dataset.step==='2',s=idSettings(),busy=idBusy.front||idBusy.back,ready=idSides.front&&idSides.back&&!busy;
+ byId('ititle').textContent=second?'Check your ID print':'Add both sides';
+ byId('istep').textContent=second?'Step 2 of 2':'Step 1 of 2';
+ for(const k of ['front','back']){
+  const el=byId('side'+k),ok=!!idSides[k];
+  el.classList.toggle('filled',ok);el.classList.toggle('pickNext',!ok&&!busy&&(k==='front'||!!idSides.front));
+  el.querySelector('.pick').textContent=ok?'Replace':'Choose file';
+  el.querySelectorAll('button').forEach(b=>b.disabled=busy);
+ }
+ byId('swap').disabled=busy||!(idSides.front||idSides.back);
+ byId('same').hidden=busy||!!idSides.front===!!idSides.back;byId('same').textContent=idSides.front?'Crop back from same file':'Crop front from same file';
+ byId('ihint').textContent=busy?'Preparing preview…':ready?'Check all four corners. Crop extra background if needed.':'JPG, PNG or single-page PDF • Up to 20 MB per side';
+ document.querySelectorAll('.iset .duo button').forEach((b,i)=>b.setAttribute('aria-pressed',String(s.mode===(i?'color':'bw'))));
+ byId('sizeBtn').textContent=(s.width===85.6&&s.height===54?'Standard':'Custom')+' · Edit\n'+s.width+' × '+s.height+' mm';
+ if(activeTab!=='id')return;
+ const b=byId('dockPrimaryBtn'),cart=docs.length+photos.length+idCards.length;
+ b.disabled=busy||!!(second&&(!ready||!s.valid));
+ b.textContent=second?'Add to cart · ₹'+(s.valid?s.copies*s.price:'—'):ready?'Preview A4 →':!idSides.front?'Choose front':'Choose back';
+ b.onclick=()=>{if(second)addIdCard();else if(ready)idStep(2);else byId(idSides.front?'idBackInput':'idFrontInput').click()};
+ byId('dockItemPill').onclick=()=>{if(activeTab==='id'&&cart)openCartView()};
+}
+document.querySelectorAll('.idDialog').forEach(d=>document.body.appendChild(d));let oldSize;
+function sizeEdit(){oldSize=idSettings();byId('sizeDialog').showModal()}
+function sizeSave(){if(!byId('idWidth').reportValidity()||!byId('idHeight').reportValidity())return;oldSize=null;byId('sizeDialog').close();renderIdPreview()}
+byId('sizeDialog').onclose=()=>{if(oldSize){byId('idWidth').value=oldSize.width;byId('idHeight').value=oldSize.height;renderIdPreview()}};
+function largeSheet(){const clone=byId('idA4Preview').cloneNode(true);clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));byId('bigPaper').replaceChildren(clone);byId('sheetDialog').showModal()}
+let crop=null;
+async function cropStart(k,other=false){
+ const obj=idSides[other?(k==='front'?'back':'front'):k],img=new Image(),source=obj.source||{file:obj.file,data:obj.data};
+ img.src=source.data;await img.decode();
+ const c=byId('cropView'),s=idSettings();c.width=Math.round(960*Math.min(1,s.width/s.height));c.height=Math.round(960*Math.min(1,s.height/s.width));
+ crop={k,source,img,x:0,y:0,rotation:obj.source?0:obj.rotation};
+ byId('cropHead').textContent='Crop '+k+' side';
+ byId('cropZoom').value=100;byId('cropBox').showModal();cropDraw()
+}
+function cropDraw(){
+ if(!crop)return;
+ const c=byId('cropView'),ctx=c.getContext('2d'),{img,rotation}=crop,swap=rotation%180!==0;
+ const scale=Math.min(c.width/(swap?img.height:img.width),c.height/(swap?img.width:img.height))*byId('cropZoom').value/100;
+ const w=(swap?img.height:img.width)*scale,h=(swap?img.width:img.height)*scale,mx=Math.max(0,(w-c.width)/2),my=Math.max(0,(h-c.height)/2);
+ crop.x=cap(crop.x,-mx,mx);crop.y=cap(crop.y,-my,my);crop.scale=scale;crop.w=w;crop.h=h;
+ ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.save();ctx.translate(c.width/2+crop.x,c.height/2+crop.y);ctx.rotate(rotation*Math.PI/180);ctx.drawImage(img,-img.width*scale/2,-img.height*scale/2,img.width*scale,img.height*scale);ctx.restore();
+ const m=byId('mapID'),u=m.getContext('2d'),f=420/Math.max(w,h);
+ m.width=Math.round(w*f);m.height=Math.round(h*f);u.save();u.translate(m.width/2,m.height/2);u.rotate(rotation*Math.PI/180);u.drawImage(img,-img.width*scale*f/2,-img.height*scale*f/2,img.width*scale*f,img.height*scale*f);u.restore();u.strokeStyle='#ef5327';u.lineWidth=6;u.strokeRect(m.width/2-(crop.x+c.width/2)*f,m.height/2-(crop.y+c.height/2)*f,c.width*f,c.height*f);
+ byId('zoomRead').textContent=(byId('cropZoom').value/100).toFixed(2)+'×'
+}
+function pointID(e){
+ if(!crop)return;
+ const r=e.target.getBoundingClientRect();
+ if(+byId('cropZoom').value===100){zoomID(300)}
+ crop.x=(.5-(e.clientX-r.left)/r.width)*crop.w;crop.y=(.5-(e.clientY-r.top)/r.height)*crop.h;cropDraw()
+}
+byId('mapID').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);pointID(e)};
+byId('mapID').onpointermove=e=>{if(e.target.hasPointerCapture(e.pointerId))pointID(e)};
+function zoomID(v){
+ const z=byId('cropZoom');z.value=v;
+ const factor=z.value/(crop.zoom||100);crop.zoom=+z.value;crop.x*=factor;crop.y*=factor;cropDraw()
+}
+byId('cropView').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);crop.drag=[e.clientX,e.clientY,crop.x,crop.y]};
+byId('cropView').onpointermove=e=>{if(!crop?.drag||!e.target.hasPointerCapture(e.pointerId))return;let [x,y,u,v]=crop.drag;crop.x=u+(e.clientX-x)*e.target.width/e.target.clientWidth;crop.y=v+(e.clientY-y)*e.target.height/e.target.clientHeight;cropDraw()};
+byId('cropBox').onclose=()=>{crop=null;byId('cropView').width=1;byId('mapID').width=1};
+async function cropSave(){
+ const state=crop,btn=byId('cropGo'),src=state.source.file,m=byId('cropView'),{rotation,x,y,scale,img}=state;
+ btn.disabled=true;btn.textContent='Saving…';
+ let task,url;
+ try{
+  const c=document.createElement('canvas'),f=2.5;
+  c.width=Math.round(m.width*f);c.height=Math.round(m.height*f);
+  const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);
+  ctx.translate((x+m.width/2)*f,(y+m.height/2)*f);ctx.rotate(rotation*Math.PI/180);
+  const w=img.width*scale*f,h=img.height*scale*f;
+  if(fileKind(src)==='pdf'){
+   const lib=await getLocalPdfLib();task=lib.getDocument({data:await src.arrayBuffer(),useWasm:false,isEvalSupported:false,useSystemFonts:true});
+   const pdf=await task.promise,page=await pdf.getPage(1),base=page.getViewport({scale:1}),viewport=page.getViewport({scale:w/base.width});
+   const t=ctx.getTransform().translate(-w/2,-h/2);ctx.resetTransform();
+   await page.render({canvasContext:ctx,canvas:c,viewport,transform:[t.a,t.b,t.c,t.d,t.e,t.f]}).promise;
+  }else{
+   const full=new Image();url=URL.createObjectURL(src);full.src=url;await full.decode();
+   ctx.imageSmoothingQuality='high';ctx.drawImage(full,-w/2,-h/2,w,h)
+  }
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.97));
+  if(!blob||blob.size>20971520)throw Error();
+  const file=new File([blob],'ID-'+state.k+'.jpg',{type:'image/jpeg'}),data=await imageForFile(file);
+  if(crop!==state)return;
+  idSides[state.k]={file,data,rotation:0,source:state.source};byId('cropBox').close();pruneStages();renderIdPreview();
+ }catch(e){byId('cropHead').textContent='Crop failed • Try again'}
+ finally{if(url)URL.revokeObjectURL(url);btn.disabled=false;btn.textContent='Use crop';if(task)await task.destroy()}
+}
+
+function renderIdPreview(){
         const s=idSettings(),w=cap(s.width||85.6,30,90),h=cap(s.height||54,20,130),gray=s.mode==='bw';
         for(const side of ['front','back']){
           const capital=side[0].toUpperCase()+side.slice(1);
           const thumb=byId('id'+capital+'Thumb'),paper=byId('idA4'+capital);
-          thumb.style.aspectRatio=w+'/'+h;
+          thumb.style.aspectRatio='85.6/54';
           paper.style.width=(w/210*100)+'%';paper.style.height=(h/297*100)+'%';
           paper.style.left=((side==='front'? (210-2*w-8)/2 : (210-2*w-8)/2+w+8)/210*100)+'%';
-          paintIdBox(thumb,idSides[side],w/h,gray);paintIdBox(paper,idSides[side],w/h,gray);
+          paintIdBox(thumb,idSides[side],85.6/54,false);paintIdBox(paper,idSides[side],w/h,gray);
           byId('id'+capital+'Name').textContent=idBusy[side]?'Preparing preview…':idSides[side]?.file.name||'JPG, PNG, PDF';
         }
         byId('idSubtotal').textContent=s.valid?'₹'+s.price*s.copies:'Check size / copies';
-        byId('idAddBtn').disabled=!(s.valid&&idSides.front&&idSides.back&&!idBusy.front&&!idBusy.back);
+        byId('idAddBtn').disabled=!(s.valid&&idSides.front&&idSides.back&&!idBusy.front&&!idBusy.back);idUI();
       }
       function addIdCard(){
         const s=idSettings();
         if(!s.valid||!idSides.front||!idSides.back||idBusy.front||idBusy.back){showToast('Front, back aur valid size/copies select karein.');return;}
         idCards.push({...s,id:nextId++,front:{...idSides.front},back:{...idSides.back}});
-        idSides={front:null,back:null};renderIdPreview();renderAll();showToast('ID Card Cart mein add ho gaya.');
+        stageFile(idSides.front.file);stageFile(idSides.back.file);idSides={front:null,back:null};idStep(1);switchTab('cart');
       }
       function removeId(id){idCards=idCards.filter(c=>c.id!==id);pruneStages();renderAll();}
-      function editId(id){const c=idCards.find(c=>c.id===id);if(!c)return;if(idSides.front||idSides.back||idBusy.front||idBusy.back){showToast('Pehle current ID draft add ya remove karein.');return;}idSides={front:{...c.front},back:{...c.back}};byId('idWidth').value=c.width;byId('idHeight').value=c.height;byId('idCopies').value=c.copies;byId('idMode').value=c.mode;idCards=idCards.filter(x=>x.id!==id);switchTab('id');renderIdPreview();}
+      function editId(id){const c=idCards.find(c=>c.id===id);if(!c)return;if(idSides.front||idSides.back||idBusy.front||idBusy.back){showToast('Pehle current ID draft add ya remove karein.');return;}idSides={front:{...c.front},back:{...c.back}};byId('idWidth').value=c.width;byId('idHeight').value=c.height;byId('idCopies').value=c.copies;byId('idMode').value=c.mode;idCards=idCards.filter(x=>x.id!==id);switchTab('id');idStep(1);}
       function idItemHtml(c){return '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 flex items-center justify-between text-xs gap-2"><div class="min-w-0"><b>ID Card • Front + Back</b><p class="text-slate-500 text-[11px]">'+(c.mode==='bw'?'B/W':'Color')+' • '+c.width+' × '+c.height+' mm • '+c.copies+' A4 sheet(s) • ₹'+c.price*c.copies+'</p></div><div class="flex gap-2 shrink-0"><button onclick="editId('+c.id+')" class="text-slate-700 font-bold underline">Edit</button><button onclick="removeId('+c.id+')" class="text-rose-600 font-bold">Remove</button></div></div>';}
       // Initialize App
       selectPhotoPackage('passport');
@@ -2338,5 +2527,182 @@ new ResizeObserver(schedule).observe(p);new MutationObserver(schedule).observe(p
 }
 })();
 </script>
+<style>/* VSDW mobile 1.3 */.itop,.icost,.duo,.qty,.ipair,.pgrid,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.itop{margin:8px 2px 16px;font-size:18px;color:#131d37}
+.itop span{font-size:11px;color:#456183;background:#edf2fa;padding:6px 10px;border-radius:15px}
+#idSection{font-size:13px;color:#182441}
+#idSection button,.idDialog button,.pick{border-radius:11px;min-height:40px;background:#ebf1fa;padding:7px;font-weight:700;width:100%;color:#20365b}
+.ipair,.pgrid{align-items:stretch;display:grid;grid-template-columns:1fr 1fr}
+.ipair article,.iset,.idDialog{border:1px solid #d6dfeb;background:white;border-radius:17px;padding:10px;text-align:center;min-width:0}
+.ipair label{cursor:pointer}
+.ipair p{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:10px;margin-top:6px;color:#52657b}
+.ipair .pickNext{border-color:#dc9c14;box-shadow:0 0 0 2px #ffdd7c}
+.ipair .id-thumb{background:#f3f6fb;color:#667793;font-size:11px}
+.ipair article:not(.filled) .id-thumb:before{content:'+';font-size:25px;margin-right:5px}
+.ipair .pick{display:grid;place-items:center;margin:8px 0}
+.ipair .pickNext .pick,.idDialog .go,#idSection button[aria-pressed=true]{background:#142345;color:white}
+.tools{flex-wrap:wrap;gap:4px;margin-top:6px}
+#idSection .tools button{font-size:11px;padding:4px;min-height:34px;flex:1;white-space:nowrap}
+#idSection .tools button:last-child{flex-basis:100%;background:#fff0f2;color:#af2545}
+.ipair article:not(.filled) .tools,[data-step="1"] #paperStep,[data-step="2"] #sides,#swap:disabled,[data-tab=id] #dockMeta{display:none}
+#idSection #swap,#idSection #same{margin-top:8px;color:#1d5089}
+#idSection .hint{font-size:12px;color:#546983;text-align:center;margin:12px 5px}
+#idSection .icost{background:#eef9f6;color:#046246;border-radius:12px;padding:12px;margin:12px 0}
+.icost strong{font-size:20px}
+#idSection #paperBtn{padding:10px;font-size:12px}
+#paperBtn .id-paper{margin-bottom:10px}
+.iset{display:flex;flex-direction:column;gap:10px;justify-content:center;text-align:left}
+.iset .duo,.qty{gap:3px}
+#idCopies{min-width:0;width:100%;text-align:center;font-size:16px}
+#idSection #sizeBtn{white-space:pre-line;font-size:12px}
+.idDialog{margin:auto;width:min(94vw,420px);color:#182441;padding:16px;font-size:13px;max-height:96dvh}
+.idDialog::backdrop{background:#10192ddd}
+.idDialog h3{font-size:17px;font-weight:bold;margin-bottom:10px}
+.idDialog label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.idDialog input{width:55%;font-size:16px;border:1px solid #bac9dd;border-radius:10px;padding:8px}
+.idDialog .duo{margin-top:12px}
+#bigPaper .id-paper{width:min(100%,50dvh);margin:10px auto}
+#cropView{display:block;max-height:44dvh;max-width:100%;margin:10px auto;touch-action:none;outline:2px solid #d9a132}
+[data-tab=id] #dockItemPill{color:#265193;text-decoration:underline;cursor:pointer}
+@media(max-height:680px){.itop{margin:0 0 6px;font-size:15px}.ipair article,.iset{padding:6px}.ipair .filled .cam,.ipair .filled p{display:none}#idSection .hint{font-size:10px;margin:6px}.iset{gap:4px}#idSection .icost{padding:5px;margin:5px 0}#idSection #swap{min-height:32px;margin-top:6px}}
+.imap{display:flex;justify-content:center;gap:18px;align-items:center;margin:10px 0}
+.imap div{display:grid;gap:6px}
+#mapID{max-width:48%;max-height:23dvh;touch-action:none;cursor:crosshair;box-shadow:0 1px 9px #0f172a2b}
+#cropBox #cropView{max-height:32dvh}
+#cropBox input{padding:0}
+#cropBox button:disabled{opacity:.5}
+@media(max-height:580px){#cropBox{padding:8px}#cropBox h3{margin:2px}#cropBox label,.imap,#cropBox .duo{margin:4px 0}#cropBox #cropView{max-height:28dvh}}
+[data-tab=id]:has(#idSection[data-step="2"]) #orderView>div:first-child{display:none!important}
+[data-tab=id] #mainScrollPane{padding-bottom:0;margin-top:3px}
+#paperBtn .id-paper{width:min(100%,calc(23dvh - 6px))}
+#idSection [hidden]{display:none!important}
+@media(max-height:680px){
+#paperStep .hint{margin:4px}
+#idSection .iset button{min-height:34px;padding:4px}
+#idSection .iset{font-size:12px;gap:3px}
+#idSection #paperBtn{padding:5px}
+#idSection #paperBtn .id-paper{width:min(100%,19dvh)}
+#idSection .ipair .id-thumb{width:min(100%,25dvh);margin:4px auto}
+}
+@media(max-height:500px) and (orientation:landscape){
+[data-tab=id] header,[data-tab=id] #orderView>div:first-child,#idSection .hint,.ipair p{display:none!important}
+[data-tab=id] .ipair article{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-items:center}
+[data-tab=id] .ipair article label{grid-row:1/3}
+#idSection .tools button{min-height:26px}
+#cropBox[open]{width:96vw;display:grid;grid-template-columns:34% 64%;gap:4px}
+#cropBox h3,#cropBox p,.imap{grid-column:1}
+#cropBox #cropView{grid-column:2;grid-row:1/4;max-height:57dvh;margin:auto}
+#mapID{max-height:36dvh}
+#cropBox label{grid-column:1}
+#cropBox .duo{grid-column:2}
+}
+#idSection:has(#same:not([hidden])) #swap{background:transparent;margin-top:0}
+#idSection:has(#same:not([hidden])) .hint{display:none}
+#idSection .ipair:has(.filled) .cam{display:none}
+#idSection .ipair:has(.filled) article:not(.filled) .cam{display:block}
+#idSection:has(#same:not([hidden])) .ipair .filled p{display:none}
+#idSection:has(#same:not([hidden])) .ipair .tools button{min-height:32px}
+@media(max-height:660px){#idSection:has(#same:not([hidden])) #swap{display:none}}
+#idSection button:focus-visible,.idDialog button:focus-visible{outline:2px solid #d99400;outline-offset:1px}
+header>div:nth-child(2),#docUploadTriggerBtn,#guideBadgeDockBtn,#guideBadgeCartAddMore{display:none!important}
+header h1{font:800 clamp(12px,3.4vw,16px)/1.2 Arial!important;letter-spacing:.25px;white-space:normal!important}
+header h1 small{display:block;font-size:.78em;letter-spacing:1px}
+header p{display:none}header{padding:10px 12px!important;border-radius:0 0 18px 18px!important}
+header>div:first-child{gap:4px!important}header>div:first-child>div:last-child{gap:5px!important}
+#openCard{font-size:12px;padding:0 8px}
+#orderView{padding:10px!important}
+#orderView>div:first-child button{padding:10px 1px;min-width:0}
+#orderView>div:first-child button.bg-white{background:#17213e;color:white}
+#orderView>div:first-child button.bg-white span{color:#fff}
+#docUploadZone label{padding:clamp(14px,5vh,52px) 0}
+#docUploadZone label:before{content:'↑';display:block;margin:0 auto 12px;width:44px;background:#ffdf7c;border-radius:14px;font:700 30px/44px Arial;color:#18213e}
+#docUploadZone label span{font-size:14px;padding:12px 25px}
+#docUploadSubtitle{max-width:245px;margin:6px auto}
+#docSection:has(#docList>div) label,#docSection:has(#docLoading:not(.hidden)) label{padding:0}
+#docSection:has(#docList>div) label:before,#docSection:has(#docList>div) label p,#docSection:has(#docLoading:not(.hidden)) #docUploadZone{display:none}
+#docSection:has(#docList>div) label span{margin:0}
+#dockPrimaryBtn:disabled{background:#e6ebf3;color:#48556a;box-shadow:none}
+#stageProgress,#connectionNotice{padding:5px 9px!important;margin-top:4px!important;font-size:11px;line-height:1.3}
+#bottomActionDock{padding:10px 12px max(10px,env(safe-area-inset-bottom))!important}
+#dockPrimaryBtn{min-height:43px}
+#checkoutSteps,.vsNav:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:700}
+#checkoutSteps{justify-content:center;padding:8px;background:#edf1f8;color:#57677e;border-radius:14px}
+#checkoutSteps strong{padding:9px 14px;border-radius:10px}
+[data-checkout=review] #checkoutSteps strong:first-of-type,[data-checkout=details] #checkoutSteps strong:last-of-type{background:#152040;color:#ffdc73}
+[data-checkout=details] #checkoutSteps strong:first-of-type,[data-checkout=details] #checkoutSteps span,[data-checkout=review] #checkoutSteps button{display:none}
+#checkoutSteps button,.vsNav button{border-radius:10px;background:#edf2fa;padding:8px 12px;min-height:36px;color:#1a2a51}
+.vsNav button:disabled{opacity:.4}
+[data-tab=cart] #orderView>div:first-child,#cartRoutingAlert>div:first-child,#cartSection>div:last-child>div:last-child,[data-checkout=review] #custDetailsCard,[data-checkout=details] #cartSection>div:last-child>div:not(#custDetailsCard),[data-checkout=details] #cartNav{display:none!important}
+#cartSection>div:last-child{padding:12px}
+#cartSection>div:last-child>*{margin-top:8px}
+#cartSection>div:last-child>div:first-child{margin-top:0}
+#cartRoutingAlert:has(p.hidden){display:none}
+#cartAddMoreBtn{white-space:nowrap;min-height:40px;color:#1745a0}
+#cartItemsList>div{padding:10px;margin-top:6px;min-height:62px}
+#cartItemsList button{min-height:34px;padding:2px}
+#cartItemsList b{max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cartItemsList>div>div:first-child{min-width:0}
+#cartItemsList+nav+div>div{display:none}
+#cartItemsList+nav+div>div:last-child{display:flex;border:none;padding:0}
+#custDetailsCard{margin:0!important;padding:12px}
+#custDetailsCard input,#cfgRangeInput{font-size:16px;min-width:0}
+#docConfigModal{height:var(--fit);align-items:center;padding:0}
+#docConfigModal>div{max-height:100%;height:min(100%,850px);border-radius:18px}
+#docConfigModal>div>div:first-child{background:#151e39;color:white;padding:10px 15px}
+#cfgStepBadge{background:none;color:#ffdc73;padding:0}
+#cfgDocTitle{color:white}
+#docConfigModal .overflow-y-auto{padding:12px;display:flex;flex-direction:column;gap:9px}
+#docConfigModal .overflow-y-auto>*{margin:0;flex:none}
+#docConfigModal .overflow-y-auto>#cfgThumbGrid{flex:1;min-height:115px;grid-auto-rows:minmax(0,1fr)}
+#cfgThumbGrid button{position:relative;min-width:0;min-height:0;overflow:hidden;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px;font-size:11px;padding:5px}
+#cfgThumbGrid img,#cfgThumbGrid button>div{height:calc(100% - 24px);object-fit:contain;background:white;border:none}
+#cfgThumbGrid button[aria-pressed=true]{background:#eaf9f4;border:1.5px solid #08936d}
+#cfgThumbGrid button[aria-pressed=true]:after{content:'✓';color:white;background:#05795b;position:absolute;top:5px;right:5px;width:19px;line-height:19px;border-radius:50%}
+#cfgConfirmBtn{background:#047857;color:white;outline:2px solid #e4ad32;outline-offset:1px}
+#cfgRangeInput{height:39px}
+#cfgModeBanner{font-size:11px}
+#wordOptions:not(.hidden)~#cfgThumbGrid{min-height:116px!important;flex:none!important}
+#wordTextPreview{max-height:55px}
+#docConfigModal>div>div:last-child{padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+#docConfigModal button:focus-visible{outline:2px solid #d19800}
+@media(max-height:660px){
+#docUploadZone label{padding:4px}#docUploadZone label:before{display:none}
+#docConfigModal .overflow-y-auto{gap:5px;padding:8px}
+#docConfigModal>div>div:first-child{padding:6px 12px}
+#cartSection>div:last-child{padding:8px}
+#cartItemsList+nav+div{padding:4px}
+#orderView{padding:6px!important}
+}
+@media(max-width:360px){#openCard{font-size:0;gap:0}#openCard svg{display:block}#dockPrimaryBtn{padding-inline:9px}}
+@media(max-height:480px){
+#docConfigModal>div>div:first-child{display:none}
+#docConfigModal .overflow-y-auto{display:grid;grid-template-columns:45% 1fr;grid-template-rows:auto auto auto 1fr}
+#cfgThumbGrid{grid-column:2;grid-row:1/4}#thumbNav{grid-column:2;grid-row:4}#cfgModeBanner,#cfgModeBanner+div,#cfgRangeInput,#cfgThumbGrid~div{grid-column:1}
+#cfgModeBanner+div{flex-wrap:wrap}
+#paymentModal>div>*{padding:5px 10px!important}
+}
+</style><style>/* VSDW mixed 1.4 */
+#mixBar,.isPDF #cfgRangeInput,.isPDF #cfgModeBanner+div>div:first-child{display:none}
+.isPDF #cfgModeBanner+div>div:last-child{width:100%;justify-content:space-between}
+.isPDF #cfgModeBanner+div:before{content:"Tap a page to change";font-weight:700;font-size:11px;white-space:nowrap}
+.isPDF #cfgModeBanner+div>div:last-child{width:auto}
+.isPDF #mixBar,.modes{display:flex;gap:6px}
+#mixBar button,.modes button{flex:1;min-height:38px;border-radius:10px;background:#eff3f9;font-size:12px;font-weight:700;color:#23345a}
+#mixBar button[aria-pressed=true],.modes button[aria-pressed=true]{background:#142344;color:#ffdb70}
+#cfgThumbGrid button[data-ink] span:last-child{font-size:10px;padding:2px 4px;background:#26344d;color:white}
+#cfgThumbGrid button[data-ink=color]{background:#fff2e6;border-color:#cc6a1b}
+#cfgThumbGrid button[data-ink=color] span:last-child{background:#a23b11}
+#cfgThumbGrid button[data-ink=skip]{opacity:.6}
+#cfgThumbGrid button[data-ink] span:first-of-type{font-size:10px}
+#cfgThumbGrid button[data-ink] img{height:calc(100% - 27px)}
+#pickImg{display:block;margin:10px auto;max-width:100%;max-height:52dvh}
+#pickImg[hidden]{display:none}
+#mixErr{color:#b22222;margin:8px}
+#rangePick input{min-width:0}
+#rangePick p{font-size:13px}
+@media(max-height:480px){.isPDF #mixBar{grid-column:1}.isPDF #cfgModeBanner+div:before{display:none}.isPDF #cfgModeBanner+div{justify-content:center}}
+</style>
+<dialog class="idDialog" id="pagePick"><h3 id="pickNo"></h3><img id="pickImg" alt="Page preview"><div class="modes"><button data-pick="bw">B/W ₹5</button><button data-pick="color">Color</button><button data-pick="skip">Skip</button></div><button style="margin-top:10px" onclick="byId('pagePick').close()">Cancel</button></dialog>
+<dialog class="idDialog" id="rangePick"><h3>Mixed print</h3><p>Baaki pages B/W print honge.</p><label>Color pages<input id="colourNums" placeholder="1, 5, 9"></label><label>Skip pages<input id="skipNums" placeholder="3, 6-8"></label><p id="mixErr" role="alert"></p><div class="duo"><button onclick="byId('rangePick').close()">Cancel</button><button class="go" onclick="mixApply()">Apply</button></div></dialog>
 </body>
 </html>
