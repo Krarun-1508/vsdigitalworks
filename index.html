@@ -477,11 +477,11 @@
               </div>
               <div class="grid grid-cols-2 gap-2 text-center">
                 <div class="bg-white border border-sky-200 rounded-xl p-1.5">
-                  <p class="text-[10px] font-bold text-sky-700">Light (&lt;25% ink)</p>
+                  <p class="text-[10px] font-bold text-sky-700">Light (&lt;40% color)</p>
                   <p class="text-sm font-extrabold text-slate-900">&#8377;10/pg</p>
                 </div>
                 <div class="bg-amber-50 border border-amber-300 rounded-xl p-1.5">
-                  <p class="text-[10px] font-bold text-amber-900">Heavy (&ge;25% ink)</p>
+                  <p class="text-[10px] font-bold text-amber-900">Heavy (&ge;40% color)</p>
                   <p class="text-sm font-extrabold text-slate-900">&#8377;20/pg</p>
                 </div>
               </div>
@@ -837,7 +837,7 @@
         })();
         return pdfModulePromise;
       }
-      const HEAVY_COLOR_THRESHOLD = 25;
+      const HEAVY_COLOR_THRESHOLD = 40;
       const SHOP_NAME = 'VS DIGITAL WORKS & STATIONERY';
       const PHOTO_SHEET_INTERNAL = {
         passport: { label: 'Passport Size Photo', price: 50, cols: 4, rows: 2, count: 8, gutterClass: 'gap-x-3 gap-y-4', frameClass: 'bg-[#cbd5e1] border-2 border-slate-900 p-2 mx-auto w-full max-w-[260px] aspect-[6/4] shadow-sm', paperClass: 'w-full h-full bg-white border border-slate-800 p-1.5' },
@@ -1253,10 +1253,10 @@
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
           if (a < 20) continue;
-          const isNearWhite = r > 238 && g > 238 && b > 238;
-          if (!isNearWhite) inkedPixels++;
+          // Ignore neutral text, shadows and small scan colour noise. Composite transparency on white.
+          if ((Math.max(r,g,b)-Math.min(r,g,b))*a >= 20*255) inkedPixels++;
         }
-        return Math.round((inkedPixels / totalPixels) * 100);
+        return inkedPixels * 100 / totalPixels;
       }
 
       async function analyzeImageFile(file) {
@@ -1488,7 +1488,7 @@
         document.getElementById('cfgModeBanner').textContent =
           configCurrent.mode === 'bw'
             ? 'STRICT B/W PRINTER • ₹5 per selected page'
-            : 'COLOR PRINTER • Light ₹10 (<25% ink) | Heavy ₹20 (≥25% ink)';
+            : 'COLOR PRINTER • Light ₹10 (<40% color) | Heavy ₹20 (≥40% color)';
         document.getElementById('cfgCopiesVal').textContent = String(configCurrent._workingCopies);
         document.getElementById('cfgRangeInput').value = configCurrent.customRange || `1-${configCurrent.totalPages}`;
         document.getElementById('docConfigModal').classList.remove('hidden');
@@ -1517,16 +1517,72 @@ function mixUpdate(){
 function mixAll(col){
  const d=configCurrent;d._workingPages=d.pages.map(p=>p.pageNum);d._colors=new Set(col?d._workingPages:[]);mixUpdate()
 }
+let viewZ=1,vx=0,vy=0,viewTask=null,viewSerial=0,viewW=1,viewH=1;
+const pointers=new Map();
+function viewFit(z=1){
+ const box=byId('viewArea'),im=byId('pickImg');
+ viewZ=cap(z,1,4);
+ const fit=Math.min(box.clientWidth/viewW,box.clientHeight/viewH);
+ const w=fit*viewW*viewZ,h=fit*viewH*viewZ;
+ const x=Math.max(0,(w-box.clientWidth)/2),y=Math.max(0,(h-box.clientHeight)/2);
+ vx=cap(vx,-x,x);vy=cap(vy,-y,y);
+ im.style.width=w+'px';im.style.height=h+'px';im.style.transform='translate('+vx+'px,'+vy+'px)';
+ byId('zoomReset').textContent=viewZ===1?'Fit':Math.round(viewZ*100)+'% · Fit';
+ byId('zoomPlus').disabled=viewZ>=4;byId('zoomMinus').disabled=viewZ<=1;
+}
+function releaseView(){
+ viewSerial++;pointers.clear();const task=viewTask;viewTask=null;
+ if(task)task.destroy().catch(()=>{});
+}
+async function detailView(pg){
+ releaseView();const serial=viewSerial;
+ const img=byId('pickImg'),file=configCurrent.file;
+ vx=vy=0;viewW=1;viewH=1;viewFit();
+ byId('viewMsg').textContent='Loading…';
+ try{
+  const lib=await getLocalPdfLib(),data=await file.arrayBuffer();if(serial!==viewSerial)return;
+  const task=viewTask=lib.getDocument({data,useWasm:false,isEvalSupported:false,useSystemFonts:true});
+  const pdf=await task.promise,page=await pdf.getPage(pg.pageNum);
+  if(serial!==viewSerial)return;
+  const v=page.getViewport({scale:1});viewW=v.width;viewH=v.height;viewFit(viewZ);
+  const viewport=page.getViewport({scale:2200/Math.max(viewW,viewH)});
+  const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+  await page.render({canvas,canvasContext:canvas.getContext('2d'),viewport}).promise;
+  if(serial!==viewSerial)return;
+  img.src=canvas.toDataURL('image/jpeg',.94);img.hidden=false;canvas.width=1;
+  byId('viewMsg').textContent='';
+ }catch(e){if(serial===viewSerial){byId('viewMsg').textContent='Low resolution';if(img.naturalWidth){viewW=img.naturalWidth;viewH=img.naturalHeight;viewFit(viewZ)}}}
+ finally{if(serial===viewSerial&&viewTask){const t=viewTask;viewTask=null;t.destroy().catch(()=>{})}}
+}
+function initViewer(){
+ const box=byId('viewArea');
+ box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])};
+ const dist=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+ box.onpointermove=e=>{
+  const a=pointers.get(e.pointerId);if(!a)return;
+  const prev=pointers.size===2?dist():0;
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(prev>0)viewFit(viewZ*dist()/prev);
+  else{vx+=e.clientX-a[0];vy+=e.clientY-a[1];viewFit(viewZ)}
+ };
+ box.onlostpointercapture=box.onpointercancel=box.onpointerup=e=>pointers.delete(e.pointerId);
+ box.ondblclick=()=>viewFit(viewZ>1?1:2);
+ byId('pagePick').onclose=()=>{if(!byId('pagePick').open){releaseView();byId('pickImg').removeAttribute('src')}};
+ new ResizeObserver(()=>{if(byId('pagePick').open)viewFit(viewZ)}).observe(box)
+}
+document.addEventListener('DOMContentLoaded',initViewer);
+
 function mixPick(pg){
  const d=configCurrent,n=pg.pageNum,dialog=byId('pagePick');
  byId('pickNo').textContent='Page '+n+' of '+d.totalPages;
+ byId('priceInfo').textContent=pg.renderFailed?'Color estimate unavailable':('Color area ≈ '+(Math.floor(pg.inkCoverage*100)/100)+'% · '+(pg.colorClass==='heavy'?'Heavy ₹20':'Light ₹10')+' · Heavy from 40%');
  byId('pickImg').src=pg.dataUrl||'';byId('pickImg').hidden=!pg.dataUrl;
  [...dialog.querySelectorAll('button[data-pick]')].forEach(b=>{
  const type=b.dataset.pick;
  b.setAttribute('aria-pressed',String(type===(!d._workingPages.includes(n)?'skip':d._colors.has(n)?'color':'bw')));
  if(type==='color'){b.disabled=!!pg.renderFailed;b.textContent=b.disabled?'No preview':'Color ₹'+(pg.colorClass==='heavy'?20:10)}
  b.onclick=()=>{d._workingPages=d._workingPages.filter(x=>x!==n);if(type!=='skip')d._workingPages.push(n);if(type==='color')d._colors.add(n);else d._colors.delete(n);dialog.close();mixUpdate()}
- });dialog.showModal()
+ });dialog.showModal();detailView(pg)
 }
 function compressPages(arr){
  const a=[...arr].sort((a,b)=>a-b),out=[];
@@ -2681,7 +2737,7 @@ header>div:first-child{gap:4px!important}header>div:first-child>div:last-child{g
 #cfgModeBanner+div{flex-wrap:wrap}
 #paymentModal>div>*{padding:5px 10px!important}
 }
-</style><style>/* VSDW mixed 1.4 */
+</style><style>/* VSDW mixed 1.4 */ /* VSDW pricing 1.4.1 */
 #mixBar,.isPDF #cfgRangeInput,.isPDF #cfgModeBanner+div>div:first-child{display:none}
 .isPDF #cfgModeBanner+div>div:last-child{width:100%;justify-content:space-between}
 .isPDF #cfgModeBanner+div:before{content:"Tap a page to change";font-weight:700;font-size:11px;white-space:nowrap}
@@ -2702,7 +2758,21 @@ header>div:first-child{gap:4px!important}header>div:first-child>div:last-child{g
 #rangePick p{font-size:13px}
 @media(max-height:480px){.isPDF #mixBar{grid-column:1}.isPDF #cfgModeBanner+div:before{display:none}.isPDF #cfgModeBanner+div{justify-content:center}}
 </style>
-<dialog class="idDialog" id="pagePick"><h3 id="pickNo"></h3><img id="pickImg" alt="Page preview"><div class="modes"><button data-pick="bw">B/W ₹5</button><button data-pick="color">Color</button><button data-pick="skip">Skip</button></div><button style="margin-top:10px" onclick="byId('pagePick').close()">Cancel</button></dialog>
-<dialog class="idDialog" id="rangePick"><h3>Mixed print</h3><p>Baaki pages B/W print honge.</p><label>Color pages<input id="colourNums" placeholder="1, 5, 9"></label><label>Skip pages<input id="skipNums" placeholder="3, 6-8"></label><p id="mixErr" role="alert"></p><div class="duo"><button onclick="byId('rangePick').close()">Cancel</button><button class="go" onclick="mixApply()">Apply</button></div></dialog>
-</body>
+<dialog class="idDialog" id="pagePick"><h3 id="pickNo"></h3><p id="priceInfo" style="font-size:12px;color:#335071"></p><div id="viewArea"><img id="pickImg" draggable="false" alt="Page preview"><span id="viewMsg"></span></div><div id="zoomRow"><button id="zoomMinus" onclick="viewFit(viewZ-.5)">−</button><button id="zoomReset" onclick="viewFit()">Fit</button><button id="zoomPlus" onclick="viewFit(viewZ+.5)">+</button></div><div class="modes"><button data-pick="bw">B/W ₹5</button><button data-pick="color">Color</button><button data-pick="skip">Skip</button></div><button style="margin-top:10px" onclick="byId('pagePick').close()">Cancel</button></dialog>
+<dialog class="idDialog" id="rangePick"><h3>Mixed print</h3><p>Baaki pages B/W print honge.<br>Color area &lt;40% ₹10 · ≥40% ₹20</p><label>Color pages<input id="colourNums" placeholder="1, 5, 9"></label><label>Skip pages<input id="skipNums" placeholder="3, 6-8"></label><p id="mixErr" role="alert"></p><div class="duo"><button onclick="byId('rangePick').close()">Cancel</button><button class="go" onclick="mixApply()">Apply</button></div></dialog>
+<style>/* VSDW preview 1.4.2 */
+#pagePick[open]{display:flex;flex-direction:column;width:min(98vw,920px);height:var(--fit,100dvh);max-height:98dvh;max-width:98vw;padding:10px;gap:7px;overflow:hidden}
+#pagePick h3,#pagePick button{margin:0!important}
+#viewArea{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;justify-content:center;align-items:center;touch-action:none;background:#e8edf4;cursor:grab;border-radius:9px;user-select:none}
+#viewArea #pickImg{flex:none;max-width:none;max-height:none;margin:0;object-fit:contain;pointer-events:none;box-shadow:0 1px 8px #12203b33}
+#viewMsg{position:absolute;bottom:3px;background:#fff;color:#15233c}
+#zoomRow{display:flex;gap:6px;justify-content:center}
+#zoomRow button{width:52px;font-size:18px}#zoomRow #zoomReset{width:105px;font-size:13px}
+#pagePick button:disabled{opacity:.5}
+@media(orientation:landscape) and (max-height:540px){
+#pagePick[open]{display:grid;grid-template-columns:1fr 222px;grid-template-rows:auto auto auto 1fr auto;gap:5px;padding:6px}
+#viewArea{grid-column:1;grid-row:1/6;min-width:0}
+#pagePick .modes{align-items:center}#pagePick button{padding:3px;min-height:35px}
+}
+</style></body>
 </html>
