@@ -1794,19 +1794,85 @@
         switchTab('bw');
       }
 
-      // The backend is pinned for one visit. Reload after a tunnel change.
-      const bridgeOrigin = fetch('./vsdw-url.json?ts='+Date.now(), {cache:'no-store',redirect:'error',credentials:'omit'})
-        .then(async response => {
-          if (!response.ok) return '';
-          const {origin} = await response.json();
-          if(typeof origin!=='string'||!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin)) return '';
-          return origin+'/api/vsdw';
-        }).catch(()=>'');
-      async function shopEndpoint(){
-        const base=await bridgeOrigin;
-        if(!base) throw Error('Shop offline. Reload the page.');
-        return base;
+      // VSDW connection fix 1.2. Only idempotent health GETs are retried.
+      let liveBase='',probeJob=null,nextProbe=0,failCount=0,lastProbe=0,draftChecked=false;
+      function showNetwork(label,msg=''){
+        const badge=byId('connectionState'),wrap=badge.parentElement,notice=byId('connectionNotice');
+        badge.textContent=label;
+        const color=label==='Online'?'#6ee7b7':label==='Offline'?'#fda4af':'#ffdc73';
+        wrap.style.color=color;wrap.style.borderColor=color;
+        wrap.style.backgroundColor=label==='Online'?'#103932':label==='Offline'?'#4b1725':'#403419';
+        badge.previousElementSibling.style.backgroundColor=color;
+        notice.textContent=msg;notice.classList.toggle('hidden',!msg);
+        notice.setAttribute('role','status');
       }
+      function scheduleProbe(ms){
+        clearTimeout(nextProbe);
+        nextProbe=setTimeout(()=>{if(!document.hidden) refreshConnection()},ms);
+      }
+      function networkLost(reason){
+        liveBase='';serverReady=false;
+        const seconds=[2,5,12,30,60][Math.min(failCount++,4)];
+        showNetwork('Offline',reason+' • Retry in '+seconds+'s. Local preview available. Submit paused.');
+        scheduleProbe(seconds*1000);
+      }
+      async function getHealth(url,label,timeout){
+        const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),timeout);
+        try{
+          const r=await fetch(url,{cache:'no-store',redirect:'error',credentials:'omit',signal:ctrl.signal});
+          if(!r.ok)throw Error('HTTP '+r.status);
+          return await r.json();
+        }catch(e){
+          const detail=e.name==='AbortError'?'timeout':/^HTTP [0-9]+$/.test(e.message)?e.message:e.name==='SyntaxError'?'invalid response':'network error';
+          throw Error(label+': '+detail);
+        }finally{clearTimeout(t)}
+      }
+      async function shopEndpoint(){
+        if(!serverReady)await (probeJob||refreshConnection());
+        if(!liveBase||!serverReady)throw Error('Connection unavailable. Retry when Online.');
+        return liveBase;
+      }
+      async function checkShop(){
+        clearTimeout(nextProbe);lastProbe=Date.now();
+        if(!serverReady)showNetwork('Checking','Checking shop connection…');
+        try{
+          const config=await getHealth('./vsdw-url.json?ts='+Date.now(),'Portal link',8000);
+          if(typeof config?.origin!=='string'||!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(config.origin))throw Error('Invalid shop address');
+          const base=config.origin+'/api/vsdw';
+          const data=await getHealth(base+'/rates','Shop API',12000);
+          if(data?.version!=='2.0'||typeof data?.rates?.bw!=='number')throw Error('Invalid shop rates');
+          liveBase=base;serverReady=true;failCount=0;showNetwork('Online');scheduleProbe(90000);
+          return true;
+        }catch(e){networkLost(e.message);return false}
+      }
+      async function recoverPreviousDraft(){
+        if(draftChecked||draftKey||usedFiles().length)return;
+        draftChecked=true;
+        let key='';try{key=sessionStorage.getItem('vsdw_v2_draft')||''}catch{}
+        if(!/^[a-f0-9]{64}$/.test(key))return;
+        try{
+          const result=await api('/draft',{key},true);
+          if(result.state==='submitted'&&result.order?.token){
+            saveOrderRecord(result.order);
+            if(!draftKey&&!usedFiles().length)clearDraft();
+            showToast('Previous order token recovered. Check Orders tab.');
+          }
+        }catch{showToast('Previous draft could not be checked. Check Orders before resubmitting.')}
+      }
+      function refreshConnection(){
+        if(probeJob)return probeJob;
+        probeJob=checkShop().finally(()=>{probeJob=null});
+        probeJob.then(ok=>{if(ok)recoverPreviousDraft().catch(()=>{})});
+        return probeJob;
+      }
+      window.addEventListener('online',()=>refreshConnection());
+      window.addEventListener('offline',()=>networkLost('Device offline'));
+      document.addEventListener('visibilitychange',()=>{
+        if(!document.hidden){
+          const delay=90000-(Date.now()-lastProbe);
+          if(!serverReady||delay<75000)refreshConnection();else scheduleProbe(delay);
+        }
+      });
       let serverReady=false,draftPromise=null,draftKey='';
       const stages=new Map();
       let idCards=[],idSides={front:null,back:null},idBusy={front:false,back:false},idEpoch={front:0,back:0};
@@ -1814,19 +1880,17 @@
       const byId=id=>document.getElementById(id);
       const cap=(v,min,max)=>Math.max(min,Math.min(max,v));
       const hex=(n)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
-      async function api(path,data){
+      async function api(path,data,restoring=false){
         const API_BASE=await shopEndpoint();
         const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
         try{
           const response=await fetch(API_BASE+path,{method:data===undefined?'GET':'POST',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',signal:controller.signal});
+          if(!response.ok&&response.status>=500&&!restoring&&liveBase===API_BASE)networkLost('Shop API: HTTP '+response.status);
           const value=await response.json().catch(()=>({}));if(!response.ok)throw Error(value.message||'Shop server error '+response.status);return value;
+        }catch(e){
+          if(!restoring&&liveBase===API_BASE&&(e.name==='AbortError'||e.name==='TypeError'))networkLost('Shop request failed');
+          throw e;
         }finally{clearTimeout(timer);}
-      }
-      async function refreshConnection(){
-        try{const c=await api('/rates');if(!c.rates||c.version!=='2.0')throw Error('Wrong server version');serverReady=true;byId('connectionNotice').classList.add('hidden');byId('connectionState').textContent='Online';
-          if(!draftKey&&!usedFiles().length){let previous='';try{previous=sessionStorage.getItem('vsdw_v2_draft')||'';}catch{}if(/^[a-f0-9]{64}$/.test(previous)){const result=await api('/draft',{key:previous});if(result.state==='submitted'&&result.order?.token){saveOrderRecord(result.order);clearDraft();showToast('Previous order token recovered. Check Orders tab.');}}}
-        }
-        catch(err){serverReady=false;byId('connectionState').textContent='Offline';byId('connectionNotice').textContent='Shop server unavailable. Local preview kar sakte hain, lekin submit nahi hoga.';byId('connectionNotice').classList.remove('hidden');}
       }
       function fileKind(file){return ({pdf:'pdf',jpg:'image',jpeg:'image',png:'image',docx:'docx',doc:'doc'})[file.name.split('.').pop().toLowerCase()]||'';}
       function clearDraft(){draftKey='';draftPromise=null;try{sessionStorage.removeItem('vsdw_v2_draft');}catch{}}
@@ -1843,15 +1907,16 @@
           const xhr=new XMLHttpRequest(),form=new FormData();form.append('key',draftKey);form.append('client_file_id',state.clientId);form.append('source',state.file,state.file.name);
           xhr.open('POST',API_BASE+'/upload');xhr.timeout=180000;
           xhr.upload.onprogress=e=>{if(e.lengthComputable)state.loaded=Math.min(state.total,Math.round(e.loaded/e.total*state.total));renderStage();};
-          xhr.onerror=()=>reject(Error('Network error'));xhr.ontimeout=()=>reject(Error('Upload timed out'));xhr.onabort=()=>reject(Error('Upload cancelled'));
-          xhr.onload=()=>{let v;try{v=JSON.parse(xhr.responseText);}catch{}if(xhr.status>=200&&xhr.status<300&&v?.id)resolve(v);else reject(Error(v?.message||'Upload failed'));};xhr.send(form);
+          const failUpload=msg=>{if(liveBase===API_BASE)networkLost(msg);reject(Error(msg))};
+          xhr.onerror=()=>failUpload('Upload network error');xhr.ontimeout=()=>failUpload('Upload timed out');xhr.onabort=()=>reject(Error('Upload cancelled'));
+          xhr.onload=()=>{if(xhr.status>=500)return failUpload('Upload HTTP '+xhr.status);let v;try{v=JSON.parse(xhr.responseText);}catch{}if(xhr.status>=200&&xhr.status<300&&v?.id)resolve(v);else reject(Error(v?.message||'Upload failed'));};xhr.send(form);
         });
       }
       const uploadQueue=[];let uploadRunning=0;
       function drainUploads(){
         while(uploadRunning<2&&uploadQueue.length){
           const state=uploadQueue.shift();uploadRunning++;
-          (async()=>{try{await openDraft();state.status='uploading';const receipt=await uploadFile(state);state.serverId=receipt.id;state.loaded=state.total;state.status='ready';}
+          (async()=>{try{await openDraft();state.status='uploading';const receipt=await uploadFile(state);state.serverId=receipt.id;state.loaded=state.total;state.status='ready';if(!serverReady)refreshConnection();}
           catch(err){state.status='error';state.error=err.message;}
           finally{state.finish(state);uploadRunning--;renderStage();drainUploads();}})();
         }
@@ -1865,7 +1930,7 @@
       function renderStage(){
         const target=byId('stageProgress');if(!target)return;const all=[...stages.values()],total=all.reduce((n,s)=>n+s.total,0),loaded=all.reduce((n,s)=>n+s.loaded,0);
         const pending=all.filter(s=>['queued','uploading'].includes(s.status)).length,failed=all.filter(s=>s.status==='error').length,pct=total?Math.round(loaded/total*100):0;
-        target.classList.toggle('hidden',!all.length);byId('stageText').textContent=failed?'Upload failed • Retry affected files':pending?'Background upload • '+pct+'%':'Upload complete • '+all.length+' file(s)';byId('stageBar').style.width=pct+'%';byId('stageRetry').classList.toggle('hidden',!failed);
+        target.classList.toggle('hidden',!all.length);byId('stageText').textContent=failed?(serverReady?'Upload failed • Tap Retry':'Upload paused • Retry once online'):pending?'Background upload • '+pct+'%':'Upload complete • '+all.length+' file(s)';byId('stageBar').style.width=pct+'%';byId('stageRetry').classList.toggle('hidden',!failed);
       }
       function pruneStages(){
         if(docPreviewBusy||photoBusy||idBusy.front||idBusy.back)return;
