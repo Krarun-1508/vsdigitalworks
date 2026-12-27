@@ -447,7 +447,7 @@
         </button>
       </div>
 
-      <!-- Inner Scrollable Content Pane -->
+      <div id="itemRail" aria-label="Selected items"></div>
       <div id="mainScrollPane" class="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-3 space-y-2.5">
 
         <!-- B/W & Color Documents Section -->
@@ -1853,7 +1853,32 @@ function renderConfigPages() {
         document.getElementById('cartPhotoHoldNotice').classList.toggle('hidden', photos.length === 0);
       }
 
-      function renderAll() {
+      function clearPhotoChoice(){
+ ++photoEpoch;photoBusy=false;uploadedPhotoDataUrl='';window.vsdwUploadedPhotoFile=null;uploadedPhotoName='Customer Photo';newPhotoQty=1;byId('newPhotoQtyDisplay').textContent='1';resetPhotoFraming();pruneStages();renderAll()
+}
+function revisePhoto(id){
+ const p=photos.find(x=>x.id===id);if(!p)return;
+ if(photoBusy||uploadedPhotoDataUrl)return showToast('Add or remove the current photo first.');
+ uploadedPhotoDataUrl=p.previewDataUrl;window.vsdwUploadedPhotoFile=p.sourceFile;uploadedPhotoName=p.sourceName;
+ newPhotoQty=p.qty;byId('newPhotoQtyDisplay').textContent=p.qty;
+ photoZoom=p.framing.zoom;photoPosX=p.framing.x;photoPosY=p.framing.y;
+ byId('photoZoomRange').value=Math.round(photoZoom*100);byId('photoZoomVal').textContent=Math.round(photoZoom*100)+'%';
+ photos=photos.filter(x=>x.id!==id);selectPhotoPackage(p.packageKey);renderAll()
+}
+function paintRail(){
+ const rail=byId('itemRail'),photo=activeTab==='photo',id=activeTab==='id';
+ const list=photo?photos:id?idCards:[];
+ let html='';
+ if(photo&&uploadedPhotoDataUrl)html='<div><b>Selected photo</b><button onclick="clearPhotoChoice()">Remove</button></div>';
+ if(id&&(idSides.front||idSides.back))html='<div><b>Current ID</b><button onclick="clearIdSide(&quot;front&quot;);clearIdSide(&quot;back&quot;);idStep(1)">Remove ID</button></div>';
+ list.forEach((x,i)=>{
+ html+='<div>'+(photo?'<img alt="" src="'+x.previewDataUrl+'">':'<span></span>')+'<b>'+(i+1)+'/'+list.length+' '+(photo?'Photo':'ID')+' · ₹'+x.price*(photo?x.qty:x.copies)+'</b><button onclick="'+(photo?'revisePhoto':'editId')+'('+x.id+')">Edit</button><button onclick="'+(photo?'removePhoto':'removeId')+'('+x.id+')">Remove</button></div>';
+ });
+ rail.innerHTML=html;
+ if(id)list.forEach((x,i)=>paintIdBox(rail.querySelectorAll('span')[i],x.front,85.6/54,false));
+}
+function renderAll() {
+        paintRail();
         const mode = activeTab === 'color' ? 'auto_color' : 'bw';
         document.getElementById('docList').innerHTML = docs.filter(d => d.mode === mode).map(d => {
           const c = calcDocItem(d);
@@ -2251,7 +2276,7 @@ function renderConfigPages() {
 function idType(v){byId('idMode').value=v;renderIdPreview()}
 function stepID(d){byId('idCopies').value=cap((parseInt(byId('idCopies').value)||0)+d,1,99);renderIdPreview()}
 function swapId(){[idSides.front,idSides.back]=[idSides.back,idSides.front];renderIdPreview()}
-function idUI(){
+function idUI(){paintRail();
  const second=byId('idSection').dataset.step==='2',s=idSettings(),busy=idBusy.front||idBusy.back,ready=idSides.front&&idSides.back&&!busy;
  byId('ititle').textContent=second?'Check your ID print':'Add both sides';
  byId('istep').textContent=second?'Step 2 of 2':'Step 1 of 2';
@@ -2974,7 +2999,16 @@ header{display:none}
 #photoSection>div:first-child>div:nth-child(4)>div:first-child button{font-size:10px}
 #docConfigModal .overflow-y-auto{gap:4px}
 }
-</style><style>/* VSDW preview 1.4.5 */
+</style><style>/* VSDW preview 1.4.6 */
+#itemRail:empty{display:none}
+#itemRail{display:flex;flex:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:4px;max-width:100%;padding:0 2px}
+#itemRail>div{scroll-snap-align:start;flex:1 0 88%;display:flex;align-items:center;gap:3px;padding:2px 5px;background:#f2f6fb;border-radius:10px;font-size:12px}
+#itemRail b{flex:1}
+#itemRail img,#itemRail span{width:34px;height:30px;object-fit:contain;overflow:hidden;position:relative}
+#itemRail button{color:#164785;font-weight:bold;padding:0 7px;min-height:36px}
+#itemRail button:last-child{background:#ffe8ec;color:#a11836;border-radius:8px}
+@media(max-height:480px){#itemRail button{min-height:30px}}
+
 #cfgThumbGrid[data-single=true] button{align-self:center;justify-self:center;width:var(--tw,100%);height:var(--th,100%);max-height:100%;max-width:100%;box-sizing:border-box}
 #cfgThumbGrid[data-single=true] button img{object-fit:contain!important;object-position:center;height:calc(100% - 27px);width:100%}
 #docConfigModal.oneImage #cfgRangeInput,#docConfigModal.oneImage #cfgModeBanner+div>div:first-child{display:none}
