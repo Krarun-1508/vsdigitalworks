@@ -1932,7 +1932,14 @@ function renderAll() {
       async function lookupOrder(token){
         const t=(token||byId('ordersSearchInput').value).trim().toUpperCase();
         if(!t){showToast('Token number daalein');return;}
-        try{const r=await api('/track',{token:t});saveOrderRecord(r);showReceipt(r);}catch(e){showToast(e.message||'Status check failed.');}
+        let phone='';
+        if(/^VSDW-\d{4,16}$/.test(t)){
+          phone=window.prompt('Order ka 10 digit mobile number daalein');
+          if(phone===null)return;
+          phone=phone.trim();
+          if(!/^\d{10}$/.test(phone)){showToast('10 digit mobile number daalein');return;}
+        }
+        try{const r=await api('/track',{token:t,phone});saveOrderRecord(r);showReceipt(r);}catch(e){showToast(e.message||'Status check failed.');}
       }
       function openPaymentModal() {
         if(!serverReady){showToast('Shop server offline. Refresh connection.');return;}
@@ -1985,8 +1992,8 @@ function renderAll() {
           ];
           if(items.length>40)throw Error('Too many print groups. Split your order.');
           btn.textContent='Submitting order…';
-          const r=await api('/submit',{key:draftKey,name:cust.name,phone:cust.phone,items});
-          if(!/^VSDW-\d{8}-[A-Z2-9]{12}$/.test(r.token||''))throw Error('Server token not available. Retry with the same order.');
+          const r=await api('/submit',{ticketVersion:1,key:draftKey,name:cust.name,phone:cust.phone,items});
+          if(!/^VSDW-(?:\d{4,16}|\d{8}-[A-Z2-9]{12})$/.test(r.token||''))throw Error('Server token not available. Retry with the same order.');
           saveOrderRecord(r);lastOrderPayload=r;
           docs=[];photos=[];idCards=[];stages.clear();idSides={front:null,back:null};clearDraft();
           uploadedPhotoDataUrl='';window.vsdwUploadedPhotoFile=null;resetPhotoFraming();
