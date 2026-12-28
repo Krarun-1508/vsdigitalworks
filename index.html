@@ -394,7 +394,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button type="button" id="openCard" aria-label="Counter QR Code"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path fill-rule="evenodd" d="M0 0h8v8H0zM2 2v4h4V2zM10 0h8v8h-8zM12 2v4h4V2zM0 10h8v8H0zM2 12v4h4v-4zM10 10h4v4h-4zM16 10h2v6h-2zM10 16h4v2h-4z"/></svg>QR</button><button aria-label="Refresh" type="button" onclick="refreshConnection()" class="btn-glow px-2 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 text-[10px] font-bold border border-amber-300/40">Refresh</button>
+          <button type="button" id="openCard" aria-label="Counter QR Code"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path fill-rule="evenodd" d="M0 0h8v8H0zM2 2v4h4V2zM10 0h8v8h-8zM12 2v4h4V2zM0 10h8v8H0zM2 12v4h4v-4zM10 10h4v4h-4zM16 10h2v6h-2zM10 16h4v2h-4z"/></svg>QR</button><button aria-label="Refresh" type="button" onclick="refreshConnection(true)" class="btn-glow px-2 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 text-[10px] font-bold border border-amber-300/40">Refresh</button>
           <span class="px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold border border-emerald-400/30 flex items-center gap-1">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span id="connectionState">Connecting</span>
           </span>
@@ -2010,8 +2010,9 @@ function renderAll() {
         switchTab('bw');
       }
 
-      // VSDW connection fix 1.2. Only idempotent health GETs are retried.
+      // VSDW connection fix 1.3. Only config and rates GETs are retried.
       let liveBase='',probeJob=null,nextProbe=0,failCount=0,lastProbe=0,draftChecked=false;
+      let probeEpoch=0,healthCtrl=null;
       function showNetwork(label,msg=''){
         const badge=byId('connectionState'),wrap=badge.parentElement,notice=byId('connectionNotice');
         badge.textContent=label;
@@ -2024,16 +2025,24 @@ function renderAll() {
       }
       function scheduleProbe(ms){
         clearTimeout(nextProbe);
-        nextProbe=setTimeout(()=>{if(!document.hidden) refreshConnection()},ms);
+        nextProbe=setTimeout(()=>{if(!document.hidden)refreshConnection()},ms);
       }
-      function networkLost(reason){
-        liveBase='';serverReady=false;if(activeTab==='cart')updateActiveGuides(false);
-        const seconds=[2,5,12,30,60][Math.min(failCount++,4)];
-        showNetwork('Offline',reason+' • Retry in '+seconds+'s. Local preview available. Submit paused.');
+      function cancelHealth(){
+        ++probeEpoch;clearTimeout(nextProbe);
+        if(healthCtrl)healthCtrl.abort();
+        healthCtrl=null;probeJob=null;
+      }
+      function networkLost(reason,device=false){
+        cancelHealth();
+        liveBase='';serverReady=false;
+        const seconds=[2,4,8,15][Math.min(failCount++,3)];
+        showNetwork(device||failCount>1?'Offline':'Retrying',reason+' • Retry in '+seconds+'s. Submit paused.');
         scheduleProbe(seconds*1000);
+        if(activeTab==='cart')updateActiveGuides(false);
       }
       async function getHealth(url,label,timeout){
         const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),timeout);
+        healthCtrl=ctrl;
         try{
           const r=await fetch(url,{cache:'no-store',redirect:'error',credentials:'omit',signal:ctrl.signal});
           if(!r.ok)throw Error('HTTP '+r.status);
@@ -2041,25 +2050,33 @@ function renderAll() {
         }catch(e){
           const detail=e.name==='AbortError'?'timeout':/^HTTP [0-9]+$/.test(e.message)?e.message:e.name==='SyntaxError'?'invalid response':'network error';
           throw Error(label+': '+detail);
-        }finally{clearTimeout(t)}
+        }finally{clearTimeout(t);if(healthCtrl===ctrl)healthCtrl=null}
       }
       async function shopEndpoint(){
         if(!serverReady)await (probeJob||refreshConnection());
         if(!liveBase||!serverReady)throw Error('Connection unavailable. Retry when Online.');
         return liveBase;
       }
-      async function checkShop(){
+      async function checkShop(epoch,manual){
         clearTimeout(nextProbe);lastProbe=Date.now();
-        if(!serverReady)showNetwork('Checking','Checking shop connection…');
+        if(!serverReady||manual)showNetwork('Checking','Checking shop connection…');
         try{
-          const config=await getHealth('./vsdw-url.json?ts='+Date.now(),'Portal link',8000);
+          const config=await getHealth('./vsdw-url.json?ts='+Date.now(),'Portal link',4000);
+          if(epoch!==probeEpoch)return false;
           if(typeof config?.origin!=='string'||!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(config.origin))throw Error('Invalid shop address');
           const base=config.origin+'/api/vsdw';
-          const data=await getHealth(base+'/rates','Shop API',12000);
+          if(liveBase&&liveBase!==base){
+            liveBase='';serverReady=false;
+            showNetwork('Checking','Checking new shop address…');
+            if(activeTab==='cart')updateActiveGuides(false);
+          }
+          const data=await getHealth(base+'/rates','Shop API',7000);
+          if(epoch!==probeEpoch)return false;
           if(data?.version!=='2.0'||typeof data?.rates?.bw!=='number')throw Error('Invalid shop rates');
-          liveBase=base;serverReady=true;if(activeTab==='cart')updateActiveGuides(false);failCount=0;showNetwork('Online');scheduleProbe(90000);
+          liveBase=base;serverReady=true;failCount=0;showNetwork('Online');scheduleProbe(30000);
+          if(activeTab==='cart')updateActiveGuides(false);
           return true;
-        }catch(e){networkLost(e.message);return false}
+        }catch(e){if(epoch===probeEpoch)networkLost(e.message);return false}
       }
       async function recoverPreviousDraft(){
         if(draftChecked||draftKey||usedFiles().length)return;
@@ -2075,18 +2092,24 @@ function renderAll() {
           }
         }catch{showToast('Previous draft could not be checked. Check Orders before resubmitting.')}
       }
-      function refreshConnection(){
+      function refreshConnection(force=false){
+        if(force)cancelHealth();
         if(probeJob)return probeJob;
-        probeJob=checkShop().finally(()=>{probeJob=null});
-        probeJob.then(ok=>{if(ok)recoverPreviousDraft().catch(()=>{})});
-        return probeJob;
+        const epoch=++probeEpoch;
+        const job=checkShop(epoch,force).finally(()=>{if(epoch===probeEpoch)probeJob=null});
+        probeJob=job;
+        job.then(ok=>{if(ok&&epoch===probeEpoch)recoverPreviousDraft().catch(()=>{})});
+        return job;
       }
-      window.addEventListener('online',()=>refreshConnection());
-      window.addEventListener('offline',()=>networkLost('Device offline'));
+      window.addEventListener('online',()=>refreshConnection(true));
+      window.addEventListener('offline',()=>networkLost('Device offline',true));
+      window.addEventListener('pageshow',e=>{if(e.persisted)refreshConnection(true)});
       document.addEventListener('visibilitychange',()=>{
         if(!document.hidden){
-          const delay=90000-(Date.now()-lastProbe);
-          if(!serverReady||delay<75000)refreshConnection();else scheduleProbe(delay);
+          const age=Date.now()-lastProbe;
+          if(age>=15000||age<0)refreshConnection(true);
+          else if(!serverReady)refreshConnection();
+          else if(!probeJob)scheduleProbe(30000-age);
         }
       });
       let serverReady=false,draftPromise=null,draftKey='';
@@ -2590,8 +2613,8 @@ function renderIdPreview(){
 <style>
 header>div:first-child>div:first-child>div:first-child{display:none}
 header h1{color:#ffdb79!important;font-size:clamp(10px,3vw,14px)!important}
-header button[onclick="refreshConnection()"]{font-size:0;padding:6px}
-header button[onclick="refreshConnection()"]:after{content:"↻";font-size:17px}
+header button[onclick="refreshConnection(true)"]{font-size:0;padding:6px}
+header button[onclick="refreshConnection(true)"]:after{content:"↻";font-size:17px}
 #openCard{background:#ffdc73;color:#141b35;font:bold 13px Arial;border-radius:10px;height:40px;padding:0 9px;display:flex;align-items:center;gap:5px}
 #cardDialog{color:#141b35;border:none;border-radius:20px;padding:12px;margin:auto;width:min(394px,96vw);max-height:98dvh;background:white;overflow:hidden;font:600 14px Arial;box-shadow:0 16px 60px #11182755}
 #cardDialog::backdrop{background:#0b132bd6}
